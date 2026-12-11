@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - decisions
@@ -65,6 +65,8 @@ ADR-011 replaces the previous workspace palette and retires the replay capabilit
 
 Store stars on rule records and pin each copied rule to its exact source revision. Keep filter presets in the current browser. Show supported Boolean structure from the saved Sigma source using the existing pySigma dependency. The YAML editor uses the already resolved Lezer highlighter for the shared palette. ADR-011 supersedes the visual and fixture-replay decisions in ADR-009 and ADR-010. Formal FR-EX.03 and VT-24 remain in the approved documents pending team and supervisor review. See [[Frontend Architecture]], [[Database Design]], [[Rule Engineering Studio]] and [[Pending Tasks]].
 
+ADR-024 adds a separate workspace for pinned matcher runs using a user-supplied event artifact.
+
 ## ADR-012 Neutral navigation and two slate-blue themes
 
 **2026-12-11 · Implemented at the user's request.** Replace the decorative red stripe in active navigation with a neutral fill and stronger text. Use muted slate blue for the product accent, focus, charts and YAML additions. Use muted red for errors and YAML removals. Offer light and dark themes in the header. Keep dark as the default and store the chosen theme in the current browser. This decision updates the visual portion of ADR-011. See the [design specification](../../.stitch/DESIGN.md), [[Frontend Architecture]] and [[Test Cases]].
@@ -120,3 +122,9 @@ Run one exact saved revision per pinned Chainsaw invocation against two benign S
 **2026-12-11 · Implemented at the user's request.** Use M02 as the first post-M01 offline slice. Reuse pySigma's expanded conditions to construct a typed Boolean predicate. Define the shared domain as default-taxonomy Windows process creation with declared Sysmon EventData fields, each an optional string of up to 512 characters. The alphabet is printable ASCII plus the three Unicode windash variants. Canonicalize ASCII case. A null predicate tests absent fields. An empty string remains present, and field-reference equality requires two present fields.
 
 Use Z3 4.15.4 to solve individual, shared and exclusive regions within a request budget. Group wildcards and normalized expansions retain their Boolean semantics. Raw Sigma regex, unknown fields and literals outside the domain receive explicit unsupported results. Timeouts and solver uncertainty remain recorded query outcomes. Check every returned model with an independent predicate evaluator. Persist exact revisions, source hashes, profile, budget and query evidence. See [[Backend Architecture]], [[API Architecture]] and [[Test Cases]].
+
+## ADR-024 Offline detection runs and immutable event inputs
+
+**2026-12-12 · Implemented at the user's request.** Add a Detection runs workspace for one user-supplied Sysmon Process Create JSON artifact. Keep the Studio as the source and validation workspace with a link to run the active revision. Run each selected revision independently with the pinned executable and mapping. Require a completed scan and verify the input identity of each match before deriving the counts and comparison sets. Use the input hash, exact revision UUIDs and match row numbers to join evidence. Record capture attribution as unknown.
+
+Register immutable inputs and a client request UUID before invoking the matcher. Finalize the revision outcomes in a single transaction and recover an expired pending attempt as interrupted. Preserve schema 9 evidence and the ADR-011 decision on the retired instructor demo. Revisit the artifact contract when M04 delivers attributed captures and M09 adds collateral rules. See [[Offline Detection Runs]], [[Database Design]] and [[Test Cases]]. [Pinned Chainsaw source](https://github.com/WithSecureOpenSource/chainsaw/blob/v2.16.5/src/main.rs)

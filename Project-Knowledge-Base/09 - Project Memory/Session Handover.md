@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,16 @@ tags:
 ---
 
 # Session Handover
+
+## 2026-12-12 · M09 and M10 offline detection
+
+**Current implementation.** In **Detection runs**, select a saved revision and a Sysmon Event ID 1 JSON file. Add another revision of the same rule for retained, gained and lost records. Studio **Validation → Run against events** preselects the open revision. Run evidence and exact event bytes are downloadable. Schema 10 records fixed arguments, matcher identity and exact input hashes, and recovers expired attempts as interrupted. See [[Offline Detection Runs]] and ADR-024 in [[Architecture Decision Records]].
+
+**Changed paths.** [Detection execution](../../backend/detection_runs.py), [run storage](../../backend/detection_store.py), [schema 10](../../backend/migrations/010_detection_runs.sql), [workspace](../../frontend/src/DetectionRuns.tsx), [evidence view](../../frontend/src/DetectionRunDetail.tsx) and [backend coverage](../../backend/tests/test_detection_runs.py).
+
+**Verified.** Five detection-run tests and the frontend build passed. Chrome 153 completed the comparison, quiet result, rejection, input error and download paths. Both regular previews serve schema 10 with unchanged fingerprints for all eight earlier tables. The full backend regression passed 52 of 53 test methods. M02 had two fixture timeouts. The Base64 offset timeout reproduced on pre-change `32f0265`. See KI-09 in [[Known Issues]], [[Test Cases]] and [[Development Setup]].
+
+**Resume.** Continue from the pending controlled baseline and attributed capture schema when the M04 inputs are available. M09 needs experiment-linked collateral results. M10 still needs full experiment and repeatability lineage. The offline implementation estimate is 25.4% across the 67 listed requirements. See [[Current Project State]] and [[Pending Tasks]].
 
 ## 2026-12-11 · M02 offline milestone
 

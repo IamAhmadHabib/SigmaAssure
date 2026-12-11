@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - testing
@@ -25,8 +25,8 @@ The progress counts use the five baseline functional requirements for each modul
 | **M06 · Mutation Operators and Dependency Model** | **5 pending.** The product has no candidate model or dependency engine. | No current UI test. |
 | **M07 · Bounded Search and Budget Controller** | **5 pending.** The product has no experiment queue or search budget. | No current UI test. |
 | **M08 · Witness Reduction and Minimality Assessment** | **5 pending.** The product has no reduction engine or minimality output. | No current UI test. |
-| **M09 · Chainsaw Detection and Collateral Analysis** | **5 pending.** Pinned Chainsaw matching and attributable event reports remain planned. The earlier synthetic demo is historical. | No current matcher test in the app. **Validation** checks rule source and schema compatibility. |
-| **M10 · Evidence Repository and Backend API** | **4 partial, 1 pending.** FR-10.1, 10.2, 10.4 and 10.5 have a typed rule API, transactional SQLite storage, source hashes and revision provenance. The complete experiment evidence schema, artifacts and run recovery are pending. | Verify [local API and persistence](#local-api-and-persistence), including links to original and deleted revisions. |
+| **M09 · Chainsaw Detection and Collateral Analysis** | **2 implemented, 2 partial, 1 pending.** FR-09.1 and FR-09.5 work with the pinned JSON matcher. Exact target load and full-file evaluation contribute to FR-09.2 and FR-09.3. Controlled captures and FR-09.4 collateral outcomes are pending. | Run [offline detection runs](#offline-detection-runs). |
+| **M10 · Evidence Repository and Backend API** | **5 partial.** FR-10.1–FR-10.5 have offline run and event evidence, transactional hashes and commands, baseline and candidate links, local export and interrupted-run recovery. Experiment artifacts, approved manifests, findings and reduction and repeatability records remain pending. | Reload and download an [offline run](#offline-detection-runs). Check the same UUID through [the API](#local-api-and-persistence). |
 | **M11 · Dashboard and Evidence Report Generator** | **3 partial, 2 pending.** FR-11.1, 11.3 and 11.4 have Overview, Library and Studio, validation diagnostics and JSON rule metadata export. Experiment views, evidence reports and PDF export are pending. | Run all of the Library, Overview, Studio, theme and navigation checks below. |
 | **M12 · Benchmark Evaluation and Reproducibility Pipeline** | **5 pending.** Application regression tests and a versioned knowledge base support later reproducibility. The frozen benchmark, live measurements and reruns are pending. | Run the application and vault checks under [automated verification](#automated-verification). |
 
@@ -70,6 +70,14 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 1. Open a saved process-creation rule in Studio. Under **Conditions**, select **Compare rule logic** and choose a second rule by title, filename or Sigma ID. Set the right revision number to compare against a historical version.
 2. Compare an exact image-name rule with a suffix rule that covers it. Expect containment. Open **Both rules** and the exclusive results to see the checked abstract event fields. The individual queries also show whether either predicate is empty.
 3. Compare a profile-ready rule containing raw Sigma regex and check the explicit **Unsupported** reason for the formal domain. Download the evidence and retrieve it from **GET /api/rules/formal-comparisons/{comparison_id}**. The ID, pinned revisions and query results should match the exported JSON. See [[Test Cases]].
+
+## Offline detection runs
+
+1. Import [the benign inventory rule](../../fixtures/rules/lab-inventory-downloads.yml) with a disposable filename. Set its condition to `executable` in the import editor, validate and save it as revision 1. Open **Edit YAML**, set the condition to `executable and downloads`, validate and save revision 2.
+2. Open **Detection runs** or use **Validation → Run against events** on the rule. Select the rule, enable **Compare with another revision**, choose baseline 1 and candidate 2, and upload [the Sysmon JSON fixture](../../fixtures/matcher/sysmon-process-create.json). Click **Compare revisions**.
+3. Confirm that revision 1 matched both events and revision 2 matched one. The chart should show one retained and one lost. Filter to **Lost** to see record 2. Run the comparison in reverse to verify one gained match.
+4. Select **Download evidence** and **Download source events**. The evidence lists both revision UUIDs and hashes, the event and mapping hashes, and match IDs. Reload and open the same run from **Recent runs**. The exported source hash should equal the uploaded file's hash.
+5. For a quiet run, change the image suffix in a disposable saved rule to `QuietSample.exe` and run it on the same event file. Expect **Completed** and zero matches. An invalid saved import is **Skipped**. Uploading an empty array shows an input error and creates no record. See [[Offline Detection Runs]] and [[Test Cases]].
 
 ## Library, charts and navigation
 

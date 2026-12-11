@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - requirements
@@ -38,6 +38,8 @@ FR-EX.01 and FR-EX.02 are in progress. Single-file upload and pasted YAML use im
 FR-EX.02 now includes declared-field coverage against the pinned Sysmon Process Create schema and offline Enterprise ATT&CK technique-tag checks on exact draft or revision source. The reports advise the reviewer independently of profile eligibility and save validation. Checking fields against a guest capture and assessing technique relevance remain evidence and review tasks. See [[Test Cases]].
 
 The Studio also implements source duplication with parent revision provenance for FR-EX.01 and a read-only Boolean and selector view for the supported profile for FR-EX.02. The synthetic demo for FR-EX.03 was removed from the product under ADR-011. The approved requirement and historical evidence remain available for Scope and SRS reconciliation. See [[Rule Engineering Studio]] and [[Test Cases]].
+
+[[Offline Detection Runs]] implements FR-09.1 and FR-09.5 for the local JSON contract. Exact target load checks and complete file scanning contribute to FR-09.2 and FR-09.3. Captured-event attribution and FR-09.4 collateral analysis are pending. Typed run and event references, transactional artifacts, baseline/candidate lineage, evidence endpoints and recovery contribute to FR-10.1–FR-10.5. The controlled experiment, findings and approved-manifest work remain open. The evidence view contributes to FR-11.1, FR-11.3 and FR-11.4. See [[Feature Map and Manual Test Guide]] for the coverage audit.
 
 ## M01 folder intake
 

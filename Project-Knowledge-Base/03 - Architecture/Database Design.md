@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - architecture
@@ -67,3 +67,9 @@ Matcher assessments are keyed by revision UUID and probe fingerprint. Store the 
 ## Implemented schema version 9
 
 [Migration 009](../../backend/migrations/009_formal_comparisons.sql) adds append-only formal comparisons by UUID. Each comparison references both exact saved revisions. Its evidence contains source hashes, profile and solver version, the query budget, outcomes and confirmed witnesses. The engine solves before writing the record, leaving stored evidence tied to the source revisions if either rule later receives an edit or is soft deleted. See [[API Architecture]] and ADR-023 in [[Architecture Decision Records]].
+
+## Implemented schema 10 · Offline detection evidence
+
+[Migration 010](../../backend/migrations/010_detection_runs.sql) adds `detection_inputs`, `detection_runs` and `detection_run_revisions`. An input hash deduplicates exact byte copies. The run UUID stores the filename, contract, input FK, pinned matcher identity and lease. Baseline and candidate rows are linked to existing saved revisions and capture the source details used at submission. Verified matches and structured failure evidence are stored in typed JSON fields on the revision rows.
+
+The first transaction registers the immutable inputs and a 60-second worker lease. The final transaction updates the revision results together with the run status. Startup and subsequent reads recover expired attempts as interrupted. A stale worker cannot finalize an interrupted attempt. Compare results from the stored match sets. See [[Offline Detection Runs]] and ADR-024 in [[Architecture Decision Records]].

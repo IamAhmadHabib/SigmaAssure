@@ -229,6 +229,61 @@ export type FormalComparison = {
   issues: { side: 'left' | 'right'; code: string; message: string }[]
   budget_ms: number
 }
+export type DetectionEvent = {
+  row: number
+  computer: string
+  channel: string
+  record_id: string
+  timestamp: string
+}
+export type DetectionRevision = {
+  role: 'baseline' | 'candidate'
+  rule_id: string
+  revision_id: string
+  revision_number: number
+  filename: string
+  title: string
+  sha256: string
+}
+type DetectionResult = {
+  state: 'completed' | 'skipped' | 'failed'
+  code: string
+  message: string
+  loaded_rules: number | null
+  exit_code: number | null
+  commands: string[][]
+  stdout_sha256: string | null
+  matches: DetectionEvent[] | null
+}
+export type DetectionRunSummary = {
+  id: string
+  state: 'running' | 'finished' | 'interrupted'
+  created_at: string
+  finished_at: string | null
+  inputs: {
+    filename: string
+    sha256: string
+    byte_count: number
+    event_count: number
+    attribution: 'unattributed'
+  }
+  baseline: DetectionRevision
+  candidate: DetectionRevision | null
+}
+export type DetectionRun = DetectionRunSummary & {
+  contract: string
+  matcher: { version: string; binary_sha256: string; mapping_sha256: string; expected_mapping_sha256: string }
+  revisions: (DetectionRevision & { result: DetectionResult | null })[]
+  difference: { retained: number[]; gained: number[]; lost: number[] } | null
+}
+export type DetectionRunPage = { items: DetectionRunSummary[]; total: number }
+type DetectionRunInput = {
+  request_id: string
+  baseline_revision_id: string
+  candidate_revision_id: string | null
+  filename: string
+  events_base64: string
+}
 export type LogicNode = { kind: 'and' | 'or' | 'not' | 'selector' | 'quantifier'; label: string; children: LogicNode[] }
 export type RuleLogic = {
   condition: string | null
@@ -306,6 +361,10 @@ export const api = {
   matcherLoad: (revision_ids: string[]) => request<MatcherReport>('/rules/matcher-load', json({ revision_ids })),
   compareRuleLogic: (left_revision_id: string, right_revision_id: string) =>
     request<FormalComparison>('/rules/formal-comparisons', json({ left_revision_id, right_revision_id })),
+  startDetectionRun: (input: DetectionRunInput) => request<DetectionRun>('/detection-runs', json(input)),
+  detectionRuns: (offset: number, signal: AbortSignal) =>
+    request<DetectionRunPage>('/detection-runs?limit=12&offset=' + offset, { signal }),
+  detectionRun: (id: string, signal: AbortSignal) => request<DetectionRun>('/detection-runs/' + id, { signal }),
   createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', json(input)),
   reviseRule: (id: string, input: RuleInput & { base_revision_id: string }) =>
     request<RuleWrite>('/rules/' + id + '/revisions', json(input)),

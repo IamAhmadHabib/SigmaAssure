@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore
@@ -20,6 +21,10 @@ PROBE_EVENTS = ROOT / "fixtures/matcher/sysmon-process-create.json"
 PROBE_CONTRACT = "chainsaw-sysmon-json-load-v2"
 MAX_WORKERS = 4
 PROBE_TIMEOUT_SECONDS = 8
+LINT_TIMEOUT_SECONDS = 3
+GLOBAL_ARGS = ("--no-banner", "--num-threads", "1")
+HUNT_ARGS = ("hunt", "events.json", "--sigma", "rule.yml", "--mapping", "mapping.yml", "--json")
+LINT_ARGS = ("lint", "--kind", "sigma", "rule.yml")
 LOADED_RULE_COUNT = re.compile(r"^\[\+\] Loaded ([1-9][0-9]*) detection rules$", re.MULTILINE)
 RULE_REJECTED = "No valid detection rules were found in the provided paths"
 LINT_REASON = re.compile(r"^\[!\] [^:\n]*: (.+)$", re.MULTILINE)
@@ -28,6 +33,17 @@ ANSI_COLOR = re.compile(r"\x1b\[[0-9;]*m")
 
 class MatcherUnavailable(RuntimeError):
     pass
+
+
+class MatcherBusy(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class HuntExecution:
+    process: subprocess.CompletedProcess[str]
+    rejection: str | None = None
+    lint_attempted: bool = False
 
 
 class PinnedMatcher:
@@ -119,28 +135,36 @@ class PinnedMatcher:
         )
 
     def run_probe(self, source: bytes) -> tuple[subprocess.CompletedProcess[str], str | None]:
-        with self.slots, TemporaryDirectory(prefix="sigmaassure-matcher-") as directory:
-            work = Path(directory)
-            (work / "rule.yml").write_bytes(source)
-            (work / "mapping.yml").write_bytes(self.mapping)
-            (work / "events.json").write_bytes(self.events)
-            probe = self.run_cli(
-                work, ["hunt", "events.json", "--sigma", "rule.yml", "--mapping", "mapping.yml", "--json"],
-                PROBE_TIMEOUT_SECONDS,
-            )
-            if probe.returncode == 1 and RULE_REJECTED in probe.stderr:
+        evidence = self.hunt(source, self.events)
+        return evidence.process, evidence.rejection
+
+    def hunt(self, source: bytes, events: bytes, *, wait_seconds: int | None = None) -> HuntExecution:
+        if not self.slots.acquire(timeout=wait_seconds):
+            raise MatcherBusy("All local matcher slots are busy. Start another run when a slot is free.")
+        try:
+            with TemporaryDirectory(prefix="sigmaassure-matcher-") as directory:
+                work = Path(directory)
+                (work / "rule.yml").write_bytes(source)
+                (work / "mapping.yml").write_bytes(self.mapping)
+                (work / "events.json").write_bytes(events)
+                process = self.run_cli(work, HUNT_ARGS, PROBE_TIMEOUT_SECONDS)
+                if process.returncode != 1 or RULE_REJECTED not in process.stderr:
+                    return HuntExecution(process)
+                reason = None
                 try:
-                    lint = self.run_cli(work, ["lint", "--kind", "sigma", "rule.yml"], 3)
+                    lint = self.run_cli(work, LINT_ARGS, LINT_TIMEOUT_SECONDS)
                     match = LINT_REASON.search(ANSI_COLOR.sub("", lint.stderr))
                     if match:
-                        return probe, match[1].strip()[:260]
+                        reason = match[1].strip()[:260]
                 except (OSError, subprocess.TimeoutExpired):
                     pass
-            return probe, None
+                return HuntExecution(process, reason, lint_attempted=True)
+        finally:
+            self.slots.release()
 
-    def run_cli(self, directory: Path, args: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
+    def run_cli(self, directory: Path, args: tuple[str, ...], timeout: int) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            [str(self.executable), "--no-banner", "--num-threads", "1", *args],
+            [str(self.executable), *GLOBAL_ARGS, *args],
             cwd=directory, capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, check=False, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )

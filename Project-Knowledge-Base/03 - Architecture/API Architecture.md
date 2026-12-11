@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - architecture
@@ -8,6 +8,18 @@ tags:
 ---
 
 # API Architecture
+
+## Implemented offline detection endpoints
+
+| Endpoint | Input | Result |
+| --- | --- | --- |
+| POST /api/detection-runs | JSON `request_id`, `baseline_revision_id`, optional `candidate_revision_id`, `filename` and `events_base64` | 201 with the recorded attempt. The same ID and inputs return 200. Unknown revisions return 404, changed inputs for an existing ID return 409, invalid input returns 422 and an oversized request returns 413. |
+| GET /api/detection-runs | Optional `limit` 1–30 and nonnegative `offset` | Recent run summaries and total. |
+| GET /api/detection-runs/{id} | Run UUID | Input and revision refs, execution state and result evidence. |
+| GET /api/detection-runs/{id}/export | Run UUID | JSON evidence attachment. |
+| GET /api/detection-runs/{id}/input | Run UUID | Original event JSON bytes as an attachment after SHA-256 verification. |
+
+A creation request accepts one or two different saved revisions of the same rule. The API reserves the UUID and records the input before starting the bounded matcher. A retry can observe `running`, `finished` or `interrupted`. A finished run may contain completed, skipped or failed revisions. The response's `difference` is present only when both revisions completed. Endpoints set `Cache-Control: no-store`. See [[Offline Detection Runs]], [[Backend Architecture]] and [[Database Design]].
 
 The planned contracts below cover upcoming Studio and experiment work. Implemented library routes appear further down.
 

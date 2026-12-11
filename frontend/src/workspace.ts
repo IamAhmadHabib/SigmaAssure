@@ -11,6 +11,7 @@ export type Route =
   | { page: 'overview' }
   | { page: 'library'; query: RuleQuery; savedId?: string; starred: boolean }
   | { page: 'studio'; ruleId?: string; revision?: number }
+  | { page: 'runs'; runId?: string; ruleId?: string; revision?: number }
 
 function parseQuery(params: URLSearchParams): RuleQuery {
   const status = params.get('status')
@@ -52,6 +53,17 @@ export function parseRoute(hash: string): Route {
     }
     return { page: 'studio' }
   }
+  if (path === 'runs') {
+    const params = new URLSearchParams(search)
+    const id = params.get('rule') ?? ''
+    const revision = Number(params.get('revision'))
+    return { page: 'runs', ruleId: uuid.test(id) ? id : undefined,
+      revision: Number.isInteger(revision) && revision > 0 && revision <= 2147483647 ? revision : undefined }
+  }
+  if (path.startsWith('runs/')) {
+    const id = path.slice(5)
+    return { page: 'runs', runId: uuid.test(id) ? id : undefined }
+  }
   return { page: 'overview' }
 }
 
@@ -63,6 +75,14 @@ export function libraryHref(filters: RuleQuery = {}, savedId?: string) {
 
 export function studioHref(id: string, revision?: number) {
   return revision ? '#studio/' + id + '/' + revision : '#studio/' + id
+}
+
+export function detectionRunHref(id: string) {
+  return '#runs/' + id
+}
+
+export function newDetectionRunHref(ruleId: string, revision: number) {
+  return '#runs?' + new URLSearchParams({ rule: ruleId, revision: String(revision) })
 }
 
 export function attackTagLabel(tag: string) {

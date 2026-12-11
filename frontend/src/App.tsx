@@ -1,6 +1,6 @@
 import {
   ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Command, Database, FileCode2, FileUp, FolderUp, LayoutDashboard,
-  LoaderCircle, Moon, Plus, Search, Star, Sun, Trash2, X,
+  LoaderCircle, Moon, Plus, ScanSearch, Search, Star, Sun, Trash2, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
@@ -19,6 +19,7 @@ const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
 const FolderImportDialog = lazy(() => import('./FolderImportDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const RuleStudio = lazy(() => import('./RuleStudio'))
+const DetectionRuns = lazy(() => import('./DetectionRuns'))
 type Modal = EditorMode | { kind: 'folder' } | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; target: DeleteTarget }
 
 export function App({ initialTheme }: { initialTheme: Theme }) {
@@ -37,6 +38,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const route = parseRoute(hash)
   const savedView = route.page === 'library' ? views.find(view => view.id === route.savedId) : undefined
   const title = route.page === 'overview' ? 'Overview' : route.page === 'studio' ? 'Rule Studio'
+    : route.page === 'runs' ? 'Detection runs'
     : savedView?.name ?? (route.starred ? 'Starred rules' : 'Rule Library')
 
   useEffect(() => {
@@ -162,6 +164,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     { label: 'Overview', icon: LayoutDashboard, action: () => go('#overview') },
     { label: 'Rule Library', icon: Database, action: () => go('#library') },
     { label: 'Rule Studio', icon: FileCode2, action: () => go('#studio') },
+    { label: 'Detection runs', icon: ScanSearch, action: () => go('#runs') },
     { label: 'Starred rules', icon: Star, action: () => go('#starred') },
     { label: 'Import rule', icon: FileUp, action: () => openModal({ kind: 'import' }) },
     { label: 'Import SigmaHQ folder', icon: FolderUp, action: () => openModal({ kind: 'folder' }) },
@@ -189,6 +192,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         <a href="#library" className="nav-item"
           aria-current={route.page === 'library' && !savedView && !route.starred ? 'page' : undefined}><Database size={17} /> Rule Library</a>
         <a href="#studio" className="nav-item" aria-current={route.page === 'studio' ? 'page' : undefined}><FileCode2 size={17} /> Rule Studio</a>
+        <a href="#runs" className="nav-item" aria-current={route.page === 'runs' ? 'page' : undefined}><ScanSearch size={17} /> Detection runs</a>
       </nav>
       <nav className="view-nav" aria-label="Views">
         <h2>Views</h2>
@@ -233,6 +237,10 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           onSample={onSample} onEdit={rule => openModal({ kind: 'edit', rule })}
           onCompare={(rule, before) => openModal({ kind: 'compare', rule, before })}
           onDuplicate={rule => visitSaved(rule, 'Rule duplicated.')} onNotice={setAnnouncement} {...stars} />
+      </Suspense>}
+      {route.page === 'runs' && <Suspense fallback={<p className="page status-line" role="status">Loading detection runs…</p>}>
+        <DetectionRuns key={hash} runId={route.runId} ruleId={route.ruleId} revision={route.revision}
+          refresh={refresh} onOpenRun={go} />
       </Suspense>}
     </main>
     {announcement && <div className="toast" role={announcement.error ? 'alert' : 'status'}>

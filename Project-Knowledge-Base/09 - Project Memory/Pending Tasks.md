@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - project-memory
@@ -13,18 +13,19 @@ tags:
 | --- | --- | --- |
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. Link reset, effect and EVTX evidence, and confirm the matcher work with the team. |
-| P1 | Freeze event, rule-revision, case and matcher snapshot contracts | M01/M09/M10/M11. Validate positive and negative fixtures. |
+| P1 | Extend the frozen offline event contract to attributed captures | M04/M09/M10. Carry the measured event set, source revision, mapping, reset and effect evidence together. See [[Offline Detection Runs]]. |
 | P1 | Verify additional matcher semantics for controlled captures | M09. Verify matching of admitted selectors against pinned benign EVTX and a recorded mapping. M01 already measured parser acceptance on the synthetic probe and reports the three Chainsaw modifier limitations. See [[Test Cases]]. |
 | P1 | Verify the pinned field map on the controlled benign Windows baseline | M11 with M04/M09. Record observed field availability separately from the static check delivered for VT-23. |
 | P1 | Reconcile FR-EX.03 and VT-24 after the product replay removal | Team and supervisor. Record any approved formal scope change before restoring a replay workflow in the product. |
 | P1 | Verify formal comparison plans and data dependencies with the team | M04/M09–M12. Preserve the recorded VT-26–VT-28 objectives and clarify the interfaces needed after ADR-011. |
+| P1 | Add experiment-linked collateral results and experiment lineage | M09/M10. Separate target-only and comparison-set outcomes and connect validated manifests, baseline, candidate, reduction and repeatability runs. |
 | P1 | Pilot 3B and 7B local rule drafting and select a digest | M11 with M12. Record quantized model comparisons and VT-25. |
 | P2 | Freeze benchmark, run final comparisons and prepare independent reproduction package | All. Meet [[Objectives]] and publish measured outcomes. |
 
-Open design selections include lab transport, matcher mapping, replay schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
+Open design selections include lab transport, the attributed EVTX mapping, experiment schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
 
 The reference-led Light and Dark workspace is complete under ADR-021, with browser verification in [[Test Cases]].
 
-M01 and M02 completed the requested offline milestone. Controlled guest evidence, captured-event matching and benchmark evaluation remain tracked in the rows above. See [[Current Project State]] and [[Progress Log]].
+M01 and M02 completed the initial offline milestone. M09 and M10 now have the local JSON run, two-revision comparison and evidence export. See [[Current Project State]] and [[Progress Log]].
 
 Use [[Feature Map and Manual Test Guide]] to distinguish the current baseline module coverage from the pending experiment, evaluation and local drafting work.

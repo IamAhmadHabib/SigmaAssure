@@ -20,6 +20,7 @@ MIGRATIONS = (
     "001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql",
     "004_rule_deletion.sql", "005_corpus_sources.sql", "006_rule_profile_validations.sql",
     "007_rule_display_metadata.sql", "008_corpus_evidence.sql", "009_formal_comparisons.sql",
+    "010_detection_runs.sql",
 )
 CorpusCandidate = tuple[str, RuleInput, Validation, CorpusMetadata]
 

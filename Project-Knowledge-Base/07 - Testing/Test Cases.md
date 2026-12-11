@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - testing
@@ -173,3 +173,13 @@ The [corpus evidence tests](../../backend/tests/test_corpus_evidence.py) verify 
 Chrome 153 tested the **Conditions → Compare rule logic** workflow in Light at 1,440 px and Dark at 390 px. It checked a historical right revision, disjointness, containment, equivalence, overlap, an empty rule and an unsupported rule. It displayed and downloaded a confirmed abstract witness and retrieved the identical evidence by ID. A one-millisecond API budget yielded unresolved timeout evidence. The existing M01 assessment for a saved corpus revision still matched its export after migrating the isolated database.
 
 The production build and all 48 backend tests passed. Local Chrome evidence includes `m02-formal-comparison-light.png` and `m02-unsupported-mobile-dark.png`. The downloaded `m02-formal-comparison.json` hashes to `aeaaa634e735b28ecdac740ea83ddba6393c14f7fb03194fa2a35f8485c1d043`. Chrome reported zero console and network errors. See ADR-023 in [[Architecture Decision Records]].
+
+## M09 and M10 offline detection evidence
+
+**2026-12-12 · Offline FR-09.1, FR-09.5 and partial M09/M10 verification.** Chrome 153 opened the run form from Studio revision 1, uploaded the [two-event Sysmon fixture](../../fixtures/matcher/sysmon-process-create.json) and compared the same file with revision 2. Chainsaw 2.16.5 matched records 1 and 2 for revision 1 and only record 1 for revision 2. Run `38e78f36-3707-4959-b4a8-1bbfc5c4a986` recorded one retained, zero gained and one lost. The Lost filter displayed record 2. Run `7bbc66f2-fac5-42f0-bfef-d1172d26d208` completed with zero hits. Run `79653354-4ef6-45ec-bd4d-46c35bf56a45` skipped a Chainsaw-rejected windash rule and showed its lint reason. An empty array returned the expected HTTP 422 without a run. The browser had no unexpected request or application errors.
+
+**Evidence.** The run reloaded by its UUID and opened from Recent runs. Chrome downloaded `offline-run-evidence.json` with SHA-256 `6a4a10b1c7f603200c9442aa9d12b7192bd91677e84cba323b803c35df5bc252` and `offline-run-events.json` with the original input hash `8abbdf91543ec2ba92eb6580cbe10f1c0f8de8d3c303b79b039ed9fea7a47f77`. The local screenshots `comparison-light.png` and `comparison-dark-mobile.png` show the desktop and 390 px results. Chrome measured that both the table and page fit at 390 px.
+
+The [five backend detection-run tests](../../backend/tests/test_detection_runs.py) cover real Chainsaw matches, zero hits, parser rejection, reversed comparison, base64 upload and exact byte retrieval, mapping mismatch, missing executable, timeout, a mismatched output event, malformed inputs, idempotent retries and interrupted attempts. The frontend production build passed. The final backend suite passed 52 of 53 test methods. The existing M02 semantic test timed out on the Base64 offset and Unicode windash fixtures within its 4,000 ms per-fixture budget. Earlier runs timed out only on Base64 offset. A clean archive of pre-change commit `32f0265` reproduced the Base64 offset timeout. See KI-09 in [[Known Issues]].
+
+Schema 10 migration kept exact fingerprints for all eight prior tables on each preview and passed SQLite integrity and foreign key checks. Read-only Chrome verification showed the current detection routes with five active rules on 8000 and 1,203 on 8766. The QA uploads used an isolated database. All fixture runs keep their **Unattributed** flag. Attributed EVTX and formal VT-24 are tracked in [[Pending Tasks]].

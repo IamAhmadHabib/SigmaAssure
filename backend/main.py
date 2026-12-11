@@ -12,6 +12,11 @@ from pydantic import BaseModel, ValidationError
 
 from .corpus import import_corpus
 from .corpus_snapshot import SnapshotCommitMismatch, SnapshotNotFound, pinned_snapshot, verify_snapshot
+from .detection_runs import (
+    MAX_RUN_REQUEST_BYTES, DetectionRun, DetectionRunInput, DetectionRunPage, InvalidEventInput, RunMatcher,
+    RunRevisionRef, read_events, run_revision,
+)
+from .detection_store import DetectionStore
 from .formal_solver import FormalComparison, FormalComparisonInput, FormalProfile, compare_revisions
 from .matcher import MatcherUnavailable, PinnedMatcher
 from .models import (
@@ -36,14 +41,16 @@ def json_body(model: type[BaseModel]) -> dict:
     return {"requestBody": {"required": True, "content": {"application/json": {"schema": model.model_json_schema()}}}}
 
 
-async def read_payload(request: Request, model: type[Payload], limit: int = MAX_REQUEST_BYTES) -> Payload:
+async def read_payload(
+    request: Request, model: type[Payload], limit: int = MAX_REQUEST_BYTES, *, upload: str = "rule",
+) -> Payload:
     content_type = request.headers.get("content-type", "").split(";", 1)[0].lower()
     if content_type != "application/json":
-        raise HTTPException(status_code=415, detail="Send rule content as application/json.")
+        raise HTTPException(status_code=415, detail=f"Send {upload} content as application/json.")
     buffer = bytearray()
     async for chunk in request.stream():
         if len(buffer) + len(chunk) > limit:
-            raise HTTPException(status_code=413, detail="The rule upload exceeds the request limit.")
+            raise HTTPException(status_code=413, detail=f"The {upload} upload exceeds the request limit.")
         buffer.extend(chunk)
     try:
         return model.model_validate_json(buffer)
@@ -73,6 +80,10 @@ async def read_matcher_load(request: Request) -> MatcherLoadInput:
 
 async def read_formal_comparison(request: Request) -> FormalComparisonInput:
     return await read_payload(request, FormalComparisonInput, 4096)
+
+
+async def read_detection_input(request: Request) -> DetectionRunInput:
+    return await read_payload(request, DetectionRunInput, MAX_RUN_REQUEST_BYTES, upload="event")
 
 
 async def read_new_rule(request: Request) -> NewRuleInput:
@@ -117,6 +128,7 @@ FolderInput = Annotated[CorpusInput, Depends(read_corpus)]
 SnapshotInput = Annotated[CorpusVerificationInput, Depends(read_snapshot_verification)]
 MatcherInput = Annotated[MatcherLoadInput, Depends(read_matcher_load)]
 FormalInput = Annotated[FormalComparisonInput, Depends(read_formal_comparison)]
+DetectionInput = Annotated[DetectionRunInput, Depends(read_detection_input)]
 AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
 CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
@@ -132,10 +144,12 @@ def create_app(
     path = database_path or Path(os.environ.get("SIGMAASSURE_DB", str(ROOT / "data" / "sigmaassure.db")))
     store = RuleStore(path)
     runner = matcher or PinnedMatcher()
+    runs = DetectionStore(store)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         store.initialize()
+        runs.recover()
         yield
 
     app = FastAPI(title="SigmaAssure", version="0.1.0", lifespan=lifespan)
@@ -214,6 +228,62 @@ def create_app(
     @app.get("/api/rules/formal-comparisons/{comparison_id}")
     def saved_comparison(comparison_id: UUID) -> FormalComparison:
         return FormalComparison.model_validate_json(store.formal_comparison(str(comparison_id)))
+
+    @app.post(
+        "/api/detection-runs", status_code=201, openapi_extra=json_body(DetectionRunInput),
+        responses={200: {"description": "The same request ID and inputs were already recorded"}},
+    )
+    def create_detection_run(payload: DetectionInput, response: Response) -> DetectionRun:
+        try:
+            events = read_events(payload.events_base64)
+        except InvalidEventInput as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        requested = [str(payload.baseline_revision_id)]
+        if payload.candidate_revision_id:
+            requested.append(str(payload.candidate_revision_id))
+        targets = store.revision_sources_by_id(requested)
+        if len(targets) == 2 and targets[0].rule_id != targets[1].rule_id:
+            raise HTTPException(status_code=422, detail="Choose two saved revisions of the same rule.")
+        sources = [RunRevisionRef.snapshot(targets[0], "baseline")]
+        if len(targets) == 2:
+            sources.append(RunRevisionRef.snapshot(targets[1], "candidate"))
+        matcher_snapshot = RunMatcher.snapshot(runner)
+        run_id = str(payload.request_id)
+        if runs.start(payload, events, matcher_snapshot, sources):
+            results = [(source, run_revision(runner, matcher_snapshot, target, events))
+                       for source, target in zip(sources, targets, strict=True)]
+            runs.finish(run_id, results)
+        else:
+            response.status_code = 200
+        response.headers["Cache-Control"] = "no-store"
+        return runs.lookup(run_id)
+
+    @app.get("/api/detection-runs")
+    def detection_runs(
+        response: Response,
+        limit: Annotated[int, Query(ge=1, le=30)] = 12,
+        offset: Annotated[int, Query(ge=0, le=2_147_483_647)] = 0,
+    ) -> DetectionRunPage:
+        response.headers["Cache-Control"] = "no-store"
+        return runs.list(limit, offset)
+
+    @app.get("/api/detection-runs/{run_id}")
+    def detection_run(run_id: UUID, response: Response) -> DetectionRun:
+        response.headers["Cache-Control"] = "no-store"
+        return runs.lookup(str(run_id))
+
+    @app.get("/api/detection-runs/{run_id}/export", response_class=Response)
+    def export_detection_run(run_id: UUID) -> Response:
+        report = runs.lookup(str(run_id))
+        return Response(report.model_dump_json(indent=2) + "\n", media_type="application/json", headers={
+            "Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="sigmaassure-run-{run_id}.json"',
+        })
+
+    @app.get("/api/detection-runs/{run_id}/input", response_class=Response)
+    def download_detection_input(run_id: UUID) -> Response:
+        return Response(runs.input_bytes(str(run_id)), media_type="application/json", headers={
+            "Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="sigmaassure-events-{run_id}.json"',
+        })
 
     @app.post(
         "/api/rules/create", status_code=201, openapi_extra=json_body(NewRuleInput),

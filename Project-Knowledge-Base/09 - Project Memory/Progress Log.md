@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,13 @@ tags:
 ---
 
 # Progress Log
+
+## 2026-12-12 · Offline detection runs
+
+- Implemented pinned Chainsaw matching for a single revision and input-identical revision pairs. The workspace charts match changes and provides event evidence and original input downloads.
+- Schema 10 stores exact event hashes, revision bindings, runtime outcomes, report exports and interruption recovery. Both regular previews migrated with eight existing table fingerprints preserved.
+- Verified the Chrome workflow and all five detection-run backend tests. The existing M02 test encountered two fixture timeouts. The Base64 offset timeout reproduced at the prior commit. See [[Test Cases]] and [[Known Issues]].
+- Reached a requirement-based estimate of 28.3% of the baseline and 25.4% with the extensions in the denominator. See [[Current Project State]] and ADR-024 in [[Architecture Decision Records]].
 
 ## 2026-12-11 · M02 offline milestone
 

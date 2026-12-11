@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - architecture
@@ -40,3 +40,7 @@ The [review panel](../../frontend/src/RuleReview.tsx) loads the exact open revis
 Checking rows in the Library exposes **Delete … selected** beside **Export … selected**. The [confirmation dialog](../../frontend/src/RuleDeleteDialog.tsx) lists the checked rules, focuses Cancel and submits each row's latest revision identity. A successful delete refreshes the active views. Star buttons fill yellow across both themes. Existing Studio links show deleted rules and their read-only history. See [[Feature Map and Manual Test Guide]].
 
 In the unfiltered Library, checking a complete page offers an expanded selection of all active rules. The same Delete control opens a count-based confirmation using a fresh deletion preview. Export in this selection mode covers the displayed page. See [[API Architecture]] and ADR-018 in [[Architecture Decision Records]].
+
+## Detection runs
+
+[Detection runs](../../frontend/src/DetectionRuns.tsx) provides a sidebar entry and links to uploaded-event evidence by run UUID. Studio's **Validation → Run against events** prefills the exact revision. The form resolves saved revision UUIDs and uploads the unmodified event bytes. [Run details](../../frontend/src/DetectionRunDetail.tsx) shows outcome badges, links back to saved YAML, the match change chart, event identity filters and downloads. On narrow screens, the event timestamp sits below the computer name. See [[Offline Detection Runs]] and [[Test Cases]].

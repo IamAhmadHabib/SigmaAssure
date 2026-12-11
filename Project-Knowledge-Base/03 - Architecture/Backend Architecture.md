@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - architecture
@@ -8,6 +8,10 @@ tags:
 ---
 
 # Backend Architecture
+
+## M09 and M10 offline detection runs
+
+[Detection execution](../../backend/detection_runs.py) validates the upload, joins each hit back to the exact file, and computes pair differences. It reuses the shared [Chainsaw runner](../../backend/matcher.py) with a verified mapping, fixed arguments, a two-second slot wait and an eight-second hunt limit per revision. A rejected load can add a separate three-second lint attempt. [Detection storage](../../backend/detection_store.py) registers inputs before execution and commits the terminal results together. See [[Offline Detection Runs]], [[API Architecture]] and [[Database Design]].
 
 ## M02 formal comparison
 

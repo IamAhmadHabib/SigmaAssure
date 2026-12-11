@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - index
@@ -50,6 +50,7 @@ tags:
 - [[AI Integration]]
 - [[Change Assessment]]
 - [[Module Overview]]
+- [[Offline Detection Runs]]
 - [[Rule Engineering Studio]]
 
 ## Security

@@ -1,7 +1,8 @@
-import { Check, CircleAlert, CircleSlash } from 'lucide-react'
+import { ArrowUpRight, Check, CircleAlert, CircleSlash } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { api } from './api'
 import type { MatcherAssessment, MatcherLoadState, RevisionMatcherStatus, RuleDetail } from './api'
+import { newDetectionRunHref } from './workspace'
 
 export const matcherLabels: Record<MatcherLoadState, string> = {
   loaded: 'Loaded',
@@ -69,6 +70,9 @@ export function RevisionMatcherLoad({ rule }: { rule: RuleDetail }) {
         <button className="button ghost small-button" type="button" onClick={() => { setProblem(''); setRetry(value => value + 1) }}>
           Refresh matcher availability
         </button>}
+      <a className="button ghost small-button" href={newDetectionRunHref(id, revision.number)}>
+        Run against events <ArrowUpRight size={13} aria-hidden="true" />
+      </a>
     </div>
   </section>
 }

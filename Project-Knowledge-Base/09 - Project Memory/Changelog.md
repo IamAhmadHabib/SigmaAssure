@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,12 @@ tags:
 ---
 
 # Changelog
+
+## 2026-12-12 · Detection runs and revision evidence
+
+- Added a workspace for local Sysmon JSON uploads, pinned Chainsaw results and a filterable comparison of exact saved revisions.
+- Added schema 10, run and input downloads and interrupted-request recovery. Recorded the input contract, M09/M10 coverage and acceptance follow-ups in [[Offline Detection Runs]].
+- Updated the manual walkthrough, Chrome evidence and regression results. See [[Test Cases]] and [[Session Handover]].
 
 ## 2026-12-11 · Offline rule relationships
 

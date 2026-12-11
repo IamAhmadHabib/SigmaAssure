@@ -1,6 +1,6 @@
 ---
 status: planned
-last-updated: 2026-12-11
+last-updated: 2026-12-12
 tags:
   - sigmaassure
   - planning
@@ -20,4 +20,4 @@ The following sequence fits the proposal's 24 active weeks. Institutional calend
 | 14–20 | Local draft evaluation | Compare quantized models and prompt examples under measured memory and time |
 | 15–24 | Final benchmark, reruns, evidence hardening and submission | Final reports, frozen versions, source/evidence references and reproducibility package |
 
-The Studio now includes the read-only Boolean view, pinned corpus and matcher inventory, and tested offline formal comparisons. Use saved events for later library and mapping testing to conserve VM time. The local model is optional at runtime and runs separately on constrained hosts. [[Current Project State]] records the implemented milestone. [[Risk Assessment]] records the resource fallback and [[Objectives]] the planned acceptance evidence.
+The Studio now includes the read-only Boolean view, pinned corpus and matcher inventory, and tested offline formal comparisons. [[Offline Detection Runs]] adds pinned matching, revision comparisons and evidence storage for a user-supplied Sysmon JSON file. The controlled baseline and attribution pilot can build on this contract. The local model is optional at runtime and runs separately on constrained hosts. [[Current Project State]] records the implemented milestones. [[Risk Assessment]] records the resource fallback and [[Objectives]] the planned acceptance evidence.
