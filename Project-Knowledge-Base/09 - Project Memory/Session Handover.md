@@ -9,6 +9,12 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Navigation and appearance
+
+**Current appearance.** Both local previews use slate-blue accents and a neutral active navigation row. The header switches between light and dark. The current browser remembers the choice. See ADR-012 and [[Frontend Architecture]].
+
+**Verified.** Checked both previews in Chrome for theme persistence, keyboard focus, navigation, the 390 px layout, and YAML colors. The production build, 21 backend tests, 40-note vault validation and 10 vault tests passed. See [[Test Cases]] and [[Pending Tasks]].
+
 ## 2026-12-11 · Graphite rule review workspace
 
 **Current implementation.** Overview holds the 7- and 14-day activity chart, validation coverage and recent rules. The Library supports filtering, server-side sorting, starred rules, browser-local saved views, and JSON selection export. The command palette finds rules by title, filename or Sigma ID.

@@ -64,3 +64,7 @@ Chrome 153 also verified the final build on the two running previews at ports 80
 Chrome verified both chart periods and drill-downs, combined filters and pagination, saved view and starred rule persistence, JSON selection export, the keyboard command palette, YAML diff, validation-gated editing and exact parent revision links. Screens fit at 320, 390, 768 and 1440 px. The final diff test verified rose and gray gutters. The local Playwright screenshots are `sigmaassure-red-overview.png`, `sigmaassure-red-library.png`, `sigmaassure-red-studio.png`, `sigmaassure-red-diff.png` and `sigmaassure-red-mobile.png`. Screenshots and downloads use the isolated synthetic QA library.
 
 Both local previews serve the updated API and frontend. A backup comparison confirmed that schema 3 preserved three saved revision identities and hashes on port 8000 and seven on port 8766. See [[Development Setup]] and [[Database Design]].
+
+## Navigation and theme checks
+
+**2026-12-11 · ADR-012.** Chrome verified the light and dark themes on ports 8000 and 8766. A keyboard-activated switch changed the workspace and browser theme color. Both choices survived reload. The active highlight followed navigation without a decorative stripe, keyboard focus remained visible, and Overview and Library fit at 390 px. The YAML editor and revision comparison displayed both palettes. Measured text contrast was 11.94:1 in dark and 11.70:1 in light for active navigation, with 7.03:1 on the primary action in both. The production build and all 21 backend tests passed.

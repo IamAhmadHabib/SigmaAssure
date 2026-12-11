@@ -14,7 +14,7 @@ tags:
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. Link reset, effect and EVTX evidence, and confirm the matcher work with the team. |
 | P1 | Freeze event, rule-revision, case and matcher snapshot contracts | M01/M09/M10/M11. Validate positive and negative fixtures. |
-| P1 | Finish Studio mapping diagnostics and ATT&CK catalog validation | M11 with M01/M02/M09/M10. Close the remaining parts of VT-23. |
+| P1 | Finish Studio mapping diagnostics and ATT&CK catalog validation | M11 with M01/M02/M09/M10. Close the remaining parts of VT-23 using the existing controls in [[Frontend Architecture]]. |
 | P1 | Reconcile FR-EX.03 and VT-24 after the product replay removal | Team and supervisor. Record any approved formal scope change before restoring a replay workflow in the product. |
 | P1 | Verify formal comparison plans and data dependencies with the team | M04/M09–M12. Preserve the recorded VT-26–VT-28 objectives and clarify the interfaces needed after ADR-011. |
 | P1 | Pilot 3B and 7B local rule drafting and select a digest | M11 with M12. Record quantized model comparisons and VT-25. |

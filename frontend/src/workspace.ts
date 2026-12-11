@@ -2,8 +2,10 @@ import { levels, ruleParams, sorts } from './api'
 import type { RuleQuery } from './api'
 
 const STORE_KEY = 'sigmaassure.views.v1'
+const THEME_KEY = 'sigmaassure.theme'
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
 
+export type Theme = 'dark' | 'light'
 export type SavedView = { id: string; name: string; query: RuleQuery }
 export type Route =
   | { page: 'overview' }
@@ -75,6 +77,24 @@ export function readViews(): SavedView[] {
 
 export function writeViews(views: SavedView[]) {
   localStorage.setItem(STORE_KEY, JSON.stringify(views))
+}
+
+export function readTheme(): Theme {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+export function applyTheme(theme: Theme, remember = false) {
+  const root = document.documentElement
+  root.dataset.theme = theme
+  const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim()
+  if (canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas)
+  if (remember) {
+    try { localStorage.setItem(THEME_KEY, theme) } catch { /* The theme still applies to this page. */ }
+  }
 }
 
 export function downloadFile(filename: string, data: string, mime: string) {

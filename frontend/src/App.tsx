@@ -1,6 +1,6 @@
 import {
   ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Command, Database, FileCode2, FileUp, LayoutDashboard,
-  LoaderCircle, Plus, Search, Star, X,
+  LoaderCircle, Moon, Plus, Search, Star, Sun, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
@@ -10,15 +10,17 @@ import type { CommandItem } from './CommandPalette'
 import { Dashboard } from './LibraryOverview'
 import { RuleLibrary } from './RuleLibrary'
 import type { EditorMode } from './RuleEditorDialog'
-import { libraryHref, parseRoute, readViews, studioHref, writeViews } from './workspace'
+import { applyTheme, libraryHref, parseRoute, readViews, studioHref, writeViews } from './workspace'
+import type { Theme } from './workspace'
 
 const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const RuleStudio = lazy(() => import('./RuleStudio'))
 type Modal = EditorMode | { kind: 'compare'; rule: RuleDetail; before: number }
 
-export function App() {
+export function App({ initialTheme }: { initialTheme: Theme }) {
   const main = useRef<HTMLElement>(null)
+  const [theme, setTheme] = useState(initialTheme)
   const [hash, setHash] = useState(window.location.hash)
   const [views, setViews] = useState(readViews)
   const [refresh, setRefresh] = useState(0)
@@ -63,6 +65,12 @@ export function App() {
   }, [announcement])
 
   function go(href: string) { window.location.hash = href }
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    applyTheme(next, true)
+    setTheme(next)
+  }
 
   function openModal(mode: Modal) {
     setPaletteOpen(false)
@@ -172,9 +180,16 @@ export function App() {
     <main id="main" ref={main} tabIndex={-1} className="workspace">
       <header className="topbar">
         <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={13} aria-hidden="true" /><strong>{title}</strong></div>
-        <button type="button" className="button ghost top-command" onClick={() => setPaletteOpen(true)}>
-          <Command size={15} aria-hidden="true" /> Commands
-        </button>
+        <div className="actions topbar-actions">
+          <button type="button" className="button ghost theme-toggle" onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+            <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+          </button>
+          <button type="button" className="button ghost top-command" onClick={() => setPaletteOpen(true)}>
+            <Command size={15} aria-hidden="true" /> Commands
+          </button>
+        </div>
       </header>
       {route.page === 'overview' && <Dashboard refresh={refresh} onNew={onNew} onImport={onImport} onSample={onSample} {...stars} />}
       {route.page === 'library' && <RuleLibrary key={hash} refresh={refresh} title={title} starredOnly={route.starred}

@@ -51,7 +51,7 @@ ADR-009 updates the navigation, summary and table layout using this visual found
 
 **2026-12-11 · Implemented at the user's request for the instructor demo.** Apply Linear's compact navigation and control hierarchy to the original visual language from ADR-007. Drive the dashboard charts from library records and preserve the existing table and editor flows. Use Panther's progression from configured inputs to run summary and evidence inspection. Replay both bundled revisions or a chosen saved revision against a fixed synthetic case set, with versioned evaluator identity, input fingerprints and per-case verdicts. Keep fixture reports read-only. Revisit the execution and persistence contract when the pinned Chainsaw and controlled guest pipeline is ready. See [[Frontend Architecture]], [[Rule Engineering Studio]] and [[Test Cases]].
 
-ADR-010 updated the layout and startup behavior. ADR-011 retired the synthetic replay workflow and defines the current design.
+ADR-010 updated the layout and startup behavior. ADR-011 retired the synthetic replay workflow.
 
 ## ADR-010 Minimal analysis workspace and live replay capability
 
@@ -64,3 +64,7 @@ ADR-011 replaces the previous workspace palette and retires the replay capabilit
 **2026-12-11 · User-directed product change.** Adopt graphite surfaces and restrained red accents using the compact hierarchy in [Linear’s design refresh](https://linear.app/now/behind-the-latest-design-refresh). Replace the prototype replay experience with an authoring and review Studio. Retire the synthetic demo routes and evaluator. Keep library analytics on Overview and keep the editing surface focused on the selected rule.
 
 Store stars on rule records and pin each copied rule to its exact source revision. Keep filter presets in the current browser. Show supported Boolean structure from the saved Sigma source using the existing pySigma dependency. The YAML editor uses the already resolved Lezer highlighter for the shared palette. ADR-011 supersedes the visual and fixture-replay decisions in ADR-009 and ADR-010. Formal FR-EX.03 and VT-24 remain in the approved documents pending team and supervisor review. See [[Frontend Architecture]], [[Database Design]], [[Rule Engineering Studio]] and [[Pending Tasks]].
+
+## ADR-012 Neutral navigation and two slate-blue themes
+
+**2026-12-11 · Implemented at the user's request.** Replace the decorative red stripe in active navigation with a neutral fill and stronger text. Use muted slate blue for the product accent, focus, charts and YAML additions. Use muted red for errors and YAML removals. Offer light and dark themes in the header. Keep dark as the default and store the chosen theme in the current browser. This decision updates the visual portion of ADR-011. See the [design specification](../../.stitch/DESIGN.md), [[Frontend Architecture]] and [[Test Cases]].

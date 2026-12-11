@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Navigation and appearance refinement
+
+- Removed the navigation stripe, adopted slate-blue accents, and added light and dark themes with a browser-local preference. Recorded ADR-012 and verified both previews in Chrome. See [[Test Cases]].
+
 ## 2026-12-11 · Graphite rule review workspace
 
 - Adopted the graphite and red workspace and moved analytics to Overview. Added library organization, keyboard search, selection export, and Studio duplication and condition inspection.

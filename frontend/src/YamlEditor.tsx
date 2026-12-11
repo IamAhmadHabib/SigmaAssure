@@ -8,18 +8,18 @@ import { useEffect, useRef } from 'react'
 
 const externalUpdate = Annotation.define<boolean>()
 const yamlColors = HighlightStyle.define([
-  { tag: [tags.propertyName, tags.attributeName], color: '#f696aa' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#d9cad9' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#e7adb9' },
-  { tag: [tags.comment, tags.meta], color: '#a59ba5' },
-  { tag: [tags.invalid], color: '#ffa3b3', textDecoration: 'underline' },
+  { tag: [tags.propertyName, tags.attributeName], color: 'var(--accent-ink)' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--subtle)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'var(--ink)' },
+  { tag: [tags.comment, tags.meta], color: 'var(--muted)' },
+  { tag: [tags.invalid], color: 'var(--error-ink)', textDecoration: 'underline' },
 ])
 const editorTheme = EditorView.theme({
   '&': { color: 'var(--ink)' },
   '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent-ink)' },
-  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: '#633745' },
-  '.cm-matchingBracket': { backgroundColor: '#56333f', outline: '1px solid #b46a7e' },
-}, { dark: true })
+  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'var(--editor-selection)' },
+  '.cm-matchingBracket': { backgroundColor: 'var(--accent-soft)', outline: '1px solid var(--accent-line)' },
+})
 
 export const yamlPresentation = [
   yaml(), lineNumbers(), syntaxHighlighting(yamlColors), EditorView.lineWrapping, editorTheme,

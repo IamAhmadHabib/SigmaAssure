@@ -20,6 +20,7 @@ tags:
 | ADR-008 | Use linear revision history and validate Studio saves | Implemented |
 | ADR-009 | Add library charts and a fixed-input instructor replay workflow | Historical. Fixture replay retired by ADR-011. |
 | ADR-010 | Use a shared analytical workspace and check the running API before replay | Superseded by ADR-011. |
-| ADR-011 | Use a graphite and red workspace for rule authoring and review | Implemented at the user’s request. |
+| ADR-011 | Use a graphite workspace for rule authoring and review | Implemented. ADR-012 updates the palette. |
+| ADR-012 | Use neutral active navigation with light and dark slate-blue themes | Implemented at the user's request. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Slate-blue light and dark themes
+
+- Removed the decorative stripe from the current navigation item. Applied slate-blue accents with light and dark palettes across the workspace, charts, and editor. Added a theme switch that remembers the current browser's preference. Recorded the visual update in ADR-012.
+
 ## 2026-12-11 · Graphite and red review workspace
 
 - Added Overview with library charts and drill-downs, saved views, integrated rule search, server-side filters and sorting, stars and JSON selection export.
