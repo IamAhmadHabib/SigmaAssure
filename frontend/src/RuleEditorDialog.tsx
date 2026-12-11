@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import starter from '../../fixtures/rules/lab-inventory-downloads.yml?raw'
 import { ApiError, api } from './api'
 import type { RuleDetail, Validation } from './api'
+import { DraftRuleReview } from './RuleReview'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
 import { YamlEditor } from './YamlEditor'
 
@@ -185,6 +186,7 @@ export default function RuleEditorDialog({ mode, onClose, onSaved, onConflict }:
             </div>
             <ValidationStages result={validation} />
             {validation && <div role="status"><Diagnostics result={validation} /></div>}
+            {validation?.review && <DraftRuleReview review={validation.review} />}
           </div>}
         </div>
         {(problem || oversized) && <div className="alert" role="alert">{problem || 'Use YAML no larger than 64 KiB.'}</div>}

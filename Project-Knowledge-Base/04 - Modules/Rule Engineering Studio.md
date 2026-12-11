@@ -29,4 +29,10 @@ Create a rule from **New rule**, or select an imported or authored rule and choo
 2. Open **History** and select an older revision to inspect it. Use **Compare revisions** to review the two saved YAML sources side by side.
 3. **Duplicate** creates an authored copy from the displayed valid revision. The copy gets a distinct Sigma ID and a link to the exact source revision. **Star rule** keeps the rule in the workspace's starred view.
 
+## Review fields and technique tags
+
+In **Validation**, **Field mapping** identifies which declared selector fields have a path in the pinned Sysmon Event ID 1 schema. It shows the selectors that declare each field, casing hints, unresolved names and keyword selectors without a named field. It reports unsupported log sources explicitly. Collected event data is required to verify field availability.
+
+**ATT&CK tags** checks optional YAML tags against the local Enterprise ATT&CK 20.1 catalog. It shows the known technique, subtechnique or tactic name and flags unknown, malformed or retired identifiers. Open the same report from **Field mapping and ATT&CK** after draft validation. The reports assist review. YAML and Sigma validation govern authoring saves. See [[API Architecture]], [[References]] and [[Test Cases]].
+
 The earlier fixture demo was retired at the user's request. The formal FR-EX.03 and VT-24 text remains in the approved baseline pending a Scope and SRS decision. See [[Architecture Decision Records]] and [[Pending Tasks]].

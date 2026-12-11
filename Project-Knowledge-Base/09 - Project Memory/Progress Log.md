@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Static rule review
+
+- Implemented field mapping and ATT&CK tag diagnostics for an exact draft or saved revision. Syntax and structure still govern saving. See ADR-014 and [[Rule Engineering Studio]].
+- Added regression coverage for field paths, unknown fields, non-applicable mappings, active and retired tags, and independent review of historical source. See [[Test Cases]].
+
 ## 2026-12-11 · Light default and cobalt workspace
 
 - Verified Light as the first-visit theme and both saved choices across reloads. Checked the requested Dark sidebar and canvas, charts, keyboard focus and mobile layout on both local previews. See ADR-013 and [[Test Cases]].

@@ -9,6 +9,14 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Field and ATT&CK diagnostics
+
+**Current implementation.** **Validation** on a saved revision shows declared Sysmon fields and Enterprise ATT&CK 20.1 tag checks. The editor shows the same advisory details after **Validate**. ADR-014 and [[References]] record the static mapping and pinned catalog. The [backend implementation](../../backend/rule_review.py) and [React review panel](../../frontend/src/RuleReview.tsx) own the behavior.
+
+**Verified.** Twenty-six backend tests and the production build passed. Chrome 153 exercised three YAML file imports, an invalid draft, advisory findings, revision-specific reports, the condition view and the source diff. The browser checks passed on both local previews with no failed requests. Before and after restart, port 8000 retained four revision fingerprints and port 8766 retained seven. See [[Test Cases]] and [[Development Setup]].
+
+**Pending.** Confirm field availability with controlled benign guest telemetry and reconcile the formal replay requirement with ADR-011. See [[Pending Tasks]].
+
 ## 2026-12-11 · Light default and cobalt workspace
 
 Light starts when the browser has no valid saved theme. Use the header to switch between Light and Dark. Dark uses #090909 for the sidebar and #111114 for the dashboard background. See ADR-013 and [[Frontend Architecture]].

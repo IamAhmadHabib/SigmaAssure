@@ -1,0 +1,4417 @@
+{
+  "entries": {
+    "collection": {
+      "kind": "tactic",
+      "name": "Collection",
+      "state": "active"
+    },
+    "command-and-control": {
+      "kind": "tactic",
+      "name": "Command and Control",
+      "state": "active"
+    },
+    "credential-access": {
+      "kind": "tactic",
+      "name": "Credential Access",
+      "state": "active"
+    },
+    "defense-impairment": {
+      "kind": "tactic",
+      "name": "Defense Impairment",
+      "state": "active"
+    },
+    "discovery": {
+      "kind": "tactic",
+      "name": "Discovery",
+      "state": "active"
+    },
+    "execution": {
+      "kind": "tactic",
+      "name": "Execution",
+      "state": "active"
+    },
+    "exfiltration": {
+      "kind": "tactic",
+      "name": "Exfiltration",
+      "state": "active"
+    },
+    "impact": {
+      "kind": "tactic",
+      "name": "Impact",
+      "state": "active"
+    },
+    "initial-access": {
+      "kind": "tactic",
+      "name": "Initial Access",
+      "state": "active"
+    },
+    "lateral-movement": {
+      "kind": "tactic",
+      "name": "Lateral Movement",
+      "state": "active"
+    },
+    "persistence": {
+      "kind": "tactic",
+      "name": "Persistence",
+      "state": "active"
+    },
+    "privilege-escalation": {
+      "kind": "tactic",
+      "name": "Privilege Escalation",
+      "state": "active"
+    },
+    "reconnaissance": {
+      "kind": "tactic",
+      "name": "Reconnaissance",
+      "state": "active"
+    },
+    "resource-development": {
+      "kind": "tactic",
+      "name": "Resource Development",
+      "state": "active"
+    },
+    "stealth": {
+      "kind": "tactic",
+      "name": "Stealth",
+      "state": "active"
+    },
+    "t1001": {
+      "kind": "technique",
+      "name": "Data Obfuscation",
+      "state": "active"
+    },
+    "t1001.001": {
+      "kind": "subtechnique",
+      "name": "Junk Data",
+      "state": "active"
+    },
+    "t1001.002": {
+      "kind": "subtechnique",
+      "name": "Steganography",
+      "state": "active"
+    },
+    "t1001.003": {
+      "kind": "subtechnique",
+      "name": "Protocol or Service Impersonation",
+      "state": "active"
+    },
+    "t1002": {
+      "kind": "technique",
+      "name": "Data Compressed",
+      "state": "revoked"
+    },
+    "t1003": {
+      "kind": "technique",
+      "name": "OS Credential Dumping",
+      "state": "active"
+    },
+    "t1003.001": {
+      "kind": "subtechnique",
+      "name": "LSASS Memory",
+      "state": "active"
+    },
+    "t1003.002": {
+      "kind": "subtechnique",
+      "name": "Security Account Manager",
+      "state": "active"
+    },
+    "t1003.003": {
+      "kind": "subtechnique",
+      "name": "NTDS",
+      "state": "active"
+    },
+    "t1003.004": {
+      "kind": "subtechnique",
+      "name": "LSA Secrets",
+      "state": "active"
+    },
+    "t1003.005": {
+      "kind": "subtechnique",
+      "name": "Cached Domain Credentials",
+      "state": "active"
+    },
+    "t1003.006": {
+      "kind": "subtechnique",
+      "name": "DCSync",
+      "state": "active"
+    },
+    "t1003.007": {
+      "kind": "subtechnique",
+      "name": "Proc Filesystem",
+      "state": "active"
+    },
+    "t1003.008": {
+      "kind": "subtechnique",
+      "name": "/etc/passwd and /etc/shadow",
+      "state": "active"
+    },
+    "t1004": {
+      "kind": "technique",
+      "name": "Winlogon Helper DLL",
+      "state": "revoked"
+    },
+    "t1005": {
+      "kind": "technique",
+      "name": "Data from Local System",
+      "state": "active"
+    },
+    "t1006": {
+      "kind": "technique",
+      "name": "Direct Volume Access",
+      "state": "active"
+    },
+    "t1007": {
+      "kind": "technique",
+      "name": "System Service Discovery",
+      "state": "active"
+    },
+    "t1008": {
+      "kind": "technique",
+      "name": "Fallback Channels",
+      "state": "active"
+    },
+    "t1009": {
+      "kind": "technique",
+      "name": "Binary Padding",
+      "state": "revoked"
+    },
+    "t1010": {
+      "kind": "technique",
+      "name": "Application Window Discovery",
+      "state": "active"
+    },
+    "t1011": {
+      "kind": "technique",
+      "name": "Exfiltration Over Other Network Medium",
+      "state": "active"
+    },
+    "t1011.001": {
+      "kind": "subtechnique",
+      "name": "Exfiltration Over Bluetooth",
+      "state": "active"
+    },
+    "t1012": {
+      "kind": "technique",
+      "name": "Query Registry",
+      "state": "active"
+    },
+    "t1013": {
+      "kind": "technique",
+      "name": "Port Monitors",
+      "state": "revoked"
+    },
+    "t1014": {
+      "kind": "technique",
+      "name": "Rootkit",
+      "state": "active"
+    },
+    "t1015": {
+      "kind": "technique",
+      "name": "Accessibility Features",
+      "state": "revoked"
+    },
+    "t1016": {
+      "kind": "technique",
+      "name": "System Network Configuration Discovery",
+      "state": "active"
+    },
+    "t1016.001": {
+      "kind": "subtechnique",
+      "name": "Internet Connection Discovery",
+      "state": "active"
+    },
+    "t1016.002": {
+      "kind": "subtechnique",
+      "name": "Wi-Fi Discovery",
+      "state": "active"
+    },
+    "t1017": {
+      "kind": "technique",
+      "name": "Application Deployment Software",
+      "state": "revoked"
+    },
+    "t1018": {
+      "kind": "technique",
+      "name": "Remote System Discovery",
+      "state": "active"
+    },
+    "t1019": {
+      "kind": "technique",
+      "name": "System Firmware",
+      "state": "revoked"
+    },
+    "t1020": {
+      "kind": "technique",
+      "name": "Automated Exfiltration",
+      "state": "active"
+    },
+    "t1020.001": {
+      "kind": "subtechnique",
+      "name": "Traffic Duplication",
+      "state": "active"
+    },
+    "t1021": {
+      "kind": "technique",
+      "name": "Remote Services",
+      "state": "active"
+    },
+    "t1021.001": {
+      "kind": "subtechnique",
+      "name": "Remote Desktop Protocol",
+      "state": "active"
+    },
+    "t1021.002": {
+      "kind": "subtechnique",
+      "name": "SMB/Windows Admin Shares",
+      "state": "active"
+    },
+    "t1021.003": {
+      "kind": "subtechnique",
+      "name": "Distributed Component Object Model",
+      "state": "active"
+    },
+    "t1021.004": {
+      "kind": "subtechnique",
+      "name": "SSH",
+      "state": "active"
+    },
+    "t1021.005": {
+      "kind": "subtechnique",
+      "name": "VNC",
+      "state": "active"
+    },
+    "t1021.006": {
+      "kind": "subtechnique",
+      "name": "Windows Remote Management",
+      "state": "active"
+    },
+    "t1021.007": {
+      "kind": "subtechnique",
+      "name": "Cloud Services",
+      "state": "active"
+    },
+    "t1021.008": {
+      "kind": "subtechnique",
+      "name": "Direct Cloud VM Connections",
+      "state": "active"
+    },
+    "t1022": {
+      "kind": "technique",
+      "name": "Data Encrypted",
+      "state": "revoked"
+    },
+    "t1023": {
+      "kind": "technique",
+      "name": "Shortcut Modification",
+      "state": "revoked"
+    },
+    "t1024": {
+      "kind": "technique",
+      "name": "Custom Cryptographic Protocol",
+      "state": "revoked"
+    },
+    "t1025": {
+      "kind": "technique",
+      "name": "Data from Removable Media",
+      "state": "active"
+    },
+    "t1026": {
+      "kind": "technique",
+      "name": "Multiband Communication",
+      "state": "deprecated"
+    },
+    "t1027": {
+      "kind": "technique",
+      "name": "Obfuscated Files or Information",
+      "state": "active"
+    },
+    "t1027.001": {
+      "kind": "subtechnique",
+      "name": "Binary Padding",
+      "state": "active"
+    },
+    "t1027.002": {
+      "kind": "subtechnique",
+      "name": "Software Packing",
+      "state": "active"
+    },
+    "t1027.003": {
+      "kind": "subtechnique",
+      "name": "Steganography",
+      "state": "active"
+    },
+    "t1027.004": {
+      "kind": "subtechnique",
+      "name": "Compile After Delivery",
+      "state": "active"
+    },
+    "t1027.005": {
+      "kind": "subtechnique",
+      "name": "Indicator Removal from Tools",
+      "state": "active"
+    },
+    "t1027.006": {
+      "kind": "subtechnique",
+      "name": "HTML Smuggling",
+      "state": "active"
+    },
+    "t1027.007": {
+      "kind": "subtechnique",
+      "name": "Dynamic API Resolution",
+      "state": "active"
+    },
+    "t1027.008": {
+      "kind": "subtechnique",
+      "name": "Stripped Payloads",
+      "state": "active"
+    },
+    "t1027.009": {
+      "kind": "subtechnique",
+      "name": "Embedded Payloads",
+      "state": "active"
+    },
+    "t1027.010": {
+      "kind": "subtechnique",
+      "name": "Command Obfuscation",
+      "state": "active"
+    },
+    "t1027.011": {
+      "kind": "subtechnique",
+      "name": "Fileless Storage",
+      "state": "active"
+    },
+    "t1027.012": {
+      "kind": "subtechnique",
+      "name": "LNK Icon Smuggling",
+      "state": "active"
+    },
+    "t1027.013": {
+      "kind": "subtechnique",
+      "name": "Encrypted/Encoded File",
+      "state": "active"
+    },
+    "t1027.014": {
+      "kind": "subtechnique",
+      "name": "Polymorphic Code",
+      "state": "active"
+    },
+    "t1027.015": {
+      "kind": "subtechnique",
+      "name": "Compression",
+      "state": "active"
+    },
+    "t1027.016": {
+      "kind": "subtechnique",
+      "name": "Junk Code Insertion",
+      "state": "active"
+    },
+    "t1027.017": {
+      "kind": "subtechnique",
+      "name": "SVG Smuggling",
+      "state": "active"
+    },
+    "t1027.018": {
+      "kind": "subtechnique",
+      "name": "Invisible Unicode",
+      "state": "active"
+    },
+    "t1028": {
+      "kind": "technique",
+      "name": "Windows Remote Management",
+      "state": "revoked"
+    },
+    "t1029": {
+      "kind": "technique",
+      "name": "Scheduled Transfer",
+      "state": "active"
+    },
+    "t1030": {
+      "kind": "technique",
+      "name": "Data Transfer Size Limits",
+      "state": "active"
+    },
+    "t1031": {
+      "kind": "technique",
+      "name": "Modify Existing Service",
+      "state": "revoked"
+    },
+    "t1032": {
+      "kind": "technique",
+      "name": "Standard Cryptographic Protocol",
+      "state": "revoked"
+    },
+    "t1033": {
+      "kind": "technique",
+      "name": "System Owner/User Discovery",
+      "state": "active"
+    },
+    "t1034": {
+      "kind": "technique",
+      "name": "Path Interception",
+      "state": "deprecated"
+    },
+    "t1035": {
+      "kind": "technique",
+      "name": "Service Execution",
+      "state": "revoked"
+    },
+    "t1036": {
+      "kind": "technique",
+      "name": "Masquerading",
+      "state": "active"
+    },
+    "t1036.001": {
+      "kind": "subtechnique",
+      "name": "Invalid Code Signature",
+      "state": "active"
+    },
+    "t1036.002": {
+      "kind": "subtechnique",
+      "name": "Right-to-Left Override",
+      "state": "active"
+    },
+    "t1036.003": {
+      "kind": "subtechnique",
+      "name": "Rename Legitimate Utilities",
+      "state": "active"
+    },
+    "t1036.004": {
+      "kind": "subtechnique",
+      "name": "Masquerade Task or Service",
+      "state": "active"
+    },
+    "t1036.005": {
+      "kind": "subtechnique",
+      "name": "Match Legitimate Resource Name or Location",
+      "state": "active"
+    },
+    "t1036.006": {
+      "kind": "subtechnique",
+      "name": "Space after Filename",
+      "state": "active"
+    },
+    "t1036.007": {
+      "kind": "subtechnique",
+      "name": "Double File Extension",
+      "state": "active"
+    },
+    "t1036.008": {
+      "kind": "subtechnique",
+      "name": "Masquerade File Type",
+      "state": "active"
+    },
+    "t1036.009": {
+      "kind": "subtechnique",
+      "name": "Break Process Trees",
+      "state": "active"
+    },
+    "t1036.010": {
+      "kind": "subtechnique",
+      "name": "Masquerade Account Name",
+      "state": "active"
+    },
+    "t1036.011": {
+      "kind": "subtechnique",
+      "name": "Overwrite Process Arguments",
+      "state": "active"
+    },
+    "t1036.012": {
+      "kind": "subtechnique",
+      "name": "Browser Fingerprint",
+      "state": "active"
+    },
+    "t1037": {
+      "kind": "technique",
+      "name": "Boot or Logon Initialization Scripts",
+      "state": "active"
+    },
+    "t1037.001": {
+      "kind": "subtechnique",
+      "name": "Logon Script (Windows)",
+      "state": "active"
+    },
+    "t1037.002": {
+      "kind": "subtechnique",
+      "name": "Login Hook",
+      "state": "active"
+    },
+    "t1037.003": {
+      "kind": "subtechnique",
+      "name": "Network Logon Script",
+      "state": "active"
+    },
+    "t1037.004": {
+      "kind": "subtechnique",
+      "name": "RC Scripts",
+      "state": "active"
+    },
+    "t1037.005": {
+      "kind": "subtechnique",
+      "name": "Startup Items",
+      "state": "active"
+    },
+    "t1038": {
+      "kind": "technique",
+      "name": "DLL Search Order Hijacking",
+      "state": "revoked"
+    },
+    "t1039": {
+      "kind": "technique",
+      "name": "Data from Network Shared Drive",
+      "state": "active"
+    },
+    "t1040": {
+      "kind": "technique",
+      "name": "Network Sniffing",
+      "state": "active"
+    },
+    "t1041": {
+      "kind": "technique",
+      "name": "Exfiltration Over C2 Channel",
+      "state": "active"
+    },
+    "t1042": {
+      "kind": "technique",
+      "name": "Change Default File Association",
+      "state": "revoked"
+    },
+    "t1043": {
+      "kind": "technique",
+      "name": "Commonly Used Port",
+      "state": "deprecated"
+    },
+    "t1044": {
+      "kind": "technique",
+      "name": "File System Permissions Weakness",
+      "state": "revoked"
+    },
+    "t1045": {
+      "kind": "technique",
+      "name": "Software Packing",
+      "state": "revoked"
+    },
+    "t1046": {
+      "kind": "technique",
+      "name": "Network Service Discovery",
+      "state": "active"
+    },
+    "t1047": {
+      "kind": "technique",
+      "name": "Windows Management Instrumentation",
+      "state": "active"
+    },
+    "t1048": {
+      "kind": "technique",
+      "name": "Exfiltration Over Alternative Protocol",
+      "state": "active"
+    },
+    "t1048.001": {
+      "kind": "subtechnique",
+      "name": "Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+      "state": "active"
+    },
+    "t1048.002": {
+      "kind": "subtechnique",
+      "name": "Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+      "state": "active"
+    },
+    "t1048.003": {
+      "kind": "subtechnique",
+      "name": "Exfiltration Over Unencrypted Non-C2 Protocol",
+      "state": "active"
+    },
+    "t1049": {
+      "kind": "technique",
+      "name": "System Network Connections Discovery",
+      "state": "active"
+    },
+    "t1050": {
+      "kind": "technique",
+      "name": "New Service",
+      "state": "revoked"
+    },
+    "t1051": {
+      "kind": "technique",
+      "name": "Shared Webroot",
+      "state": "deprecated"
+    },
+    "t1052": {
+      "kind": "technique",
+      "name": "Exfiltration Over Physical Medium",
+      "state": "active"
+    },
+    "t1052.001": {
+      "kind": "subtechnique",
+      "name": "Exfiltration over USB",
+      "state": "active"
+    },
+    "t1053": {
+      "kind": "technique",
+      "name": "Scheduled Task/Job",
+      "state": "active"
+    },
+    "t1053.001": {
+      "kind": "subtechnique",
+      "name": "At (Linux)",
+      "state": "revoked"
+    },
+    "t1053.002": {
+      "kind": "subtechnique",
+      "name": "At",
+      "state": "active"
+    },
+    "t1053.003": {
+      "kind": "subtechnique",
+      "name": "Cron",
+      "state": "active"
+    },
+    "t1053.004": {
+      "kind": "subtechnique",
+      "name": "Launchd",
+      "state": "deprecated"
+    },
+    "t1053.005": {
+      "kind": "subtechnique",
+      "name": "Scheduled Task",
+      "state": "active"
+    },
+    "t1053.006": {
+      "kind": "subtechnique",
+      "name": "Systemd Timers",
+      "state": "active"
+    },
+    "t1053.007": {
+      "kind": "subtechnique",
+      "name": "Container Orchestration Job",
+      "state": "active"
+    },
+    "t1054": {
+      "kind": "technique",
+      "name": "Indicator Blocking",
+      "state": "revoked"
+    },
+    "t1055": {
+      "kind": "technique",
+      "name": "Process Injection",
+      "state": "active"
+    },
+    "t1055.001": {
+      "kind": "subtechnique",
+      "name": "Dynamic-link Library Injection",
+      "state": "active"
+    },
+    "t1055.002": {
+      "kind": "subtechnique",
+      "name": "Portable Executable Injection",
+      "state": "active"
+    },
+    "t1055.003": {
+      "kind": "subtechnique",
+      "name": "Thread Execution Hijacking",
+      "state": "active"
+    },
+    "t1055.004": {
+      "kind": "subtechnique",
+      "name": "Asynchronous Procedure Call",
+      "state": "active"
+    },
+    "t1055.005": {
+      "kind": "subtechnique",
+      "name": "Thread Local Storage",
+      "state": "active"
+    },
+    "t1055.008": {
+      "kind": "subtechnique",
+      "name": "Ptrace System Calls",
+      "state": "active"
+    },
+    "t1055.009": {
+      "kind": "subtechnique",
+      "name": "Proc Memory",
+      "state": "active"
+    },
+    "t1055.011": {
+      "kind": "subtechnique",
+      "name": "Extra Window Memory Injection",
+      "state": "active"
+    },
+    "t1055.012": {
+      "kind": "subtechnique",
+      "name": "Process Hollowing",
+      "state": "active"
+    },
+    "t1055.013": {
+      "kind": "subtechnique",
+      "name": "Process Doppelgänging",
+      "state": "active"
+    },
+    "t1055.014": {
+      "kind": "subtechnique",
+      "name": "VDSO Hijacking",
+      "state": "active"
+    },
+    "t1055.015": {
+      "kind": "subtechnique",
+      "name": "ListPlanting",
+      "state": "active"
+    },
+    "t1056": {
+      "kind": "technique",
+      "name": "Input Capture",
+      "state": "active"
+    },
+    "t1056.001": {
+      "kind": "subtechnique",
+      "name": "Keylogging",
+      "state": "active"
+    },
+    "t1056.002": {
+      "kind": "subtechnique",
+      "name": "GUI Input Capture",
+      "state": "active"
+    },
+    "t1056.003": {
+      "kind": "subtechnique",
+      "name": "Web Portal Capture",
+      "state": "active"
+    },
+    "t1056.004": {
+      "kind": "subtechnique",
+      "name": "Credential API Hooking",
+      "state": "active"
+    },
+    "t1057": {
+      "kind": "technique",
+      "name": "Process Discovery",
+      "state": "active"
+    },
+    "t1058": {
+      "kind": "technique",
+      "name": "Service Registry Permissions Weakness",
+      "state": "revoked"
+    },
+    "t1059": {
+      "kind": "technique",
+      "name": "Command and Scripting Interpreter",
+      "state": "active"
+    },
+    "t1059.001": {
+      "kind": "subtechnique",
+      "name": "PowerShell",
+      "state": "active"
+    },
+    "t1059.002": {
+      "kind": "subtechnique",
+      "name": "AppleScript",
+      "state": "active"
+    },
+    "t1059.003": {
+      "kind": "subtechnique",
+      "name": "Windows Command Shell",
+      "state": "active"
+    },
+    "t1059.004": {
+      "kind": "subtechnique",
+      "name": "Unix Shell",
+      "state": "active"
+    },
+    "t1059.005": {
+      "kind": "subtechnique",
+      "name": "Visual Basic",
+      "state": "active"
+    },
+    "t1059.006": {
+      "kind": "subtechnique",
+      "name": "Python",
+      "state": "active"
+    },
+    "t1059.007": {
+      "kind": "subtechnique",
+      "name": "JavaScript",
+      "state": "active"
+    },
+    "t1059.008": {
+      "kind": "subtechnique",
+      "name": "Network Device CLI",
+      "state": "active"
+    },
+    "t1059.009": {
+      "kind": "subtechnique",
+      "name": "Cloud API",
+      "state": "active"
+    },
+    "t1059.010": {
+      "kind": "subtechnique",
+      "name": "AutoHotKey & AutoIT",
+      "state": "active"
+    },
+    "t1059.011": {
+      "kind": "subtechnique",
+      "name": "Lua",
+      "state": "active"
+    },
+    "t1059.012": {
+      "kind": "subtechnique",
+      "name": "Hypervisor CLI",
+      "state": "active"
+    },
+    "t1059.013": {
+      "kind": "subtechnique",
+      "name": "Container CLI/API",
+      "state": "active"
+    },
+    "t1060": {
+      "kind": "technique",
+      "name": "Registry Run Keys / Startup Folder",
+      "state": "revoked"
+    },
+    "t1061": {
+      "kind": "technique",
+      "name": "Graphical User Interface",
+      "state": "deprecated"
+    },
+    "t1062": {
+      "kind": "technique",
+      "name": "Hypervisor",
+      "state": "deprecated"
+    },
+    "t1063": {
+      "kind": "technique",
+      "name": "Security Software Discovery",
+      "state": "revoked"
+    },
+    "t1064": {
+      "kind": "technique",
+      "name": "Scripting",
+      "state": "deprecated"
+    },
+    "t1065": {
+      "kind": "technique",
+      "name": "Uncommonly Used Port",
+      "state": "revoked"
+    },
+    "t1066": {
+      "kind": "technique",
+      "name": "Indicator Removal from Tools",
+      "state": "revoked"
+    },
+    "t1067": {
+      "kind": "technique",
+      "name": "Bootkit",
+      "state": "revoked"
+    },
+    "t1068": {
+      "kind": "technique",
+      "name": "Exploitation for Privilege Escalation",
+      "state": "active"
+    },
+    "t1069": {
+      "kind": "technique",
+      "name": "Permission Groups Discovery",
+      "state": "active"
+    },
+    "t1069.001": {
+      "kind": "subtechnique",
+      "name": "Local Groups",
+      "state": "active"
+    },
+    "t1069.002": {
+      "kind": "subtechnique",
+      "name": "Domain Groups",
+      "state": "active"
+    },
+    "t1069.003": {
+      "kind": "subtechnique",
+      "name": "Cloud Groups",
+      "state": "active"
+    },
+    "t1070": {
+      "kind": "technique",
+      "name": "Indicator Removal",
+      "state": "active"
+    },
+    "t1070.001": {
+      "kind": "subtechnique",
+      "name": "Clear Windows Event Logs",
+      "state": "revoked"
+    },
+    "t1070.002": {
+      "kind": "subtechnique",
+      "name": "Clear Linux or Mac System Logs",
+      "state": "revoked"
+    },
+    "t1070.003": {
+      "kind": "subtechnique",
+      "name": "Clear Command History",
+      "state": "active"
+    },
+    "t1070.004": {
+      "kind": "subtechnique",
+      "name": "File Deletion",
+      "state": "active"
+    },
+    "t1070.005": {
+      "kind": "subtechnique",
+      "name": "Network Share Connection Removal",
+      "state": "active"
+    },
+    "t1070.006": {
+      "kind": "subtechnique",
+      "name": "Timestomp",
+      "state": "active"
+    },
+    "t1070.007": {
+      "kind": "subtechnique",
+      "name": "Clear Network Connection History and Configurations",
+      "state": "active"
+    },
+    "t1070.008": {
+      "kind": "subtechnique",
+      "name": "Clear Mailbox Data",
+      "state": "active"
+    },
+    "t1070.009": {
+      "kind": "subtechnique",
+      "name": "Clear Persistence",
+      "state": "active"
+    },
+    "t1070.010": {
+      "kind": "subtechnique",
+      "name": "Relocate Malware",
+      "state": "active"
+    },
+    "t1071": {
+      "kind": "technique",
+      "name": "Application Layer Protocol",
+      "state": "active"
+    },
+    "t1071.001": {
+      "kind": "subtechnique",
+      "name": "Web Protocols",
+      "state": "active"
+    },
+    "t1071.002": {
+      "kind": "subtechnique",
+      "name": "File Transfer Protocols",
+      "state": "active"
+    },
+    "t1071.003": {
+      "kind": "subtechnique",
+      "name": "Mail Protocols",
+      "state": "active"
+    },
+    "t1071.004": {
+      "kind": "subtechnique",
+      "name": "DNS",
+      "state": "active"
+    },
+    "t1071.005": {
+      "kind": "subtechnique",
+      "name": "Publish/Subscribe Protocols",
+      "state": "active"
+    },
+    "t1072": {
+      "kind": "technique",
+      "name": "Software Deployment Tools",
+      "state": "active"
+    },
+    "t1073": {
+      "kind": "technique",
+      "name": "DLL Side-Loading",
+      "state": "revoked"
+    },
+    "t1074": {
+      "kind": "technique",
+      "name": "Data Staged",
+      "state": "active"
+    },
+    "t1074.001": {
+      "kind": "subtechnique",
+      "name": "Local Data Staging",
+      "state": "active"
+    },
+    "t1074.002": {
+      "kind": "subtechnique",
+      "name": "Remote Data Staging",
+      "state": "active"
+    },
+    "t1075": {
+      "kind": "technique",
+      "name": "Pass the Hash",
+      "state": "revoked"
+    },
+    "t1076": {
+      "kind": "technique",
+      "name": "Remote Desktop Protocol",
+      "state": "revoked"
+    },
+    "t1077": {
+      "kind": "technique",
+      "name": "Windows Admin Shares",
+      "state": "revoked"
+    },
+    "t1078": {
+      "kind": "technique",
+      "name": "Valid Accounts",
+      "state": "active"
+    },
+    "t1078.001": {
+      "kind": "subtechnique",
+      "name": "Default Accounts",
+      "state": "active"
+    },
+    "t1078.002": {
+      "kind": "subtechnique",
+      "name": "Domain Accounts",
+      "state": "active"
+    },
+    "t1078.003": {
+      "kind": "subtechnique",
+      "name": "Local Accounts",
+      "state": "active"
+    },
+    "t1078.004": {
+      "kind": "subtechnique",
+      "name": "Cloud Accounts",
+      "state": "active"
+    },
+    "t1079": {
+      "kind": "technique",
+      "name": "Multilayer Encryption",
+      "state": "revoked"
+    },
+    "t1080": {
+      "kind": "technique",
+      "name": "Taint Shared Content",
+      "state": "active"
+    },
+    "t1081": {
+      "kind": "technique",
+      "name": "Credentials in Files",
+      "state": "revoked"
+    },
+    "t1082": {
+      "kind": "technique",
+      "name": "System Information Discovery",
+      "state": "active"
+    },
+    "t1083": {
+      "kind": "technique",
+      "name": "File and Directory Discovery",
+      "state": "active"
+    },
+    "t1084": {
+      "kind": "technique",
+      "name": "Windows Management Instrumentation Event Subscription",
+      "state": "revoked"
+    },
+    "t1085": {
+      "kind": "technique",
+      "name": "Rundll32",
+      "state": "revoked"
+    },
+    "t1086": {
+      "kind": "technique",
+      "name": "PowerShell",
+      "state": "revoked"
+    },
+    "t1087": {
+      "kind": "technique",
+      "name": "Account Discovery",
+      "state": "active"
+    },
+    "t1087.001": {
+      "kind": "subtechnique",
+      "name": "Local Account",
+      "state": "active"
+    },
+    "t1087.002": {
+      "kind": "subtechnique",
+      "name": "Domain Account",
+      "state": "active"
+    },
+    "t1087.003": {
+      "kind": "subtechnique",
+      "name": "Email Account",
+      "state": "active"
+    },
+    "t1087.004": {
+      "kind": "subtechnique",
+      "name": "Cloud Account",
+      "state": "active"
+    },
+    "t1088": {
+      "kind": "technique",
+      "name": "Bypass User Account Control",
+      "state": "revoked"
+    },
+    "t1089": {
+      "kind": "technique",
+      "name": "Disabling Security Tools",
+      "state": "revoked"
+    },
+    "t1090": {
+      "kind": "technique",
+      "name": "Proxy",
+      "state": "active"
+    },
+    "t1090.001": {
+      "kind": "subtechnique",
+      "name": "Internal Proxy",
+      "state": "active"
+    },
+    "t1090.002": {
+      "kind": "subtechnique",
+      "name": "External Proxy",
+      "state": "active"
+    },
+    "t1090.003": {
+      "kind": "subtechnique",
+      "name": "Multi-hop Proxy",
+      "state": "active"
+    },
+    "t1090.004": {
+      "kind": "subtechnique",
+      "name": "Domain Fronting",
+      "state": "active"
+    },
+    "t1091": {
+      "kind": "technique",
+      "name": "Replication Through Removable Media",
+      "state": "active"
+    },
+    "t1092": {
+      "kind": "technique",
+      "name": "Communication Through Removable Media",
+      "state": "active"
+    },
+    "t1093": {
+      "kind": "technique",
+      "name": "Process Hollowing",
+      "state": "revoked"
+    },
+    "t1094": {
+      "kind": "technique",
+      "name": "Custom Command and Control Protocol",
+      "state": "revoked"
+    },
+    "t1095": {
+      "kind": "technique",
+      "name": "Non-Application Layer Protocol",
+      "state": "active"
+    },
+    "t1096": {
+      "kind": "technique",
+      "name": "NTFS File Attributes",
+      "state": "revoked"
+    },
+    "t1097": {
+      "kind": "technique",
+      "name": "Pass the Ticket",
+      "state": "revoked"
+    },
+    "t1098": {
+      "kind": "technique",
+      "name": "Account Manipulation",
+      "state": "active"
+    },
+    "t1098.001": {
+      "kind": "subtechnique",
+      "name": "Additional Cloud Credentials",
+      "state": "active"
+    },
+    "t1098.002": {
+      "kind": "subtechnique",
+      "name": "Additional Email Delegate Permissions",
+      "state": "active"
+    },
+    "t1098.003": {
+      "kind": "subtechnique",
+      "name": "Additional Cloud Roles",
+      "state": "active"
+    },
+    "t1098.004": {
+      "kind": "subtechnique",
+      "name": "SSH Authorized Keys",
+      "state": "active"
+    },
+    "t1098.005": {
+      "kind": "subtechnique",
+      "name": "Device Registration",
+      "state": "active"
+    },
+    "t1098.006": {
+      "kind": "subtechnique",
+      "name": "Additional Container Cluster Roles",
+      "state": "active"
+    },
+    "t1098.007": {
+      "kind": "subtechnique",
+      "name": "Additional Local or Domain Groups",
+      "state": "active"
+    },
+    "t1099": {
+      "kind": "technique",
+      "name": "Timestomp",
+      "state": "revoked"
+    },
+    "t1100": {
+      "kind": "technique",
+      "name": "Web Shell",
+      "state": "revoked"
+    },
+    "t1101": {
+      "kind": "technique",
+      "name": "Security Support Provider",
+      "state": "revoked"
+    },
+    "t1102": {
+      "kind": "technique",
+      "name": "Web Service",
+      "state": "active"
+    },
+    "t1102.001": {
+      "kind": "subtechnique",
+      "name": "Dead Drop Resolver",
+      "state": "active"
+    },
+    "t1102.002": {
+      "kind": "subtechnique",
+      "name": "Bidirectional Communication",
+      "state": "active"
+    },
+    "t1102.003": {
+      "kind": "subtechnique",
+      "name": "One-Way Communication",
+      "state": "active"
+    },
+    "t1103": {
+      "kind": "technique",
+      "name": "AppInit DLLs",
+      "state": "revoked"
+    },
+    "t1104": {
+      "kind": "technique",
+      "name": "Multi-Stage Channels",
+      "state": "active"
+    },
+    "t1105": {
+      "kind": "technique",
+      "name": "Ingress Tool Transfer",
+      "state": "active"
+    },
+    "t1106": {
+      "kind": "technique",
+      "name": "Native API",
+      "state": "active"
+    },
+    "t1107": {
+      "kind": "technique",
+      "name": "File Deletion",
+      "state": "revoked"
+    },
+    "t1108": {
+      "kind": "technique",
+      "name": "Redundant Access",
+      "state": "deprecated"
+    },
+    "t1109": {
+      "kind": "technique",
+      "name": "Component Firmware",
+      "state": "revoked"
+    },
+    "t1110": {
+      "kind": "technique",
+      "name": "Brute Force",
+      "state": "active"
+    },
+    "t1110.001": {
+      "kind": "subtechnique",
+      "name": "Password Guessing",
+      "state": "active"
+    },
+    "t1110.002": {
+      "kind": "subtechnique",
+      "name": "Password Cracking",
+      "state": "active"
+    },
+    "t1110.003": {
+      "kind": "subtechnique",
+      "name": "Password Spraying",
+      "state": "active"
+    },
+    "t1110.004": {
+      "kind": "subtechnique",
+      "name": "Credential Stuffing",
+      "state": "active"
+    },
+    "t1111": {
+      "kind": "technique",
+      "name": "Multi-Factor Authentication Interception",
+      "state": "active"
+    },
+    "t1112": {
+      "kind": "technique",
+      "name": "Modify Registry",
+      "state": "active"
+    },
+    "t1113": {
+      "kind": "technique",
+      "name": "Screen Capture",
+      "state": "active"
+    },
+    "t1114": {
+      "kind": "technique",
+      "name": "Email Collection",
+      "state": "active"
+    },
+    "t1114.001": {
+      "kind": "subtechnique",
+      "name": "Local Email Collection",
+      "state": "active"
+    },
+    "t1114.002": {
+      "kind": "subtechnique",
+      "name": "Remote Email Collection",
+      "state": "active"
+    },
+    "t1114.003": {
+      "kind": "subtechnique",
+      "name": "Email Forwarding Rule",
+      "state": "active"
+    },
+    "t1115": {
+      "kind": "technique",
+      "name": "Clipboard Data",
+      "state": "active"
+    },
+    "t1116": {
+      "kind": "technique",
+      "name": "Code Signing",
+      "state": "revoked"
+    },
+    "t1117": {
+      "kind": "technique",
+      "name": "Regsvr32",
+      "state": "revoked"
+    },
+    "t1118": {
+      "kind": "technique",
+      "name": "InstallUtil",
+      "state": "revoked"
+    },
+    "t1119": {
+      "kind": "technique",
+      "name": "Automated Collection",
+      "state": "active"
+    },
+    "t1120": {
+      "kind": "technique",
+      "name": "Peripheral Device Discovery",
+      "state": "active"
+    },
+    "t1121": {
+      "kind": "technique",
+      "name": "Regsvcs/Regasm",
+      "state": "revoked"
+    },
+    "t1122": {
+      "kind": "technique",
+      "name": "Component Object Model Hijacking",
+      "state": "revoked"
+    },
+    "t1123": {
+      "kind": "technique",
+      "name": "Audio Capture",
+      "state": "active"
+    },
+    "t1124": {
+      "kind": "technique",
+      "name": "System Time Discovery",
+      "state": "active"
+    },
+    "t1125": {
+      "kind": "technique",
+      "name": "Video Capture",
+      "state": "active"
+    },
+    "t1126": {
+      "kind": "technique",
+      "name": "Network Share Connection Removal",
+      "state": "revoked"
+    },
+    "t1127": {
+      "kind": "technique",
+      "name": "Trusted Developer Utilities Proxy Execution",
+      "state": "active"
+    },
+    "t1127.001": {
+      "kind": "subtechnique",
+      "name": "MSBuild",
+      "state": "active"
+    },
+    "t1127.002": {
+      "kind": "subtechnique",
+      "name": "ClickOnce",
+      "state": "active"
+    },
+    "t1127.003": {
+      "kind": "subtechnique",
+      "name": "JamPlus",
+      "state": "active"
+    },
+    "t1128": {
+      "kind": "technique",
+      "name": "Netsh Helper DLL",
+      "state": "revoked"
+    },
+    "t1129": {
+      "kind": "technique",
+      "name": "Shared Modules",
+      "state": "active"
+    },
+    "t1130": {
+      "kind": "technique",
+      "name": "Install Root Certificate",
+      "state": "revoked"
+    },
+    "t1131": {
+      "kind": "technique",
+      "name": "Authentication Package",
+      "state": "revoked"
+    },
+    "t1132": {
+      "kind": "technique",
+      "name": "Data Encoding",
+      "state": "active"
+    },
+    "t1132.001": {
+      "kind": "subtechnique",
+      "name": "Standard Encoding",
+      "state": "active"
+    },
+    "t1132.002": {
+      "kind": "subtechnique",
+      "name": "Non-Standard Encoding",
+      "state": "active"
+    },
+    "t1133": {
+      "kind": "technique",
+      "name": "External Remote Services",
+      "state": "active"
+    },
+    "t1134": {
+      "kind": "technique",
+      "name": "Access Token Manipulation",
+      "state": "active"
+    },
+    "t1134.001": {
+      "kind": "subtechnique",
+      "name": "Token Impersonation/Theft",
+      "state": "active"
+    },
+    "t1134.002": {
+      "kind": "subtechnique",
+      "name": "Create Process with Token",
+      "state": "active"
+    },
+    "t1134.003": {
+      "kind": "subtechnique",
+      "name": "Make and Impersonate Token",
+      "state": "active"
+    },
+    "t1134.004": {
+      "kind": "subtechnique",
+      "name": "Parent PID Spoofing",
+      "state": "active"
+    },
+    "t1134.005": {
+      "kind": "subtechnique",
+      "name": "SID-History Injection",
+      "state": "active"
+    },
+    "t1135": {
+      "kind": "technique",
+      "name": "Network Share Discovery",
+      "state": "active"
+    },
+    "t1136": {
+      "kind": "technique",
+      "name": "Create Account",
+      "state": "active"
+    },
+    "t1136.001": {
+      "kind": "subtechnique",
+      "name": "Local Account",
+      "state": "active"
+    },
+    "t1136.002": {
+      "kind": "subtechnique",
+      "name": "Domain Account",
+      "state": "active"
+    },
+    "t1136.003": {
+      "kind": "subtechnique",
+      "name": "Cloud Account",
+      "state": "active"
+    },
+    "t1137": {
+      "kind": "technique",
+      "name": "Office Application Startup",
+      "state": "active"
+    },
+    "t1137.001": {
+      "kind": "subtechnique",
+      "name": "Office Template Macros",
+      "state": "active"
+    },
+    "t1137.002": {
+      "kind": "subtechnique",
+      "name": "Office Test",
+      "state": "active"
+    },
+    "t1137.003": {
+      "kind": "subtechnique",
+      "name": "Outlook Forms",
+      "state": "active"
+    },
+    "t1137.004": {
+      "kind": "subtechnique",
+      "name": "Outlook Home Page",
+      "state": "active"
+    },
+    "t1137.005": {
+      "kind": "subtechnique",
+      "name": "Outlook Rules",
+      "state": "active"
+    },
+    "t1137.006": {
+      "kind": "subtechnique",
+      "name": "Add-ins",
+      "state": "active"
+    },
+    "t1138": {
+      "kind": "technique",
+      "name": "Application Shimming",
+      "state": "revoked"
+    },
+    "t1139": {
+      "kind": "technique",
+      "name": "Bash History",
+      "state": "revoked"
+    },
+    "t1140": {
+      "kind": "technique",
+      "name": "Deobfuscate/Decode Files or Information",
+      "state": "active"
+    },
+    "t1141": {
+      "kind": "technique",
+      "name": "Input Prompt",
+      "state": "revoked"
+    },
+    "t1142": {
+      "kind": "technique",
+      "name": "Keychain",
+      "state": "revoked"
+    },
+    "t1143": {
+      "kind": "technique",
+      "name": "Hidden Window",
+      "state": "revoked"
+    },
+    "t1144": {
+      "kind": "technique",
+      "name": "Gatekeeper Bypass",
+      "state": "revoked"
+    },
+    "t1145": {
+      "kind": "technique",
+      "name": "Private Keys",
+      "state": "revoked"
+    },
+    "t1146": {
+      "kind": "technique",
+      "name": "Clear Command History",
+      "state": "revoked"
+    },
+    "t1147": {
+      "kind": "technique",
+      "name": "Hidden Users",
+      "state": "revoked"
+    },
+    "t1148": {
+      "kind": "technique",
+      "name": "HISTCONTROL",
+      "state": "revoked"
+    },
+    "t1149": {
+      "kind": "technique",
+      "name": "LC_MAIN Hijacking",
+      "state": "deprecated"
+    },
+    "t1150": {
+      "kind": "technique",
+      "name": "Plist Modification",
+      "state": "revoked"
+    },
+    "t1151": {
+      "kind": "technique",
+      "name": "Space after Filename",
+      "state": "revoked"
+    },
+    "t1152": {
+      "kind": "technique",
+      "name": "Launchctl",
+      "state": "revoked"
+    },
+    "t1153": {
+      "kind": "technique",
+      "name": "Source",
+      "state": "deprecated"
+    },
+    "t1154": {
+      "kind": "technique",
+      "name": "Trap",
+      "state": "revoked"
+    },
+    "t1155": {
+      "kind": "technique",
+      "name": "AppleScript",
+      "state": "revoked"
+    },
+    "t1156": {
+      "kind": "technique",
+      "name": "Malicious Shell Modification",
+      "state": "revoked"
+    },
+    "t1157": {
+      "kind": "technique",
+      "name": "Dylib Hijacking",
+      "state": "revoked"
+    },
+    "t1158": {
+      "kind": "technique",
+      "name": "Hidden Files and Directories",
+      "state": "revoked"
+    },
+    "t1159": {
+      "kind": "technique",
+      "name": "Launch Agent",
+      "state": "revoked"
+    },
+    "t1160": {
+      "kind": "technique",
+      "name": "Launch Daemon",
+      "state": "revoked"
+    },
+    "t1161": {
+      "kind": "technique",
+      "name": "LC_LOAD_DYLIB Addition",
+      "state": "revoked"
+    },
+    "t1162": {
+      "kind": "technique",
+      "name": "Login Item",
+      "state": "revoked"
+    },
+    "t1163": {
+      "kind": "technique",
+      "name": "Rc.common",
+      "state": "revoked"
+    },
+    "t1164": {
+      "kind": "technique",
+      "name": "Re-opened Applications",
+      "state": "revoked"
+    },
+    "t1165": {
+      "kind": "technique",
+      "name": "Startup Items",
+      "state": "revoked"
+    },
+    "t1166": {
+      "kind": "technique",
+      "name": "Setuid and Setgid",
+      "state": "revoked"
+    },
+    "t1167": {
+      "kind": "technique",
+      "name": "Securityd Memory",
+      "state": "revoked"
+    },
+    "t1168": {
+      "kind": "technique",
+      "name": "Local Job Scheduling",
+      "state": "revoked"
+    },
+    "t1169": {
+      "kind": "technique",
+      "name": "Sudo",
+      "state": "revoked"
+    },
+    "t1170": {
+      "kind": "technique",
+      "name": "Mshta",
+      "state": "revoked"
+    },
+    "t1171": {
+      "kind": "technique",
+      "name": "LLMNR/NBT-NS Poisoning and Relay",
+      "state": "revoked"
+    },
+    "t1172": {
+      "kind": "technique",
+      "name": "Domain Fronting",
+      "state": "revoked"
+    },
+    "t1173": {
+      "kind": "technique",
+      "name": "Dynamic Data Exchange",
+      "state": "revoked"
+    },
+    "t1174": {
+      "kind": "technique",
+      "name": "Password Filter DLL",
+      "state": "revoked"
+    },
+    "t1175": {
+      "kind": "technique",
+      "name": "Component Object Model and Distributed COM",
+      "state": "deprecated"
+    },
+    "t1176": {
+      "kind": "technique",
+      "name": "Software Extensions",
+      "state": "active"
+    },
+    "t1176.001": {
+      "kind": "subtechnique",
+      "name": "Browser Extensions",
+      "state": "active"
+    },
+    "t1176.002": {
+      "kind": "subtechnique",
+      "name": "IDE Extensions",
+      "state": "active"
+    },
+    "t1177": {
+      "kind": "technique",
+      "name": "LSASS Driver",
+      "state": "revoked"
+    },
+    "t1178": {
+      "kind": "technique",
+      "name": "SID-History Injection",
+      "state": "revoked"
+    },
+    "t1179": {
+      "kind": "technique",
+      "name": "Hooking",
+      "state": "revoked"
+    },
+    "t1180": {
+      "kind": "technique",
+      "name": "Screensaver",
+      "state": "revoked"
+    },
+    "t1181": {
+      "kind": "technique",
+      "name": "Extra Window Memory Injection",
+      "state": "revoked"
+    },
+    "t1182": {
+      "kind": "technique",
+      "name": "AppCert DLLs",
+      "state": "revoked"
+    },
+    "t1183": {
+      "kind": "technique",
+      "name": "Image File Execution Options Injection",
+      "state": "revoked"
+    },
+    "t1184": {
+      "kind": "technique",
+      "name": "SSH Hijacking",
+      "state": "revoked"
+    },
+    "t1185": {
+      "kind": "technique",
+      "name": "Browser Session Hijacking",
+      "state": "active"
+    },
+    "t1186": {
+      "kind": "technique",
+      "name": "Process Doppelgänging",
+      "state": "revoked"
+    },
+    "t1187": {
+      "kind": "technique",
+      "name": "Forced Authentication",
+      "state": "active"
+    },
+    "t1188": {
+      "kind": "technique",
+      "name": "Multi-hop Proxy",
+      "state": "revoked"
+    },
+    "t1189": {
+      "kind": "technique",
+      "name": "Drive-by Compromise",
+      "state": "active"
+    },
+    "t1190": {
+      "kind": "technique",
+      "name": "Exploit Public-Facing Application",
+      "state": "active"
+    },
+    "t1191": {
+      "kind": "technique",
+      "name": "CMSTP",
+      "state": "revoked"
+    },
+    "t1192": {
+      "kind": "technique",
+      "name": "Spearphishing Link",
+      "state": "revoked"
+    },
+    "t1193": {
+      "kind": "technique",
+      "name": "Spearphishing Attachment",
+      "state": "revoked"
+    },
+    "t1194": {
+      "kind": "technique",
+      "name": "Spearphishing via Service",
+      "state": "revoked"
+    },
+    "t1195": {
+      "kind": "technique",
+      "name": "Supply Chain Compromise",
+      "state": "active"
+    },
+    "t1195.001": {
+      "kind": "subtechnique",
+      "name": "Compromise Software Dependencies and Development Tools",
+      "state": "active"
+    },
+    "t1195.002": {
+      "kind": "subtechnique",
+      "name": "Compromise Software Supply Chain",
+      "state": "active"
+    },
+    "t1195.003": {
+      "kind": "subtechnique",
+      "name": "Compromise Hardware Supply Chain",
+      "state": "active"
+    },
+    "t1196": {
+      "kind": "technique",
+      "name": "Control Panel Items",
+      "state": "revoked"
+    },
+    "t1197": {
+      "kind": "technique",
+      "name": "BITS Jobs",
+      "state": "active"
+    },
+    "t1198": {
+      "kind": "technique",
+      "name": "SIP and Trust Provider Hijacking",
+      "state": "revoked"
+    },
+    "t1199": {
+      "kind": "technique",
+      "name": "Trusted Relationship",
+      "state": "active"
+    },
+    "t1200": {
+      "kind": "technique",
+      "name": "Hardware Additions",
+      "state": "active"
+    },
+    "t1201": {
+      "kind": "technique",
+      "name": "Password Policy Discovery",
+      "state": "active"
+    },
+    "t1202": {
+      "kind": "technique",
+      "name": "Indirect Command Execution",
+      "state": "active"
+    },
+    "t1203": {
+      "kind": "technique",
+      "name": "Exploitation for Client Execution",
+      "state": "active"
+    },
+    "t1204": {
+      "kind": "technique",
+      "name": "User Execution",
+      "state": "active"
+    },
+    "t1204.001": {
+      "kind": "subtechnique",
+      "name": "Malicious Link",
+      "state": "active"
+    },
+    "t1204.002": {
+      "kind": "subtechnique",
+      "name": "Malicious File",
+      "state": "active"
+    },
+    "t1204.003": {
+      "kind": "subtechnique",
+      "name": "Malicious Image",
+      "state": "active"
+    },
+    "t1204.004": {
+      "kind": "subtechnique",
+      "name": "Malicious Copy and Paste",
+      "state": "active"
+    },
+    "t1204.005": {
+      "kind": "subtechnique",
+      "name": "Malicious Library",
+      "state": "active"
+    },
+    "t1205": {
+      "kind": "technique",
+      "name": "Traffic Signaling",
+      "state": "active"
+    },
+    "t1205.001": {
+      "kind": "subtechnique",
+      "name": "Port Knocking",
+      "state": "active"
+    },
+    "t1205.002": {
+      "kind": "subtechnique",
+      "name": "Socket Filters",
+      "state": "active"
+    },
+    "t1206": {
+      "kind": "technique",
+      "name": "Sudo Caching",
+      "state": "revoked"
+    },
+    "t1207": {
+      "kind": "technique",
+      "name": "Rogue Domain Controller",
+      "state": "active"
+    },
+    "t1208": {
+      "kind": "technique",
+      "name": "Kerberoasting",
+      "state": "revoked"
+    },
+    "t1209": {
+      "kind": "technique",
+      "name": "Time Providers",
+      "state": "revoked"
+    },
+    "t1210": {
+      "kind": "technique",
+      "name": "Exploitation of Remote Services",
+      "state": "active"
+    },
+    "t1211": {
+      "kind": "technique",
+      "name": "Exploitation for Stealth",
+      "state": "active"
+    },
+    "t1212": {
+      "kind": "technique",
+      "name": "Exploitation for Credential Access",
+      "state": "active"
+    },
+    "t1213": {
+      "kind": "technique",
+      "name": "Data from Information Repositories",
+      "state": "active"
+    },
+    "t1213.001": {
+      "kind": "subtechnique",
+      "name": "Confluence",
+      "state": "active"
+    },
+    "t1213.002": {
+      "kind": "subtechnique",
+      "name": "Sharepoint",
+      "state": "active"
+    },
+    "t1213.003": {
+      "kind": "subtechnique",
+      "name": "Code Repositories",
+      "state": "active"
+    },
+    "t1213.004": {
+      "kind": "subtechnique",
+      "name": "Customer Relationship Management Software",
+      "state": "active"
+    },
+    "t1213.005": {
+      "kind": "subtechnique",
+      "name": "Messaging Applications",
+      "state": "active"
+    },
+    "t1213.006": {
+      "kind": "subtechnique",
+      "name": "Databases",
+      "state": "active"
+    },
+    "t1214": {
+      "kind": "technique",
+      "name": "Credentials in Registry",
+      "state": "revoked"
+    },
+    "t1215": {
+      "kind": "technique",
+      "name": "Kernel Modules and Extensions",
+      "state": "revoked"
+    },
+    "t1216": {
+      "kind": "technique",
+      "name": "System Script Proxy Execution",
+      "state": "active"
+    },
+    "t1216.001": {
+      "kind": "subtechnique",
+      "name": "PubPrn",
+      "state": "active"
+    },
+    "t1216.002": {
+      "kind": "subtechnique",
+      "name": "SyncAppvPublishingServer",
+      "state": "active"
+    },
+    "t1217": {
+      "kind": "technique",
+      "name": "Browser Information Discovery",
+      "state": "active"
+    },
+    "t1218": {
+      "kind": "technique",
+      "name": "System Binary Proxy Execution",
+      "state": "active"
+    },
+    "t1218.001": {
+      "kind": "subtechnique",
+      "name": "Compiled HTML File",
+      "state": "active"
+    },
+    "t1218.002": {
+      "kind": "subtechnique",
+      "name": "Control Panel",
+      "state": "active"
+    },
+    "t1218.003": {
+      "kind": "subtechnique",
+      "name": "CMSTP",
+      "state": "active"
+    },
+    "t1218.004": {
+      "kind": "subtechnique",
+      "name": "InstallUtil",
+      "state": "active"
+    },
+    "t1218.005": {
+      "kind": "subtechnique",
+      "name": "Mshta",
+      "state": "active"
+    },
+    "t1218.007": {
+      "kind": "subtechnique",
+      "name": "Msiexec",
+      "state": "active"
+    },
+    "t1218.008": {
+      "kind": "subtechnique",
+      "name": "Odbcconf",
+      "state": "active"
+    },
+    "t1218.009": {
+      "kind": "subtechnique",
+      "name": "Regsvcs/Regasm",
+      "state": "active"
+    },
+    "t1218.010": {
+      "kind": "subtechnique",
+      "name": "Regsvr32",
+      "state": "active"
+    },
+    "t1218.011": {
+      "kind": "subtechnique",
+      "name": "Rundll32",
+      "state": "active"
+    },
+    "t1218.012": {
+      "kind": "subtechnique",
+      "name": "Verclsid",
+      "state": "active"
+    },
+    "t1218.013": {
+      "kind": "subtechnique",
+      "name": "Mavinject",
+      "state": "active"
+    },
+    "t1218.014": {
+      "kind": "subtechnique",
+      "name": "MMC",
+      "state": "active"
+    },
+    "t1218.015": {
+      "kind": "subtechnique",
+      "name": "Electron Applications",
+      "state": "active"
+    },
+    "t1219": {
+      "kind": "technique",
+      "name": "Remote Access Tools",
+      "state": "active"
+    },
+    "t1219.001": {
+      "kind": "subtechnique",
+      "name": "IDE Tunneling",
+      "state": "active"
+    },
+    "t1219.002": {
+      "kind": "subtechnique",
+      "name": "Remote Desktop Software",
+      "state": "active"
+    },
+    "t1219.003": {
+      "kind": "subtechnique",
+      "name": "Remote Access Hardware",
+      "state": "active"
+    },
+    "t1220": {
+      "kind": "technique",
+      "name": "XSL Script Processing",
+      "state": "active"
+    },
+    "t1221": {
+      "kind": "technique",
+      "name": "Template Injection",
+      "state": "active"
+    },
+    "t1222": {
+      "kind": "technique",
+      "name": "File and Directory Permissions Modification",
+      "state": "active"
+    },
+    "t1222.001": {
+      "kind": "subtechnique",
+      "name": "Windows Permissions",
+      "state": "active"
+    },
+    "t1222.002": {
+      "kind": "subtechnique",
+      "name": "Linux and Mac Permissions",
+      "state": "active"
+    },
+    "t1223": {
+      "kind": "technique",
+      "name": "Compiled HTML File",
+      "state": "revoked"
+    },
+    "t1480": {
+      "kind": "technique",
+      "name": "Execution Guardrails",
+      "state": "active"
+    },
+    "t1480.001": {
+      "kind": "subtechnique",
+      "name": "Environmental Keying",
+      "state": "active"
+    },
+    "t1480.002": {
+      "kind": "subtechnique",
+      "name": "Mutual Exclusion",
+      "state": "active"
+    },
+    "t1482": {
+      "kind": "technique",
+      "name": "Domain Trust Discovery",
+      "state": "active"
+    },
+    "t1483": {
+      "kind": "technique",
+      "name": "Domain Generation Algorithms",
+      "state": "revoked"
+    },
+    "t1484": {
+      "kind": "technique",
+      "name": "Domain or Tenant Policy Modification",
+      "state": "active"
+    },
+    "t1484.001": {
+      "kind": "subtechnique",
+      "name": "Group Policy Modification",
+      "state": "active"
+    },
+    "t1484.002": {
+      "kind": "subtechnique",
+      "name": "Trust Modification",
+      "state": "active"
+    },
+    "t1485": {
+      "kind": "technique",
+      "name": "Data Destruction",
+      "state": "active"
+    },
+    "t1485.001": {
+      "kind": "subtechnique",
+      "name": "Lifecycle-Triggered Deletion",
+      "state": "active"
+    },
+    "t1486": {
+      "kind": "technique",
+      "name": "Data Encrypted for Impact",
+      "state": "active"
+    },
+    "t1487": {
+      "kind": "technique",
+      "name": "Disk Structure Wipe",
+      "state": "revoked"
+    },
+    "t1488": {
+      "kind": "technique",
+      "name": "Disk Content Wipe",
+      "state": "revoked"
+    },
+    "t1489": {
+      "kind": "technique",
+      "name": "Service Stop",
+      "state": "active"
+    },
+    "t1490": {
+      "kind": "technique",
+      "name": "Inhibit System Recovery",
+      "state": "active"
+    },
+    "t1491": {
+      "kind": "technique",
+      "name": "Defacement",
+      "state": "active"
+    },
+    "t1491.001": {
+      "kind": "subtechnique",
+      "name": "Internal Defacement",
+      "state": "active"
+    },
+    "t1491.002": {
+      "kind": "subtechnique",
+      "name": "External Defacement",
+      "state": "active"
+    },
+    "t1492": {
+      "kind": "technique",
+      "name": "Stored Data Manipulation",
+      "state": "revoked"
+    },
+    "t1493": {
+      "kind": "technique",
+      "name": "Transmitted Data Manipulation",
+      "state": "revoked"
+    },
+    "t1494": {
+      "kind": "technique",
+      "name": "Runtime Data Manipulation",
+      "state": "revoked"
+    },
+    "t1495": {
+      "kind": "technique",
+      "name": "Firmware Corruption",
+      "state": "active"
+    },
+    "t1496": {
+      "kind": "technique",
+      "name": "Resource Hijacking",
+      "state": "active"
+    },
+    "t1496.001": {
+      "kind": "subtechnique",
+      "name": "Compute Hijacking",
+      "state": "active"
+    },
+    "t1496.002": {
+      "kind": "subtechnique",
+      "name": "Bandwidth Hijacking",
+      "state": "active"
+    },
+    "t1496.003": {
+      "kind": "subtechnique",
+      "name": "SMS Pumping",
+      "state": "active"
+    },
+    "t1496.004": {
+      "kind": "subtechnique",
+      "name": "Cloud Service Hijacking",
+      "state": "active"
+    },
+    "t1497": {
+      "kind": "technique",
+      "name": "Virtualization/Sandbox Evasion",
+      "state": "active"
+    },
+    "t1497.001": {
+      "kind": "subtechnique",
+      "name": "System Checks",
+      "state": "active"
+    },
+    "t1497.002": {
+      "kind": "subtechnique",
+      "name": "User Activity Based Checks",
+      "state": "active"
+    },
+    "t1497.003": {
+      "kind": "subtechnique",
+      "name": "Time Based Checks",
+      "state": "active"
+    },
+    "t1498": {
+      "kind": "technique",
+      "name": "Network Denial of Service",
+      "state": "active"
+    },
+    "t1498.001": {
+      "kind": "subtechnique",
+      "name": "Direct Network Flood",
+      "state": "active"
+    },
+    "t1498.002": {
+      "kind": "subtechnique",
+      "name": "Reflection Amplification",
+      "state": "active"
+    },
+    "t1499": {
+      "kind": "technique",
+      "name": "Endpoint Denial of Service",
+      "state": "active"
+    },
+    "t1499.001": {
+      "kind": "subtechnique",
+      "name": "OS Exhaustion Flood",
+      "state": "active"
+    },
+    "t1499.002": {
+      "kind": "subtechnique",
+      "name": "Service Exhaustion Flood",
+      "state": "active"
+    },
+    "t1499.003": {
+      "kind": "subtechnique",
+      "name": "Application Exhaustion Flood",
+      "state": "active"
+    },
+    "t1499.004": {
+      "kind": "subtechnique",
+      "name": "Application or System Exploitation",
+      "state": "active"
+    },
+    "t1500": {
+      "kind": "technique",
+      "name": "Compile After Delivery",
+      "state": "revoked"
+    },
+    "t1501": {
+      "kind": "technique",
+      "name": "Systemd Service",
+      "state": "revoked"
+    },
+    "t1502": {
+      "kind": "technique",
+      "name": "Parent PID Spoofing",
+      "state": "revoked"
+    },
+    "t1503": {
+      "kind": "technique",
+      "name": "Credentials from Web Browsers",
+      "state": "revoked"
+    },
+    "t1504": {
+      "kind": "technique",
+      "name": "PowerShell Profile",
+      "state": "revoked"
+    },
+    "t1505": {
+      "kind": "technique",
+      "name": "Server Software Component",
+      "state": "active"
+    },
+    "t1505.001": {
+      "kind": "subtechnique",
+      "name": "SQL Stored Procedures",
+      "state": "active"
+    },
+    "t1505.002": {
+      "kind": "subtechnique",
+      "name": "Transport Agent",
+      "state": "active"
+    },
+    "t1505.003": {
+      "kind": "subtechnique",
+      "name": "Web Shell",
+      "state": "active"
+    },
+    "t1505.004": {
+      "kind": "subtechnique",
+      "name": "IIS Components",
+      "state": "active"
+    },
+    "t1505.005": {
+      "kind": "subtechnique",
+      "name": "Terminal Services DLL",
+      "state": "active"
+    },
+    "t1505.006": {
+      "kind": "subtechnique",
+      "name": "vSphere Installation Bundles",
+      "state": "active"
+    },
+    "t1506": {
+      "kind": "technique",
+      "name": "Web Session Cookie",
+      "state": "revoked"
+    },
+    "t1514": {
+      "kind": "technique",
+      "name": "Elevated Execution with Prompt",
+      "state": "revoked"
+    },
+    "t1518": {
+      "kind": "technique",
+      "name": "Software Discovery",
+      "state": "active"
+    },
+    "t1518.001": {
+      "kind": "subtechnique",
+      "name": "Security Software Discovery",
+      "state": "active"
+    },
+    "t1518.002": {
+      "kind": "subtechnique",
+      "name": "Backup Software Discovery",
+      "state": "active"
+    },
+    "t1519": {
+      "kind": "technique",
+      "name": "Emond",
+      "state": "revoked"
+    },
+    "t1522": {
+      "kind": "technique",
+      "name": "Cloud Instance Metadata API",
+      "state": "revoked"
+    },
+    "t1525": {
+      "kind": "technique",
+      "name": "Implant Internal Image",
+      "state": "active"
+    },
+    "t1526": {
+      "kind": "technique",
+      "name": "Cloud Service Discovery",
+      "state": "active"
+    },
+    "t1527": {
+      "kind": "technique",
+      "name": "Application Access Token",
+      "state": "revoked"
+    },
+    "t1528": {
+      "kind": "technique",
+      "name": "Steal Application Access Token",
+      "state": "active"
+    },
+    "t1529": {
+      "kind": "technique",
+      "name": "System Shutdown/Reboot",
+      "state": "active"
+    },
+    "t1530": {
+      "kind": "technique",
+      "name": "Data from Cloud Storage",
+      "state": "active"
+    },
+    "t1531": {
+      "kind": "technique",
+      "name": "Account Access Removal",
+      "state": "active"
+    },
+    "t1534": {
+      "kind": "technique",
+      "name": "Internal Spearphishing",
+      "state": "active"
+    },
+    "t1535": {
+      "kind": "technique",
+      "name": "Unused/Unsupported Cloud Regions",
+      "state": "active"
+    },
+    "t1536": {
+      "kind": "technique",
+      "name": "Revert Cloud Instance",
+      "state": "revoked"
+    },
+    "t1537": {
+      "kind": "technique",
+      "name": "Transfer Data to Cloud Account",
+      "state": "active"
+    },
+    "t1538": {
+      "kind": "technique",
+      "name": "Cloud Service Dashboard",
+      "state": "active"
+    },
+    "t1539": {
+      "kind": "technique",
+      "name": "Steal Web Session Cookie",
+      "state": "active"
+    },
+    "t1542": {
+      "kind": "technique",
+      "name": "Pre-OS Boot",
+      "state": "active"
+    },
+    "t1542.001": {
+      "kind": "subtechnique",
+      "name": "System Firmware",
+      "state": "active"
+    },
+    "t1542.002": {
+      "kind": "subtechnique",
+      "name": "Component Firmware",
+      "state": "active"
+    },
+    "t1542.003": {
+      "kind": "subtechnique",
+      "name": "Bootkit",
+      "state": "active"
+    },
+    "t1542.004": {
+      "kind": "subtechnique",
+      "name": "ROMMONkit",
+      "state": "active"
+    },
+    "t1542.005": {
+      "kind": "subtechnique",
+      "name": "TFTP Boot",
+      "state": "active"
+    },
+    "t1543": {
+      "kind": "technique",
+      "name": "Create or Modify System Process",
+      "state": "active"
+    },
+    "t1543.001": {
+      "kind": "subtechnique",
+      "name": "Launch Agent",
+      "state": "active"
+    },
+    "t1543.002": {
+      "kind": "subtechnique",
+      "name": "Systemd Service",
+      "state": "active"
+    },
+    "t1543.003": {
+      "kind": "subtechnique",
+      "name": "Windows Service",
+      "state": "active"
+    },
+    "t1543.004": {
+      "kind": "subtechnique",
+      "name": "Launch Daemon",
+      "state": "active"
+    },
+    "t1543.005": {
+      "kind": "subtechnique",
+      "name": "Container Service",
+      "state": "active"
+    },
+    "t1546": {
+      "kind": "technique",
+      "name": "Event Triggered Execution",
+      "state": "active"
+    },
+    "t1546.001": {
+      "kind": "subtechnique",
+      "name": "Change Default File Association",
+      "state": "active"
+    },
+    "t1546.002": {
+      "kind": "subtechnique",
+      "name": "Screensaver",
+      "state": "active"
+    },
+    "t1546.003": {
+      "kind": "subtechnique",
+      "name": "Windows Management Instrumentation Event Subscription",
+      "state": "active"
+    },
+    "t1546.004": {
+      "kind": "subtechnique",
+      "name": "Unix Shell Configuration Modification",
+      "state": "active"
+    },
+    "t1546.005": {
+      "kind": "subtechnique",
+      "name": "Trap",
+      "state": "active"
+    },
+    "t1546.006": {
+      "kind": "subtechnique",
+      "name": "LC_LOAD_DYLIB Addition",
+      "state": "active"
+    },
+    "t1546.007": {
+      "kind": "subtechnique",
+      "name": "Netsh Helper DLL",
+      "state": "active"
+    },
+    "t1546.008": {
+      "kind": "subtechnique",
+      "name": "Accessibility Features",
+      "state": "active"
+    },
+    "t1546.009": {
+      "kind": "subtechnique",
+      "name": "AppCert DLLs",
+      "state": "active"
+    },
+    "t1546.010": {
+      "kind": "subtechnique",
+      "name": "AppInit DLLs",
+      "state": "active"
+    },
+    "t1546.011": {
+      "kind": "subtechnique",
+      "name": "Application Shimming",
+      "state": "active"
+    },
+    "t1546.012": {
+      "kind": "subtechnique",
+      "name": "Image File Execution Options Injection",
+      "state": "active"
+    },
+    "t1546.013": {
+      "kind": "subtechnique",
+      "name": "PowerShell Profile",
+      "state": "active"
+    },
+    "t1546.014": {
+      "kind": "subtechnique",
+      "name": "Emond",
+      "state": "active"
+    },
+    "t1546.015": {
+      "kind": "subtechnique",
+      "name": "Component Object Model Hijacking",
+      "state": "active"
+    },
+    "t1546.016": {
+      "kind": "subtechnique",
+      "name": "Installer Packages",
+      "state": "active"
+    },
+    "t1546.017": {
+      "kind": "subtechnique",
+      "name": "Udev Rules",
+      "state": "active"
+    },
+    "t1546.018": {
+      "kind": "subtechnique",
+      "name": "Python Startup Hooks",
+      "state": "active"
+    },
+    "t1547": {
+      "kind": "technique",
+      "name": "Boot or Logon Autostart Execution",
+      "state": "active"
+    },
+    "t1547.001": {
+      "kind": "subtechnique",
+      "name": "Registry Run Keys / Startup Folder",
+      "state": "active"
+    },
+    "t1547.002": {
+      "kind": "subtechnique",
+      "name": "Authentication Package",
+      "state": "active"
+    },
+    "t1547.003": {
+      "kind": "subtechnique",
+      "name": "Time Providers",
+      "state": "active"
+    },
+    "t1547.004": {
+      "kind": "subtechnique",
+      "name": "Winlogon Helper DLL",
+      "state": "active"
+    },
+    "t1547.005": {
+      "kind": "subtechnique",
+      "name": "Security Support Provider",
+      "state": "active"
+    },
+    "t1547.006": {
+      "kind": "subtechnique",
+      "name": "Kernel Modules and Extensions",
+      "state": "active"
+    },
+    "t1547.007": {
+      "kind": "subtechnique",
+      "name": "Re-opened Applications",
+      "state": "active"
+    },
+    "t1547.008": {
+      "kind": "subtechnique",
+      "name": "LSASS Driver",
+      "state": "active"
+    },
+    "t1547.009": {
+      "kind": "subtechnique",
+      "name": "Shortcut Modification",
+      "state": "active"
+    },
+    "t1547.010": {
+      "kind": "subtechnique",
+      "name": "Port Monitors",
+      "state": "active"
+    },
+    "t1547.011": {
+      "kind": "subtechnique",
+      "name": "Plist Modification",
+      "state": "revoked"
+    },
+    "t1547.012": {
+      "kind": "subtechnique",
+      "name": "Print Processors",
+      "state": "active"
+    },
+    "t1547.013": {
+      "kind": "subtechnique",
+      "name": "XDG Autostart Entries",
+      "state": "active"
+    },
+    "t1547.014": {
+      "kind": "subtechnique",
+      "name": "Active Setup",
+      "state": "active"
+    },
+    "t1547.015": {
+      "kind": "subtechnique",
+      "name": "Login Items",
+      "state": "active"
+    },
+    "t1548": {
+      "kind": "technique",
+      "name": "Abuse Elevation Control Mechanism",
+      "state": "active"
+    },
+    "t1548.001": {
+      "kind": "subtechnique",
+      "name": "Setuid and Setgid",
+      "state": "active"
+    },
+    "t1548.002": {
+      "kind": "subtechnique",
+      "name": "Bypass User Account Control",
+      "state": "active"
+    },
+    "t1548.003": {
+      "kind": "subtechnique",
+      "name": "Sudo and Sudo Caching",
+      "state": "active"
+    },
+    "t1548.004": {
+      "kind": "subtechnique",
+      "name": "Elevated Execution with Prompt",
+      "state": "active"
+    },
+    "t1548.005": {
+      "kind": "subtechnique",
+      "name": "Temporary Elevated Cloud Access",
+      "state": "active"
+    },
+    "t1548.006": {
+      "kind": "subtechnique",
+      "name": "TCC Manipulation",
+      "state": "active"
+    },
+    "t1550": {
+      "kind": "technique",
+      "name": "Use Alternate Authentication Material",
+      "state": "active"
+    },
+    "t1550.001": {
+      "kind": "subtechnique",
+      "name": "Application Access Token",
+      "state": "active"
+    },
+    "t1550.002": {
+      "kind": "subtechnique",
+      "name": "Pass the Hash",
+      "state": "active"
+    },
+    "t1550.003": {
+      "kind": "subtechnique",
+      "name": "Pass the Ticket",
+      "state": "active"
+    },
+    "t1550.004": {
+      "kind": "subtechnique",
+      "name": "Web Session Cookie",
+      "state": "active"
+    },
+    "t1552": {
+      "kind": "technique",
+      "name": "Unsecured Credentials",
+      "state": "active"
+    },
+    "t1552.001": {
+      "kind": "subtechnique",
+      "name": "Credentials In Files",
+      "state": "active"
+    },
+    "t1552.002": {
+      "kind": "subtechnique",
+      "name": "Credentials in Registry",
+      "state": "active"
+    },
+    "t1552.003": {
+      "kind": "subtechnique",
+      "name": "Shell History",
+      "state": "active"
+    },
+    "t1552.004": {
+      "kind": "subtechnique",
+      "name": "Private Keys",
+      "state": "active"
+    },
+    "t1552.005": {
+      "kind": "subtechnique",
+      "name": "Cloud Instance Metadata API",
+      "state": "active"
+    },
+    "t1552.006": {
+      "kind": "subtechnique",
+      "name": "Group Policy Preferences",
+      "state": "active"
+    },
+    "t1552.007": {
+      "kind": "subtechnique",
+      "name": "Container API",
+      "state": "active"
+    },
+    "t1552.008": {
+      "kind": "subtechnique",
+      "name": "Chat Messages",
+      "state": "active"
+    },
+    "t1553": {
+      "kind": "technique",
+      "name": "Subvert Trust Controls",
+      "state": "active"
+    },
+    "t1553.001": {
+      "kind": "subtechnique",
+      "name": "Gatekeeper Bypass",
+      "state": "active"
+    },
+    "t1553.002": {
+      "kind": "subtechnique",
+      "name": "Code Signing",
+      "state": "active"
+    },
+    "t1553.003": {
+      "kind": "subtechnique",
+      "name": "SIP and Trust Provider Hijacking",
+      "state": "active"
+    },
+    "t1553.004": {
+      "kind": "subtechnique",
+      "name": "Install Root Certificate",
+      "state": "active"
+    },
+    "t1553.005": {
+      "kind": "subtechnique",
+      "name": "Mark-of-the-Web Bypass",
+      "state": "active"
+    },
+    "t1553.006": {
+      "kind": "subtechnique",
+      "name": "Code Signing Policy Modification",
+      "state": "active"
+    },
+    "t1554": {
+      "kind": "technique",
+      "name": "Compromise Host Software Binary",
+      "state": "active"
+    },
+    "t1555": {
+      "kind": "technique",
+      "name": "Credentials from Password Stores",
+      "state": "active"
+    },
+    "t1555.001": {
+      "kind": "subtechnique",
+      "name": "Keychain",
+      "state": "active"
+    },
+    "t1555.002": {
+      "kind": "subtechnique",
+      "name": "Securityd Memory",
+      "state": "active"
+    },
+    "t1555.003": {
+      "kind": "subtechnique",
+      "name": "Credentials from Web Browsers",
+      "state": "active"
+    },
+    "t1555.004": {
+      "kind": "subtechnique",
+      "name": "Windows Credential Manager",
+      "state": "active"
+    },
+    "t1555.005": {
+      "kind": "subtechnique",
+      "name": "Password Managers",
+      "state": "active"
+    },
+    "t1555.006": {
+      "kind": "subtechnique",
+      "name": "Cloud Secrets Management Stores",
+      "state": "active"
+    },
+    "t1556": {
+      "kind": "technique",
+      "name": "Modify Authentication Process",
+      "state": "active"
+    },
+    "t1556.001": {
+      "kind": "subtechnique",
+      "name": "Domain Controller Authentication",
+      "state": "active"
+    },
+    "t1556.002": {
+      "kind": "subtechnique",
+      "name": "Password Filter DLL",
+      "state": "active"
+    },
+    "t1556.003": {
+      "kind": "subtechnique",
+      "name": "Pluggable Authentication Modules",
+      "state": "active"
+    },
+    "t1556.004": {
+      "kind": "subtechnique",
+      "name": "Network Device Authentication",
+      "state": "active"
+    },
+    "t1556.005": {
+      "kind": "subtechnique",
+      "name": "Reversible Encryption",
+      "state": "active"
+    },
+    "t1556.006": {
+      "kind": "subtechnique",
+      "name": "Multi-Factor Authentication",
+      "state": "active"
+    },
+    "t1556.007": {
+      "kind": "subtechnique",
+      "name": "Hybrid Identity",
+      "state": "active"
+    },
+    "t1556.008": {
+      "kind": "subtechnique",
+      "name": "Network Provider DLL",
+      "state": "active"
+    },
+    "t1556.009": {
+      "kind": "subtechnique",
+      "name": "Conditional Access Policies",
+      "state": "active"
+    },
+    "t1557": {
+      "kind": "technique",
+      "name": "Adversary-in-the-Middle",
+      "state": "active"
+    },
+    "t1557.001": {
+      "kind": "subtechnique",
+      "name": "Name Resolution Poisoning and SMB Relay",
+      "state": "active"
+    },
+    "t1557.002": {
+      "kind": "subtechnique",
+      "name": "ARP Cache Poisoning",
+      "state": "active"
+    },
+    "t1557.003": {
+      "kind": "subtechnique",
+      "name": "DHCP Spoofing",
+      "state": "active"
+    },
+    "t1557.004": {
+      "kind": "subtechnique",
+      "name": "Evil Twin",
+      "state": "active"
+    },
+    "t1558": {
+      "kind": "technique",
+      "name": "Steal or Forge Kerberos Tickets",
+      "state": "active"
+    },
+    "t1558.001": {
+      "kind": "subtechnique",
+      "name": "Golden Ticket",
+      "state": "active"
+    },
+    "t1558.002": {
+      "kind": "subtechnique",
+      "name": "Silver Ticket",
+      "state": "active"
+    },
+    "t1558.003": {
+      "kind": "subtechnique",
+      "name": "Kerberoasting",
+      "state": "active"
+    },
+    "t1558.004": {
+      "kind": "subtechnique",
+      "name": "AS-REP Roasting",
+      "state": "active"
+    },
+    "t1558.005": {
+      "kind": "subtechnique",
+      "name": "Ccache Files",
+      "state": "active"
+    },
+    "t1559": {
+      "kind": "technique",
+      "name": "Inter-Process Communication",
+      "state": "active"
+    },
+    "t1559.001": {
+      "kind": "subtechnique",
+      "name": "Component Object Model",
+      "state": "active"
+    },
+    "t1559.002": {
+      "kind": "subtechnique",
+      "name": "Dynamic Data Exchange",
+      "state": "active"
+    },
+    "t1559.003": {
+      "kind": "subtechnique",
+      "name": "XPC Services",
+      "state": "active"
+    },
+    "t1560": {
+      "kind": "technique",
+      "name": "Archive Collected Data",
+      "state": "active"
+    },
+    "t1560.001": {
+      "kind": "subtechnique",
+      "name": "Archive via Utility",
+      "state": "active"
+    },
+    "t1560.002": {
+      "kind": "subtechnique",
+      "name": "Archive via Library",
+      "state": "active"
+    },
+    "t1560.003": {
+      "kind": "subtechnique",
+      "name": "Archive via Custom Method",
+      "state": "active"
+    },
+    "t1561": {
+      "kind": "technique",
+      "name": "Disk Wipe",
+      "state": "active"
+    },
+    "t1561.001": {
+      "kind": "subtechnique",
+      "name": "Disk Content Wipe",
+      "state": "active"
+    },
+    "t1561.002": {
+      "kind": "subtechnique",
+      "name": "Disk Structure Wipe",
+      "state": "active"
+    },
+    "t1562": {
+      "kind": "technique",
+      "name": "Impair Defenses",
+      "state": "revoked"
+    },
+    "t1562.001": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Tools",
+      "state": "revoked"
+    },
+    "t1562.002": {
+      "kind": "subtechnique",
+      "name": "Disable Windows Event Logging",
+      "state": "revoked"
+    },
+    "t1562.003": {
+      "kind": "subtechnique",
+      "name": "Impair Command History Logging",
+      "state": "revoked"
+    },
+    "t1562.004": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify System Firewall",
+      "state": "revoked"
+    },
+    "t1562.006": {
+      "kind": "subtechnique",
+      "name": "Indicator Blocking",
+      "state": "revoked"
+    },
+    "t1562.007": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Cloud Firewall",
+      "state": "revoked"
+    },
+    "t1562.008": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Cloud Logs",
+      "state": "revoked"
+    },
+    "t1562.009": {
+      "kind": "subtechnique",
+      "name": "Safe Mode Boot",
+      "state": "revoked"
+    },
+    "t1562.010": {
+      "kind": "subtechnique",
+      "name": "Downgrade Attack",
+      "state": "revoked"
+    },
+    "t1562.011": {
+      "kind": "subtechnique",
+      "name": "Spoof Security Alerting",
+      "state": "revoked"
+    },
+    "t1562.012": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Linux Audit System",
+      "state": "revoked"
+    },
+    "t1562.013": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Network Device Firewall",
+      "state": "revoked"
+    },
+    "t1563": {
+      "kind": "technique",
+      "name": "Remote Service Session Hijacking",
+      "state": "active"
+    },
+    "t1563.001": {
+      "kind": "subtechnique",
+      "name": "SSH Hijacking",
+      "state": "active"
+    },
+    "t1563.002": {
+      "kind": "subtechnique",
+      "name": "RDP Hijacking",
+      "state": "active"
+    },
+    "t1564": {
+      "kind": "technique",
+      "name": "Hide Artifacts",
+      "state": "active"
+    },
+    "t1564.001": {
+      "kind": "subtechnique",
+      "name": "Hidden Files and Directories",
+      "state": "active"
+    },
+    "t1564.002": {
+      "kind": "subtechnique",
+      "name": "Hidden Users",
+      "state": "active"
+    },
+    "t1564.003": {
+      "kind": "subtechnique",
+      "name": "Hidden Window",
+      "state": "active"
+    },
+    "t1564.004": {
+      "kind": "subtechnique",
+      "name": "NTFS File Attributes",
+      "state": "active"
+    },
+    "t1564.005": {
+      "kind": "subtechnique",
+      "name": "Hidden File System",
+      "state": "active"
+    },
+    "t1564.006": {
+      "kind": "subtechnique",
+      "name": "Run Virtual Instance",
+      "state": "active"
+    },
+    "t1564.007": {
+      "kind": "subtechnique",
+      "name": "VBA Stomping",
+      "state": "active"
+    },
+    "t1564.008": {
+      "kind": "subtechnique",
+      "name": "Email Hiding Rules",
+      "state": "active"
+    },
+    "t1564.009": {
+      "kind": "subtechnique",
+      "name": "Resource Forking",
+      "state": "active"
+    },
+    "t1564.010": {
+      "kind": "subtechnique",
+      "name": "Process Argument Spoofing",
+      "state": "active"
+    },
+    "t1564.011": {
+      "kind": "subtechnique",
+      "name": "Ignore Process Interrupts",
+      "state": "active"
+    },
+    "t1564.012": {
+      "kind": "subtechnique",
+      "name": "File/Path Exclusions",
+      "state": "active"
+    },
+    "t1564.013": {
+      "kind": "subtechnique",
+      "name": "Bind Mounts",
+      "state": "active"
+    },
+    "t1564.014": {
+      "kind": "subtechnique",
+      "name": "Extended Attributes",
+      "state": "active"
+    },
+    "t1565": {
+      "kind": "technique",
+      "name": "Data Manipulation",
+      "state": "active"
+    },
+    "t1565.001": {
+      "kind": "subtechnique",
+      "name": "Stored Data Manipulation",
+      "state": "active"
+    },
+    "t1565.002": {
+      "kind": "subtechnique",
+      "name": "Transmitted Data Manipulation",
+      "state": "active"
+    },
+    "t1565.003": {
+      "kind": "subtechnique",
+      "name": "Runtime Data Manipulation",
+      "state": "active"
+    },
+    "t1566": {
+      "kind": "technique",
+      "name": "Phishing",
+      "state": "active"
+    },
+    "t1566.001": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Attachment",
+      "state": "active"
+    },
+    "t1566.002": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Link",
+      "state": "active"
+    },
+    "t1566.003": {
+      "kind": "subtechnique",
+      "name": "Spearphishing via Service",
+      "state": "active"
+    },
+    "t1566.004": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Voice",
+      "state": "active"
+    },
+    "t1567": {
+      "kind": "technique",
+      "name": "Exfiltration Over Web Service",
+      "state": "active"
+    },
+    "t1567.001": {
+      "kind": "subtechnique",
+      "name": "Exfiltration to Code Repository",
+      "state": "active"
+    },
+    "t1567.002": {
+      "kind": "subtechnique",
+      "name": "Exfiltration to Cloud Storage",
+      "state": "active"
+    },
+    "t1567.003": {
+      "kind": "subtechnique",
+      "name": "Exfiltration to Text Storage Sites",
+      "state": "active"
+    },
+    "t1567.004": {
+      "kind": "subtechnique",
+      "name": "Exfiltration Over Webhook",
+      "state": "active"
+    },
+    "t1568": {
+      "kind": "technique",
+      "name": "Dynamic Resolution",
+      "state": "active"
+    },
+    "t1568.001": {
+      "kind": "subtechnique",
+      "name": "Fast Flux DNS",
+      "state": "active"
+    },
+    "t1568.002": {
+      "kind": "subtechnique",
+      "name": "Domain Generation Algorithms",
+      "state": "active"
+    },
+    "t1568.003": {
+      "kind": "subtechnique",
+      "name": "DNS Calculation",
+      "state": "active"
+    },
+    "t1569": {
+      "kind": "technique",
+      "name": "System Services",
+      "state": "active"
+    },
+    "t1569.001": {
+      "kind": "subtechnique",
+      "name": "Launchctl",
+      "state": "active"
+    },
+    "t1569.002": {
+      "kind": "subtechnique",
+      "name": "Service Execution",
+      "state": "active"
+    },
+    "t1569.003": {
+      "kind": "subtechnique",
+      "name": "Systemctl",
+      "state": "active"
+    },
+    "t1570": {
+      "kind": "technique",
+      "name": "Lateral Tool Transfer",
+      "state": "active"
+    },
+    "t1571": {
+      "kind": "technique",
+      "name": "Non-Standard Port",
+      "state": "active"
+    },
+    "t1572": {
+      "kind": "technique",
+      "name": "Protocol Tunneling",
+      "state": "active"
+    },
+    "t1573": {
+      "kind": "technique",
+      "name": "Encrypted Channel",
+      "state": "active"
+    },
+    "t1573.001": {
+      "kind": "subtechnique",
+      "name": "Symmetric Cryptography",
+      "state": "active"
+    },
+    "t1573.002": {
+      "kind": "subtechnique",
+      "name": "Asymmetric Cryptography",
+      "state": "active"
+    },
+    "t1574": {
+      "kind": "technique",
+      "name": "Hijack Execution Flow",
+      "state": "active"
+    },
+    "t1574.001": {
+      "kind": "subtechnique",
+      "name": "DLL",
+      "state": "active"
+    },
+    "t1574.002": {
+      "kind": "subtechnique",
+      "name": "DLL Side-Loading",
+      "state": "revoked"
+    },
+    "t1574.004": {
+      "kind": "subtechnique",
+      "name": "Dylib Hijacking",
+      "state": "active"
+    },
+    "t1574.005": {
+      "kind": "subtechnique",
+      "name": "Executable Installer File Permissions Weakness",
+      "state": "active"
+    },
+    "t1574.006": {
+      "kind": "subtechnique",
+      "name": "Dynamic Linker Hijacking",
+      "state": "active"
+    },
+    "t1574.007": {
+      "kind": "subtechnique",
+      "name": "Path Interception by PATH Environment Variable",
+      "state": "active"
+    },
+    "t1574.008": {
+      "kind": "subtechnique",
+      "name": "Path Interception by Search Order Hijacking",
+      "state": "active"
+    },
+    "t1574.009": {
+      "kind": "subtechnique",
+      "name": "Path Interception by Unquoted Path",
+      "state": "active"
+    },
+    "t1574.010": {
+      "kind": "subtechnique",
+      "name": "Services File Permissions Weakness",
+      "state": "active"
+    },
+    "t1574.011": {
+      "kind": "subtechnique",
+      "name": "Services Registry Permissions Weakness",
+      "state": "active"
+    },
+    "t1574.012": {
+      "kind": "subtechnique",
+      "name": "COR_PROFILER",
+      "state": "active"
+    },
+    "t1574.013": {
+      "kind": "subtechnique",
+      "name": "KernelCallbackTable",
+      "state": "active"
+    },
+    "t1574.014": {
+      "kind": "subtechnique",
+      "name": "AppDomainManager",
+      "state": "active"
+    },
+    "t1578": {
+      "kind": "technique",
+      "name": "Modify Cloud Compute Infrastructure",
+      "state": "active"
+    },
+    "t1578.001": {
+      "kind": "subtechnique",
+      "name": "Create Snapshot",
+      "state": "active"
+    },
+    "t1578.002": {
+      "kind": "subtechnique",
+      "name": "Create Cloud Instance",
+      "state": "active"
+    },
+    "t1578.003": {
+      "kind": "subtechnique",
+      "name": "Delete Cloud Instance",
+      "state": "active"
+    },
+    "t1578.004": {
+      "kind": "subtechnique",
+      "name": "Revert Cloud Instance",
+      "state": "active"
+    },
+    "t1578.005": {
+      "kind": "subtechnique",
+      "name": "Modify Cloud Compute Configurations",
+      "state": "active"
+    },
+    "t1580": {
+      "kind": "technique",
+      "name": "Cloud Infrastructure Discovery",
+      "state": "active"
+    },
+    "t1583": {
+      "kind": "technique",
+      "name": "Acquire Infrastructure",
+      "state": "active"
+    },
+    "t1583.001": {
+      "kind": "subtechnique",
+      "name": "Domains",
+      "state": "active"
+    },
+    "t1583.002": {
+      "kind": "subtechnique",
+      "name": "DNS Server",
+      "state": "active"
+    },
+    "t1583.003": {
+      "kind": "subtechnique",
+      "name": "Virtual Private Server",
+      "state": "active"
+    },
+    "t1583.004": {
+      "kind": "subtechnique",
+      "name": "Server",
+      "state": "active"
+    },
+    "t1583.005": {
+      "kind": "subtechnique",
+      "name": "Botnet",
+      "state": "active"
+    },
+    "t1583.006": {
+      "kind": "subtechnique",
+      "name": "Web Services",
+      "state": "active"
+    },
+    "t1583.007": {
+      "kind": "subtechnique",
+      "name": "Serverless",
+      "state": "active"
+    },
+    "t1583.008": {
+      "kind": "subtechnique",
+      "name": "Malvertising",
+      "state": "active"
+    },
+    "t1584": {
+      "kind": "technique",
+      "name": "Compromise Infrastructure",
+      "state": "active"
+    },
+    "t1584.001": {
+      "kind": "subtechnique",
+      "name": "Domains",
+      "state": "active"
+    },
+    "t1584.002": {
+      "kind": "subtechnique",
+      "name": "DNS Server",
+      "state": "active"
+    },
+    "t1584.003": {
+      "kind": "subtechnique",
+      "name": "Virtual Private Server",
+      "state": "active"
+    },
+    "t1584.004": {
+      "kind": "subtechnique",
+      "name": "Server",
+      "state": "active"
+    },
+    "t1584.005": {
+      "kind": "subtechnique",
+      "name": "Botnet",
+      "state": "active"
+    },
+    "t1584.006": {
+      "kind": "subtechnique",
+      "name": "Web Services",
+      "state": "active"
+    },
+    "t1584.007": {
+      "kind": "subtechnique",
+      "name": "Serverless",
+      "state": "active"
+    },
+    "t1584.008": {
+      "kind": "subtechnique",
+      "name": "Network Devices",
+      "state": "active"
+    },
+    "t1585": {
+      "kind": "technique",
+      "name": "Establish Accounts",
+      "state": "active"
+    },
+    "t1585.001": {
+      "kind": "subtechnique",
+      "name": "Social Media Accounts",
+      "state": "active"
+    },
+    "t1585.002": {
+      "kind": "subtechnique",
+      "name": "Email Accounts",
+      "state": "active"
+    },
+    "t1585.003": {
+      "kind": "subtechnique",
+      "name": "Cloud Accounts",
+      "state": "active"
+    },
+    "t1586": {
+      "kind": "technique",
+      "name": "Compromise Accounts",
+      "state": "active"
+    },
+    "t1586.001": {
+      "kind": "subtechnique",
+      "name": "Social Media Accounts",
+      "state": "active"
+    },
+    "t1586.002": {
+      "kind": "subtechnique",
+      "name": "Email Accounts",
+      "state": "active"
+    },
+    "t1586.003": {
+      "kind": "subtechnique",
+      "name": "Cloud Accounts",
+      "state": "active"
+    },
+    "t1587": {
+      "kind": "technique",
+      "name": "Develop Capabilities",
+      "state": "active"
+    },
+    "t1587.001": {
+      "kind": "subtechnique",
+      "name": "Malware",
+      "state": "active"
+    },
+    "t1587.002": {
+      "kind": "subtechnique",
+      "name": "Code Signing Certificates",
+      "state": "active"
+    },
+    "t1587.003": {
+      "kind": "subtechnique",
+      "name": "Digital Certificates",
+      "state": "active"
+    },
+    "t1587.004": {
+      "kind": "subtechnique",
+      "name": "Exploits",
+      "state": "active"
+    },
+    "t1588": {
+      "kind": "technique",
+      "name": "Obtain Capabilities",
+      "state": "active"
+    },
+    "t1588.001": {
+      "kind": "subtechnique",
+      "name": "Malware",
+      "state": "active"
+    },
+    "t1588.002": {
+      "kind": "subtechnique",
+      "name": "Tool",
+      "state": "active"
+    },
+    "t1588.003": {
+      "kind": "subtechnique",
+      "name": "Code Signing Certificates",
+      "state": "active"
+    },
+    "t1588.004": {
+      "kind": "subtechnique",
+      "name": "Digital Certificates",
+      "state": "active"
+    },
+    "t1588.005": {
+      "kind": "subtechnique",
+      "name": "Exploits",
+      "state": "active"
+    },
+    "t1588.006": {
+      "kind": "subtechnique",
+      "name": "Vulnerabilities",
+      "state": "active"
+    },
+    "t1588.007": {
+      "kind": "subtechnique",
+      "name": "Artificial Intelligence",
+      "state": "active"
+    },
+    "t1589": {
+      "kind": "technique",
+      "name": "Gather Victim Identity Information",
+      "state": "active"
+    },
+    "t1589.001": {
+      "kind": "subtechnique",
+      "name": "Credentials",
+      "state": "active"
+    },
+    "t1589.002": {
+      "kind": "subtechnique",
+      "name": "Email Addresses",
+      "state": "active"
+    },
+    "t1589.003": {
+      "kind": "subtechnique",
+      "name": "Employee Names",
+      "state": "active"
+    },
+    "t1590": {
+      "kind": "technique",
+      "name": "Gather Victim Network Information",
+      "state": "active"
+    },
+    "t1590.001": {
+      "kind": "subtechnique",
+      "name": "Domain Properties",
+      "state": "active"
+    },
+    "t1590.002": {
+      "kind": "subtechnique",
+      "name": "DNS",
+      "state": "active"
+    },
+    "t1590.003": {
+      "kind": "subtechnique",
+      "name": "Network Trust Dependencies",
+      "state": "active"
+    },
+    "t1590.004": {
+      "kind": "subtechnique",
+      "name": "Network Topology",
+      "state": "active"
+    },
+    "t1590.005": {
+      "kind": "subtechnique",
+      "name": "IP Addresses",
+      "state": "active"
+    },
+    "t1590.006": {
+      "kind": "subtechnique",
+      "name": "Network Security Appliances",
+      "state": "active"
+    },
+    "t1591": {
+      "kind": "technique",
+      "name": "Gather Victim Org Information",
+      "state": "active"
+    },
+    "t1591.001": {
+      "kind": "subtechnique",
+      "name": "Determine Physical Locations",
+      "state": "active"
+    },
+    "t1591.002": {
+      "kind": "subtechnique",
+      "name": "Business Relationships",
+      "state": "active"
+    },
+    "t1591.003": {
+      "kind": "subtechnique",
+      "name": "Identify Business Tempo",
+      "state": "active"
+    },
+    "t1591.004": {
+      "kind": "subtechnique",
+      "name": "Identify Roles",
+      "state": "active"
+    },
+    "t1592": {
+      "kind": "technique",
+      "name": "Gather Victim Host Information",
+      "state": "active"
+    },
+    "t1592.001": {
+      "kind": "subtechnique",
+      "name": "Hardware",
+      "state": "active"
+    },
+    "t1592.002": {
+      "kind": "subtechnique",
+      "name": "Software",
+      "state": "active"
+    },
+    "t1592.003": {
+      "kind": "subtechnique",
+      "name": "Firmware",
+      "state": "active"
+    },
+    "t1592.004": {
+      "kind": "subtechnique",
+      "name": "Client Configurations",
+      "state": "active"
+    },
+    "t1593": {
+      "kind": "technique",
+      "name": "Search Open Websites/Domains",
+      "state": "active"
+    },
+    "t1593.001": {
+      "kind": "subtechnique",
+      "name": "Social Media",
+      "state": "active"
+    },
+    "t1593.002": {
+      "kind": "subtechnique",
+      "name": "Search Engines",
+      "state": "active"
+    },
+    "t1593.003": {
+      "kind": "subtechnique",
+      "name": "Code Repositories",
+      "state": "active"
+    },
+    "t1594": {
+      "kind": "technique",
+      "name": "Search Victim-Owned Websites",
+      "state": "active"
+    },
+    "t1595": {
+      "kind": "technique",
+      "name": "Active Scanning",
+      "state": "active"
+    },
+    "t1595.001": {
+      "kind": "subtechnique",
+      "name": "Scanning IP Blocks",
+      "state": "active"
+    },
+    "t1595.002": {
+      "kind": "subtechnique",
+      "name": "Vulnerability Scanning",
+      "state": "active"
+    },
+    "t1595.003": {
+      "kind": "subtechnique",
+      "name": "Wordlist Scanning",
+      "state": "active"
+    },
+    "t1596": {
+      "kind": "technique",
+      "name": "Search Open Technical Databases",
+      "state": "active"
+    },
+    "t1596.001": {
+      "kind": "subtechnique",
+      "name": "DNS/Passive DNS",
+      "state": "active"
+    },
+    "t1596.002": {
+      "kind": "subtechnique",
+      "name": "WHOIS",
+      "state": "active"
+    },
+    "t1596.003": {
+      "kind": "subtechnique",
+      "name": "Digital Certificates",
+      "state": "active"
+    },
+    "t1596.004": {
+      "kind": "subtechnique",
+      "name": "CDNs",
+      "state": "active"
+    },
+    "t1596.005": {
+      "kind": "subtechnique",
+      "name": "Scan Databases",
+      "state": "active"
+    },
+    "t1597": {
+      "kind": "technique",
+      "name": "Search Closed Sources",
+      "state": "active"
+    },
+    "t1597.001": {
+      "kind": "subtechnique",
+      "name": "Threat Intel Vendors",
+      "state": "active"
+    },
+    "t1597.002": {
+      "kind": "subtechnique",
+      "name": "Purchase Technical Data",
+      "state": "active"
+    },
+    "t1598": {
+      "kind": "technique",
+      "name": "Phishing for Information",
+      "state": "active"
+    },
+    "t1598.001": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Service",
+      "state": "active"
+    },
+    "t1598.002": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Attachment",
+      "state": "active"
+    },
+    "t1598.003": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Link",
+      "state": "active"
+    },
+    "t1598.004": {
+      "kind": "subtechnique",
+      "name": "Spearphishing Voice",
+      "state": "active"
+    },
+    "t1599": {
+      "kind": "technique",
+      "name": "Network Boundary Bridging",
+      "state": "active"
+    },
+    "t1599.001": {
+      "kind": "subtechnique",
+      "name": "Network Address Translation Traversal",
+      "state": "active"
+    },
+    "t1600": {
+      "kind": "technique",
+      "name": "Weaken Encryption",
+      "state": "active"
+    },
+    "t1600.001": {
+      "kind": "subtechnique",
+      "name": "Reduce Key Space",
+      "state": "active"
+    },
+    "t1600.002": {
+      "kind": "subtechnique",
+      "name": "Disable Crypto Hardware",
+      "state": "active"
+    },
+    "t1601": {
+      "kind": "technique",
+      "name": "Modify System Image",
+      "state": "active"
+    },
+    "t1601.001": {
+      "kind": "subtechnique",
+      "name": "Patch System Image",
+      "state": "active"
+    },
+    "t1601.002": {
+      "kind": "subtechnique",
+      "name": "Downgrade System Image",
+      "state": "active"
+    },
+    "t1602": {
+      "kind": "technique",
+      "name": "Data from Configuration Repository",
+      "state": "active"
+    },
+    "t1602.001": {
+      "kind": "subtechnique",
+      "name": "SNMP (MIB Dump)",
+      "state": "active"
+    },
+    "t1602.002": {
+      "kind": "subtechnique",
+      "name": "Network Device Configuration Dump",
+      "state": "active"
+    },
+    "t1606": {
+      "kind": "technique",
+      "name": "Forge Web Credentials",
+      "state": "active"
+    },
+    "t1606.001": {
+      "kind": "subtechnique",
+      "name": "Web Cookies",
+      "state": "active"
+    },
+    "t1606.002": {
+      "kind": "subtechnique",
+      "name": "SAML Tokens",
+      "state": "active"
+    },
+    "t1608": {
+      "kind": "technique",
+      "name": "Stage Capabilities",
+      "state": "active"
+    },
+    "t1608.001": {
+      "kind": "subtechnique",
+      "name": "Upload Malware",
+      "state": "active"
+    },
+    "t1608.002": {
+      "kind": "subtechnique",
+      "name": "Upload Tool",
+      "state": "active"
+    },
+    "t1608.003": {
+      "kind": "subtechnique",
+      "name": "Install Digital Certificate",
+      "state": "active"
+    },
+    "t1608.004": {
+      "kind": "subtechnique",
+      "name": "Drive-by Target",
+      "state": "active"
+    },
+    "t1608.005": {
+      "kind": "subtechnique",
+      "name": "Link Target",
+      "state": "active"
+    },
+    "t1608.006": {
+      "kind": "subtechnique",
+      "name": "SEO Poisoning",
+      "state": "active"
+    },
+    "t1608.007": {
+      "kind": "subtechnique",
+      "name": "AI Result Poisoning",
+      "state": "active"
+    },
+    "t1609": {
+      "kind": "technique",
+      "name": "Container Administration Command",
+      "state": "active"
+    },
+    "t1610": {
+      "kind": "technique",
+      "name": "Deploy Container",
+      "state": "active"
+    },
+    "t1611": {
+      "kind": "technique",
+      "name": "Escape to Host",
+      "state": "active"
+    },
+    "t1612": {
+      "kind": "technique",
+      "name": "Build Image on Host",
+      "state": "active"
+    },
+    "t1613": {
+      "kind": "technique",
+      "name": "Container and Resource Discovery",
+      "state": "active"
+    },
+    "t1614": {
+      "kind": "technique",
+      "name": "System Location Discovery",
+      "state": "active"
+    },
+    "t1614.001": {
+      "kind": "subtechnique",
+      "name": "System Language Discovery",
+      "state": "active"
+    },
+    "t1615": {
+      "kind": "technique",
+      "name": "Group Policy Discovery",
+      "state": "active"
+    },
+    "t1619": {
+      "kind": "technique",
+      "name": "Cloud Storage Object Discovery",
+      "state": "active"
+    },
+    "t1620": {
+      "kind": "technique",
+      "name": "Reflective Code Loading",
+      "state": "active"
+    },
+    "t1621": {
+      "kind": "technique",
+      "name": "Multi-Factor Authentication Request Generation",
+      "state": "active"
+    },
+    "t1622": {
+      "kind": "technique",
+      "name": "Debugger Evasion",
+      "state": "active"
+    },
+    "t1647": {
+      "kind": "technique",
+      "name": "Plist File Modification",
+      "state": "active"
+    },
+    "t1648": {
+      "kind": "technique",
+      "name": "Serverless Execution",
+      "state": "active"
+    },
+    "t1649": {
+      "kind": "technique",
+      "name": "Steal or Forge Authentication Certificates",
+      "state": "active"
+    },
+    "t1650": {
+      "kind": "technique",
+      "name": "Acquire Access",
+      "state": "active"
+    },
+    "t1651": {
+      "kind": "technique",
+      "name": "Cloud Administration Command",
+      "state": "active"
+    },
+    "t1652": {
+      "kind": "technique",
+      "name": "Device Driver Discovery",
+      "state": "active"
+    },
+    "t1653": {
+      "kind": "technique",
+      "name": "Power Settings",
+      "state": "active"
+    },
+    "t1654": {
+      "kind": "technique",
+      "name": "Log Enumeration",
+      "state": "active"
+    },
+    "t1656": {
+      "kind": "technique",
+      "name": "Impersonation",
+      "state": "revoked"
+    },
+    "t1657": {
+      "kind": "technique",
+      "name": "Financial Theft",
+      "state": "active"
+    },
+    "t1659": {
+      "kind": "technique",
+      "name": "Content Injection",
+      "state": "active"
+    },
+    "t1665": {
+      "kind": "technique",
+      "name": "Hide Infrastructure",
+      "state": "active"
+    },
+    "t1666": {
+      "kind": "technique",
+      "name": "Modify Cloud Resource Hierarchy",
+      "state": "active"
+    },
+    "t1667": {
+      "kind": "technique",
+      "name": "Email Bombing",
+      "state": "active"
+    },
+    "t1668": {
+      "kind": "technique",
+      "name": "Exclusive Control",
+      "state": "active"
+    },
+    "t1669": {
+      "kind": "technique",
+      "name": "Wi-Fi Networks",
+      "state": "active"
+    },
+    "t1671": {
+      "kind": "technique",
+      "name": "Cloud Application Integration",
+      "state": "active"
+    },
+    "t1672": {
+      "kind": "technique",
+      "name": "Email Spoofing",
+      "state": "revoked"
+    },
+    "t1673": {
+      "kind": "technique",
+      "name": "Virtual Machine Discovery",
+      "state": "active"
+    },
+    "t1674": {
+      "kind": "technique",
+      "name": "Input Injection",
+      "state": "active"
+    },
+    "t1675": {
+      "kind": "technique",
+      "name": "ESXi Administration Command",
+      "state": "active"
+    },
+    "t1677": {
+      "kind": "technique",
+      "name": "Poisoned Pipeline Execution",
+      "state": "active"
+    },
+    "t1678": {
+      "kind": "technique",
+      "name": "Delay Execution",
+      "state": "active"
+    },
+    "t1679": {
+      "kind": "technique",
+      "name": "Selective Exclusion",
+      "state": "active"
+    },
+    "t1680": {
+      "kind": "technique",
+      "name": "Local Storage Discovery",
+      "state": "active"
+    },
+    "t1681": {
+      "kind": "technique",
+      "name": "Search Threat Vendor Data",
+      "state": "active"
+    },
+    "t1682": {
+      "kind": "technique",
+      "name": "Query Public AI Services",
+      "state": "active"
+    },
+    "t1683": {
+      "kind": "technique",
+      "name": "Generate Content",
+      "state": "active"
+    },
+    "t1683.001": {
+      "kind": "subtechnique",
+      "name": "Written Content",
+      "state": "active"
+    },
+    "t1683.002": {
+      "kind": "subtechnique",
+      "name": "Audio-Visual Content",
+      "state": "active"
+    },
+    "t1684": {
+      "kind": "technique",
+      "name": "Social Engineering",
+      "state": "active"
+    },
+    "t1684.001": {
+      "kind": "subtechnique",
+      "name": "Impersonation",
+      "state": "active"
+    },
+    "t1684.002": {
+      "kind": "subtechnique",
+      "name": "Email Spoofing",
+      "state": "active"
+    },
+    "t1685": {
+      "kind": "technique",
+      "name": "Disable or Modify Tools",
+      "state": "active"
+    },
+    "t1685.001": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Windows Event Log",
+      "state": "active"
+    },
+    "t1685.002": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Cloud Log",
+      "state": "active"
+    },
+    "t1685.003": {
+      "kind": "subtechnique",
+      "name": "Modify or Spoof Tool UI",
+      "state": "active"
+    },
+    "t1685.004": {
+      "kind": "subtechnique",
+      "name": "Disable or Modify Linux Audit System Log",
+      "state": "active"
+    },
+    "t1685.005": {
+      "kind": "subtechnique",
+      "name": "Clear Windows Event Logs",
+      "state": "active"
+    },
+    "t1685.006": {
+      "kind": "subtechnique",
+      "name": "Clear Linux or Mac System Logs",
+      "state": "active"
+    },
+    "t1685.007": {
+      "kind": "subtechnique",
+      "name": "Impair Autonomous Defenses",
+      "state": "active"
+    },
+    "t1686": {
+      "kind": "technique",
+      "name": "Disable or Modify System Firewall",
+      "state": "active"
+    },
+    "t1686.001": {
+      "kind": "subtechnique",
+      "name": "Cloud Firewall",
+      "state": "active"
+    },
+    "t1686.002": {
+      "kind": "subtechnique",
+      "name": "Network Device Firewall",
+      "state": "active"
+    },
+    "t1686.003": {
+      "kind": "subtechnique",
+      "name": "Windows Host Firewall",
+      "state": "active"
+    },
+    "t1687": {
+      "kind": "technique",
+      "name": "Exploitation for Defense Impairment",
+      "state": "active"
+    },
+    "t1688": {
+      "kind": "technique",
+      "name": "Safe Mode Boot",
+      "state": "active"
+    },
+    "t1689": {
+      "kind": "technique",
+      "name": "Downgrade Attack",
+      "state": "active"
+    },
+    "t1690": {
+      "kind": "technique",
+      "name": "Prevent Command History Logging",
+      "state": "active"
+    },
+    "t1696": {
+      "kind": "technique",
+      "name": "Anti-Automation Evasion",
+      "state": "active"
+    },
+    "t1696.001": {
+      "kind": "subtechnique",
+      "name": "Automate CAPTCHA Completion",
+      "state": "active"
+    },
+    "t1696.002": {
+      "kind": "subtechnique",
+      "name": "Avoid CAPTCHA",
+      "state": "active"
+    },
+    "t1697": {
+      "kind": "technique",
+      "name": "Steal Application Specific Passwords",
+      "state": "active"
+    },
+    "t1698": {
+      "kind": "technique",
+      "name": "Indirect Prompt Injection",
+      "state": "active"
+    },
+    "t1699": {
+      "kind": "technique",
+      "name": "Direct Prompt Injection",
+      "state": "active"
+    },
+    "t1700": {
+      "kind": "technique",
+      "name": "AI-Enabled Exfiltration",
+      "state": "active"
+    }
+  },
+  "source_commit": "f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7",
+  "source_sha256": "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
+  "version": "20.1"
+}

@@ -9,6 +9,11 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Field mapping and ATT&CK tag review
+
+- Added Sysmon Process Create field coverage, selector provenance and casing hints to draft and saved-revision validation.
+- Added offline validation against Enterprise ATT&CK 20.1 and recorded the versioned reference decision in ADR-014. Updated Studio setup and [[Test Cases]].
+
 ## 2026-12-11 · Light default and cobalt workspace
 
 - Made Light the initial theme and retained browser-local theme selection. Updated the accent to cobalt and applied the requested dark sidebar and dashboard colors. Recorded ADR-013.

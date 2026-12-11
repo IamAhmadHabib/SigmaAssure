@@ -14,6 +14,7 @@ from .models import (
     MAX_YAML_BYTES, PROFILE_VERSION, Check, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage,
     RuleDetail, RuleFilters, RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
+from .rule_review import RulePreview, RuleReview, preview_rule
 from .rule_source import RuleLogic, describe_logic, duplicate_input
 from .store import RevisionConflict, RuleNotFound, RuleStore
 from .validation import validate_rule
@@ -112,8 +113,8 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
         return {"status": "ok", "profile": PROFILE_VERSION}
 
     @app.post("/api/rules/validate", openapi_extra=json_body(RuleInput))
-    def preview_rule(payload: Input) -> Validation:
-        return validate_rule(payload.yaml)
+    def preview_draft(payload: Input) -> RulePreview:
+        return preview_rule(payload.yaml)
 
     @app.post(
         "/api/rules", status_code=201, openapi_extra=json_body(RuleInput),
@@ -161,6 +162,11 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.get("/api/rules/{rule_id}/revisions/{number}/logic")
     def revision_logic(rule_id: UUID, number: RevisionNumber) -> RuleLogic:
         return describe_logic(store.revision(str(rule_id), number))
+
+    @app.get("/api/rules/{rule_id}/revisions/{number}/review")
+    def revision_review(rule_id: UUID, number: RevisionNumber) -> RuleReview:
+        rule = store.revision(str(rule_id), number)
+        return preview_rule(rule.yaml).review
 
     @app.post("/api/rules/{rule_id}/revisions/{number}/duplicate", status_code=201,
               openapi_extra=json_body(DuplicateInput),

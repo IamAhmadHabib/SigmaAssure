@@ -74,3 +74,7 @@ ADR-013 updates the initial theme and palette.
 ## ADR-013 Light default and cobalt palette
 
 **2026-12-11 · Implemented at the user's request.** Start in Light when the browser has no valid saved preference. Persist an explicit Light or Dark choice in the current browser and apply it before rendering the app. Use cobalt for primary actions and chart highlights in both themes. In Dark, use the requested #090909 sidebar and #111114 dashboard background. See [[Frontend Architecture]] and [[Test Cases]].
+
+## ADR-014 Offline field and ATT&CK review
+
+**2026-12-11 · Implemented.** Apply versioned reference data to exact YAML source in draft preview and saved revision review. The first mapping checks declared Sigma fields against Sysmon Process Create only. The ATT&CK index includes names, tag types and lifecycle status from the pinned Enterprise release. Keep both reports advisory so upstream imports, custom fields and historical tags can be preserved. Recompute a report against the shipped references without altering the saved rule or its initial validation snapshot. Revisit the mapping boundary when the team has attributable guest capture data. See [[References]], [[API Architecture]] and [[Rule Engineering Studio]].

@@ -23,5 +23,6 @@ tags:
 | ADR-011 | Use a graphite workspace for rule authoring and review | Implemented. ADR-012 updates the palette. |
 | ADR-012 | Use neutral active navigation with light and dark slate-blue themes | Implemented. ADR-013 updates the default and palette. |
 | ADR-013 | Start in Light and refresh both themes with cobalt | Implemented at the user's request. |
+| ADR-014 | Review declared fields and tags against pinned offline references | Implemented for the initial Sysmon mapping and Enterprise ATT&CK. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

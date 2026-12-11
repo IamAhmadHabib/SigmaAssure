@@ -91,15 +91,22 @@ def exceeds_condition_limit(document: Mapping) -> bool:
 
 
 def validate_rule(source: str) -> Validation:
+    return parse_and_validate(source)[1]
+
+
+def parse_and_validate(source: str) -> tuple[object, Validation]:
     try:
         rule_dict = load_yaml(source)
     except RuleYamlError as exc:
-        return invalid_yaml(exc.code, str(exc), exc.line)
+        return None, invalid_yaml(exc.code, str(exc), exc.line)
     except yaml.YAMLError as exc:
         mark = getattr(exc, "problem_mark", None)
         problem = getattr(exc, "problem", None) or "Malformed YAML."
-        return invalid_yaml("yaml_parse", problem, mark.line + 1 if mark else None)
+        return None, invalid_yaml("yaml_parse", problem, mark.line + 1 if mark else None)
+    return rule_dict, validate_document(rule_dict)
 
+
+def validate_document(rule_dict: object) -> Validation:
     result = Validation(status=Outcome.INVALID, yaml_check=Check.PASS, sigma_check=Check.FAIL, profile_check=Check.NOT_RUN)
     if not isinstance(rule_dict, dict):
         result.diagnostics = [Diagnostic(code="document_shape", message="Provide one Sigma rule as a YAML mapping.")]

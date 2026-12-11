@@ -36,6 +36,38 @@ export interface Validation {
   level: string | null
   condition: string | null
   diagnostics: Diagnostic[]
+  review?: RuleReview
+}
+
+export type FieldMapping = {
+  field: string
+  selectors: string[]
+  path: string | null
+  suggested_field: string | null
+}
+
+export type AttackTag = {
+  tag: string
+  state: 'active' | 'revoked' | 'deprecated' | 'unknown' | 'invalid_format' | 'unchecked'
+  kind: 'technique' | 'subtechnique' | 'tactic' | null
+  name: string | null
+  suggested_tag: string | null
+}
+
+export type RuleReview = {
+  mapping: {
+    mapping_id: string
+    channel: string
+    event_id: number
+    fields: FieldMapping[]
+    keyword_selectors: string[]
+    reason: string | null
+  }
+  attack: {
+    version: string | null
+    tags: AttackTag[]
+    reason: string | null
+  }
 }
 
 export interface RevisionIdentity {
@@ -140,6 +172,8 @@ export const api = {
     request<RuleDetail>('/rules/' + id + '/revisions/' + number, { signal }),
   logic: (id: string, number: number, signal: AbortSignal) =>
     request<RuleLogic>('/rules/' + id + '/revisions/' + number + '/logic', { signal }),
+  review: (id: string, number: number, signal: AbortSignal) =>
+    request<RuleReview>('/rules/' + id + '/revisions/' + number + '/review', { signal }),
   duplicate: (id: string, number: number, requestId: string) =>
     request<RuleWrite>('/rules/' + id + '/revisions/' + number + '/duplicate', json({ request_id: requestId })),
 }

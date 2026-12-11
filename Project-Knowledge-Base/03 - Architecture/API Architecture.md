@@ -27,7 +27,7 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | Method and route | Request | Response |
 | --- | --- | --- |
 | GET /api/health | Loopback health query | Service state and profile identifier, with no-store caching policy |
-| POST /api/rules/validate | JSON filename and yaml | Per-stage validation and diagnostics. No persistence. |
+| POST /api/rules/validate | JSON filename and yaml | Per-stage validation and diagnostics, with advisory `review.mapping` and `review.attack`. No persistence. |
 | POST /api/rules | Same JSON input | 201 for a new import. 200 for an exact original filename/content retry, even after editing the rule. |
 | POST /api/rules/create | JSON filename and yaml, with optional request_id UUID | 201 for a new authored rule. An exact request retry returns 200. A reused key with different content returns 409. |
 | GET /api/rules | Optional q, status, level, origin, starred, needs_attention, created_on, sort, limit and offset | Latest-revision page and filtered match count, with global validation totals and 14 UTC creation buckets |
@@ -37,6 +37,7 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | POST /api/rules/{rule_id}/revisions | JSON filename, yaml and base_revision_id | 201 for an appended revision, 200 for unchanged content or an exact retry, 409 for a stale base |
 | PUT /api/rules/{rule_id}/star | JSON starred Boolean | Idempotently sets the rule star, or returns 404 |
 | GET /api/rules/{rule_id}/revisions/{number}/logic | Saved revision number | Condition expression and typed tree with selectors for supported sources, or an unavailable reason |
+| GET /api/rules/{rule_id}/revisions/{number}/review | Saved revision number | Field mapping and ATT&CK review from that revision's YAML. Unknown revisions return 404. |
 | POST /api/rules/{rule_id}/revisions/{number}/duplicate | JSON request_id UUID | Creates an authored copy of the exact revision, or returns 200 for an exact retry. A reused key with different inputs returns 409. |
 
 Rule writes reject non-JSON bodies, invalid filenames and oversize inputs. A well-formed request can return an invalid or excluded rule result. The library preserves those diagnostics. The validation preview leaves the library unchanged. Read the server [entry point](../../backend/main.py) and [integration tests](../../backend/tests/test_rule_import.py).
@@ -44,3 +45,5 @@ Rule writes reject non-JSON bodies, invalid filenames and oversize inputs. A wel
 Studio authoring returns 422 with structured validation when the YAML or Sigma check fails. Sigma-valid rules outside the supported profile remain marked Outside profile. Imports retain their original filename/hash identity. The library reads the latest revision after a repeated import, and the original file remains available in revision 1. New saves and no-ops return the rule UUID, origin, revision UUID, revision number and saved timestamp.
 
 Search matches title, filename and Sigma ID. Filters and stable sort are applied before paging. The global activity series counts new rule records per UTC day from the same read transaction. Duplicates record the immutable parent revision with revision 1 of the new rule. The condition route reads the saved source and never alters it. See [[Backend Architecture]] and [[Rule Engineering Studio]].
+
+Review results name their mapping and catalog releases. A mapping lists each distinct declared field, its selector names, the Sysmon XML location or the casing hint where available, and keyword selectors without a path. ATT&CK statuses are active, revoked, deprecated, unknown, invalid format and unchecked. An unavailable check includes its reason. The two reports are advisory and calculated from source on request. The saved YAML and its original validation snapshot stay immutable.

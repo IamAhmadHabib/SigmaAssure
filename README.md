@@ -18,9 +18,11 @@ Open the local [Overview](http://127.0.0.1:8000/) and choose **Rule Library** or
 
 In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** creates a separately identified rule from the selected revision and links to its source. Use **History** to open an older revision and **Compare revisions** to see YAML changes. The API docs are at [the local reference](http://127.0.0.1:8000/docs).
 
+Use **Validation** on a saved revision, or expand **Field mapping and ATT&CK** after validating a draft. The review shows declared fields against Sysmon Process Create and checks technique tags against the bundled Enterprise ATT&CK release. [Studio walkthrough](<Project-Knowledge-Base/04 - Modules/Rule Engineering Studio.md>)
+
 ## Test and develop
 
-After changing backend code, restart Uvicorn and reload the browser. The [health response](http://127.0.0.1:8000/api/health) lists the capabilities of the process serving that tab. The Studio uses `fixture_replay` to enable replay.
+After changing backend code, restart Uvicorn, reload the browser and open **Validation** for a saved rule. The running API documents the revision review route in its [local OpenAPI schema](http://127.0.0.1:8000/openapi.json).
 
 ```powershell
 backend/.venv/Scripts/python -B -m unittest discover -s backend/tests -v

@@ -39,7 +39,7 @@ The Chrome import run verified these sources. The SigmaHQ commit was `97a340da81
 | [Security Privileges Enumeration Via Whoami.EXE](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml) | YAML and Sigma passed | Profile ready |
 | [Whoami.EXE Execution Anomaly](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml) | YAML and Sigma passed | Outside profile for its null-valued selector |
 
-These checks cover the import, edit, and versioning parts of VT-22 and the YAML/Sigma/profile portions of VT-23. Rule duplication and a condition view were added in the later graphite workspace milestone. ATT&CK validation and formal VT-24 remain open.
+These checks cover the import, edit, and versioning parts of VT-22 and the YAML/Sigma/profile portions of VT-23. Later checks on this page cover duplication, Boolean conditions, field mapping and ATT&CK tags. Formal VT-24 remains open.
 
 ## Historical instructor demo verification
 
@@ -70,3 +70,9 @@ Both local previews serve the updated API and frontend. A backup comparison conf
 **2026-12-11 · ADR-012.** Chrome verified the light and dark themes on ports 8000 and 8766. A keyboard-activated switch changed the workspace and browser theme color. Both choices survived reload. The active highlight followed navigation without a decorative stripe, keyboard focus remained visible, and Overview and Library fit at 390 px. The YAML editor and revision comparison displayed both palettes. Measured text contrast was 11.94:1 in dark and 11.70:1 in light for active navigation, with 7.03:1 on the primary action in both. The production build and all 21 backend tests passed.
 
 **2026-12-11 · ADR-013.** Chrome verified Light on ports 8000 and 8766 with an empty or invalid preference and a dark system setting. Both explicit choices survived reload. On port 8000, the static page used Light with JavaScript disabled. Blocking preference storage let the header switch work for the current page and the next load fell back to Light. Both previews rendered the requested Dark colors, keyboard focus, Overview charts, and the 390 px Overview and Library layouts. On port 8766, both palettes rendered the YAML editor and revision diff. Primary action contrast measured 6.40:1 in Light and 5.77:1 in Dark. Active navigation measured 12.95:1 and 13.10:1 respectively.
+
+## Field mapping and ATT&CK diagnostics
+
+**2026-12-11 · VT-23.** The [API regression suite](../../backend/tests/test_rule_review.py) verified shared fields across selectors, OR alternatives, Sysmon header and EventData paths, casing hints, custom fields, keyword selectors and an unrelated log source. The pinned Enterprise ATT&CK 20.1 cases covered active, revoked, deprecated, unknown, misformatted and unchecked tags. Additional checks used malformed YAML and a malformed tag list, confirmed that advisory findings allow a structurally valid save, and compared the report for two immutable revisions. All 26 backend tests passed.
+
+Chrome 153 uploaded the three rules listed in the earlier import checks into an isolated database. It blocked an invalid draft, reported one of two fields mapped and an unknown tag in revision 1, saved corrections, and showed two of two fields mapped in revision 2. Conditions and the YAML diff remained available. Light and Dark screenshots and layout checks at 320, 390, 768 and 1440 px passed. Both real local previews returned HTTP 200 for the saved sample review. Each browser run recorded zero failed requests and zero console errors. Field presence on captured guest events remains to be verified.

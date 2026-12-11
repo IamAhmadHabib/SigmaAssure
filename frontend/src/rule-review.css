@@ -1,0 +1,53 @@
+.rule-review { display: grid; gap: 10px; min-width: 0; }
+.review-section {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.review-section header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.review-section header svg { color: var(--accent-ink); }
+.review-section h3 { font-size: 13px; font-weight: 650; margin-right: auto; }
+.review-section header code { color: var(--muted); font-size: 10px; }
+.review-section p { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.review-section .review-channel { font-family: var(--mono); }
+.mapping-coverage { display: grid; gap: 6px; color: var(--subtle); font-size: 11px; }
+.mapping-coverage progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 4px; overflow: hidden; }
+.mapping-coverage progress::-webkit-progress-bar { background: var(--hover); }
+.mapping-coverage progress::-webkit-progress-value { background: var(--chart-eligible); }
+.mapping-coverage progress::-moz-progress-bar { background: var(--chart-eligible); }
+.review-list { padding: 0; list-style: none; font-size: 11px; }
+.review-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 5px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--soft-line);
+}
+.review-list li:first-child { border-top: 1px solid var(--soft-line); }
+.review-list small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.review-status {
+  display: inline-block;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--subtle);
+  font-size: 10px;
+  font-weight: 630;
+}
+.review-status.active { color: var(--accent-ink); background: var(--accent-soft); }
+.review-status.advisory { color: var(--error-ink); background: var(--error-soft); }
+.review-error { display: grid; gap: 8px; justify-items: start; }
+.draft-review { margin-top: 10px; }
+.draft-review summary { width: fit-content; padding: 5px 2px; cursor: pointer; color: var(--accent-ink); font-size: 11px; font-weight: 650; }
+.draft-review summary .review-status { margin-left: 6px; }
+.draft-review .rule-review { margin-top: 5px; }
+.draft-review .review-section { padding: 8px; }
+.draft-review .review-list li { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 430px) {
+  .mapping-coverage + .review-list li { grid-template-columns: minmax(0, 1fr); }
+}

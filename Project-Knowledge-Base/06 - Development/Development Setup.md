@@ -61,7 +61,7 @@ Existing SQLite workspaces migrate to schema 3 on startup. Stars are stored with
 
 Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
 
-After updating the backend, restart the local Uvicorn process from the same checkout before verification. An older process can read the newly built frontend files while still serving its original routes. Check that [the same origin's health response](http://127.0.0.1:8000/api/health) includes `fixture_replay`, then reload the Library and run a Studio comparison in Chrome. Inspect the page's Network and Console panels. The restart can reuse the existing database.
+After updating the backend, restart the local Uvicorn process from the same checkout before verification. An older process can read the newly built frontend files while still serving its original routes. Verify the revision review route in the [same origin's OpenAPI schema](http://127.0.0.1:8000/openapi.json), then reload the app and open **Validation** for a saved rule in Chrome. Inspect the page's Network and Console panels. The restart can reuse the existing database.
 
 ## Planned application prerequisites
 

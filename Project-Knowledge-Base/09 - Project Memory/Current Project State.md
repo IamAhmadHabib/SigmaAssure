@@ -9,12 +9,12 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-11.** SigmaAssure opens in Light for a new browser, offers a Dark switch in the header and remembers the user's choice. Cobalt accents lead primary actions and charts. The active page uses a neutral navigation highlight. The workspace has Overview, a filterable Rule Library and an authoring and review Studio. Rules support persistent stars, immutable versions, source-linked duplication and a condition view. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
+**As of 2026-12-11.** SigmaAssure opens in Light for a new browser and saves the user's Light or Dark preference. The workspace has Overview charts, a filterable Rule Library and an authoring and review Studio. Rules support persistent stars, immutable versions, source-linked duplication, a condition view, Sysmon field mapping and offline ATT&CK tag review. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |
 | Scope and SRS | Updated. Original baseline archived. Team extension approved, institutional approval pending. | [[Changelog]] and [[Project Scope]] |
-| Studio, library impact, telemetry comparison | Authoring, validation, saved revisions, duplication and visual conditions implemented. Formal comparison plans require scope reconciliation after ADR-011. | [[Functional Requirements]] and [[Rule Engineering Studio]] |
+| Studio, library impact, telemetry comparison | Authoring, validation, saved revisions, duplication, visual conditions and static field and tag review implemented. Formal comparison plans require scope reconciliation after ADR-011. | [[Functional Requirements]] and [[Rule Engineering Studio]] |
 | App source and tests | FastAPI and React support Overview charts, filtered views, stars and the rule review workspace. | [[Development Setup]], [[API Architecture]] and [[Test Cases]] |
 | Knowledge base and validator | Implemented locally | [[Documentation Governance]] and [[Progress Log]] |
 | GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |

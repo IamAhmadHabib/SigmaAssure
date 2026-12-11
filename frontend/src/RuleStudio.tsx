@@ -7,6 +7,7 @@ import { api } from './api'
 import type { LogicNode, RuleDetail, RuleLogic, RuleSummary } from './api'
 import { RuleHistory } from './RuleHistory'
 import { RuleTable } from './RuleLibrary'
+import { SavedRuleReview } from './RuleReview'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
 import { downloadFile, studioHref } from './workspace'
 import { useLibraryPage } from './useLibraryPage'
@@ -188,6 +189,7 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
         </>}
         {tab === 'validation' && <div className="studio-tab-body"><h2>Validation checks</h2>
           <ValidationStages result={rule.validation} /><Diagnostics result={rule.validation} />
+          <SavedRuleReview rule={rule} />
         </div>}
         {tab === 'logic' && <LogicPanel rule={rule} />}
         {tab === 'history' && <div className="studio-tab-body"><h2>Saved revisions</h2>
