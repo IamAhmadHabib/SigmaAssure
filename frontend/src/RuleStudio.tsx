@@ -1,212 +1,260 @@
-import { CodeXml, FlaskConical, GitCompareArrows, LoaderCircle, Pencil, Play } from 'lucide-react'
+import {
+  ArrowLeft, ArrowUpRight, Check, CodeXml, Copy, Database, Download, FileCode2, FileUp, Fingerprint,
+  GitCompareArrows, GitFork, History, LoaderCircle, Pencil, Plus, ShieldCheck, Star,
+} from 'lucide-react'
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { api } from './api'
-import type { RuleDetail } from './api'
-import { replayApi, revisionSource } from './replayApi'
-import type { ReplayDataset, ReplayDemo, ReplayRun, RevisionSource } from './replayApi'
-import { ReplayCaseTable, ReplaySummary } from './ReplayResults'
+import type { LogicNode, RuleDetail, RuleLogic, RuleSummary } from './api'
+import { RuleHistory } from './RuleHistory'
+import { RuleTable } from './RuleLibrary'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
-import './studio.css'
+import { downloadFile, studioHref } from './workspace'
+import { useLibraryPage } from './useLibraryPage'
 
 const ReadOnlyYaml = lazy(() => import('./YamlEditor').then(module => ({ default: module.YamlEditor })))
-const RevisionDiff = lazy(() => import('./RevisionCompareDialog').then(module => ({ default: module.RevisionDiff })))
+const noFilters = {}
+const tabs = [
+  { id: 'source', label: 'YAML', icon: CodeXml },
+  { id: 'validation', label: 'Validation', icon: ShieldCheck },
+  { id: 'logic', label: 'Conditions', icon: GitFork },
+  { id: 'history', label: 'History', icon: History },
+] as const
 
-type StudioInputs = { demo: ReplayDemo; latest?: RuleDetail }
-type Reports = { current: ReplayRun; baseline?: { source: RevisionSource; report: ReplayRun } }
-type StudioTab = 'yaml' | 'validation' | 'diff'
-
-function matchesInputs(result: ReplayRun, source: RevisionSource, dataset: ReplayDataset) {
-  return result.revision_id === source.revision_id && result.source_sha256 === source.source_sha256
-    && result.dataset_id === dataset.id && result.dataset_sha256 === dataset.sha256
+type StudioProps = {
+  ruleId?: string
+  revision?: number
+  refresh: number
+  onNew: () => void
+  onImport: () => void
+  onSample: () => void
+  onEdit: (rule: RuleDetail) => void
+  onCompare: (rule: RuleDetail, before: number) => void
+  onDuplicate: (rule: RuleDetail) => void
+  onNotice: (notice: { message: string; error?: boolean }) => void
+  onStar: (rule: RuleSummary) => void
+  pendingStars: ReadonlySet<string>
+  starOverrides: ReadonlyMap<string, boolean>
 }
 
-export default function RuleStudio({ ruleId, revisionRefresh, onEdit }: {
-  ruleId?: string
-  revisionRefresh: number
-  onEdit: (rule: RuleDetail) => void
-}) {
-  const [inputs, setInputs] = useState<StudioInputs>()
+export default function RuleStudio(props: StudioProps) {
+  return props.ruleId ? <OpenRule {...props} ruleId={props.ruleId} /> : <StudioStart {...props} />
+}
+
+function StudioStart({ refresh, onNew, onImport, onSample, onStar, pendingStars, starOverrides }: StudioProps) {
+  const [retry, setRetry] = useState(0)
+  const { page, lastPage, problem, loading } = useLibraryPage(noFilters, 5, 0, refresh + retry)
+  const records = (page ?? lastPage)?.items ?? []
+  return <div className="page">
+    <section className="page-title">
+      <div><h1>Rule Studio</h1><p>Author Sigma YAML, inspect conditions, and compare saved revisions.</p></div>
+      <div className="actions">
+        <button className="button secondary" type="button" onClick={onImport}><FileUp size={15} /> Import</button>
+        <button className="button primary" type="button" onClick={onNew}><Plus size={17} /> New rule</button>
+      </div>
+    </section>
+    <section className="panel recent-panel">
+      <header className="section-head"><h2>Open a rule</h2><a className="button ghost small-button" href="#library">
+        <Database size={15} /> Browse library
+      </a></header>
+      {problem ? <div className="empty-block"><p role="alert">{problem}</p>
+        <button type="button" className="button secondary" onClick={() => setRetry(value => value + 1)}>Retry</button>
+      </div> : records.length ? <RuleTable records={records} compact onStar={onStar} pendingStars={pendingStars} starOverrides={starOverrides} />
+        : <div className="empty-block"><FileCode2 size={23} aria-hidden="true" /><p>{loading ? 'Loading rules…' : 'Start with a local Sigma example.'}</p>
+          {!loading && <button className="button secondary" type="button" onClick={onSample}>Open sample rule</button>}
+        </div>}
+    </section>
+  </div>
+}
+
+function OpenRule({ ruleId, revision, refresh, ...actions }: StudioProps & { ruleId: string }) {
+  const [records, setRecords] = useState<{ latest: RuleDetail; rule: RuleDetail }>()
   const [problem, setProblem] = useState('')
   const [retry, setRetry] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
     setProblem('')
-    setInputs(undefined)
-    void Promise.all([
-      replayApi.demo(controller.signal),
-      ruleId ? api.rule(ruleId, controller.signal) : undefined,
-    ]).then(([demo, latest]) => {
-      if (!controller.signal.aborted) setInputs({ demo, latest })
+    void Promise.all([api.rule(ruleId, controller.signal),
+      revision ? api.revision(ruleId, revision, controller.signal) : undefined,
+    ]).then(([latest, selected]) => {
+      if (!controller.signal.aborted) setRecords({ latest, rule: selected ?? latest })
     }).catch(error => {
       if (!controller.signal.aborted) setProblem(error.message)
     })
     return () => controller.abort()
-  }, [ruleId, revisionRefresh, retry])
+  }, [ruleId, revision, refresh, retry])
 
-  if (!inputs) return <div className="content studio-content">
+  if (problem || !records) return <div className="page">
     <h1>Rule Studio</h1>
-    {problem ? <div className="panel studio-unavailable" role="alert"><p>{problem}</p>
-      <button className="button secondary" type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>
-      {ruleId && <a className="button text" href="#studio">Open instructor demo</a>}
-    </div> : <p className="studio-loading" role="status">Loading replay workspace…</p>}
+    {problem ? <div className="panel empty-block studio-load">
+      <p role="alert">{problem}</p>
+      <div className="actions">
+        <button type="button" className="button secondary" onClick={() => setRetry(value => value + 1)}>Retry</button>
+        <a href="#library" className="button ghost">Rule Library</a>
+      </div>
+    </div> : <p className="status-line" role="status">Loading saved rule…</p>}
   </div>
 
-  return <StudioSession key={inputs.latest?.revision.id ?? 'demo'} inputs={inputs} onEdit={onEdit} />
+  return <StudioRule key={records.rule.revision.id} {...records} {...actions} />
 }
 
-function StudioSession({ inputs, onEdit }: { inputs: StudioInputs; onEdit: (rule: RuleDetail) => void }) {
-  const { demo, latest } = inputs
-  const { dataset, revisions } = demo
-  const currentNumber = latest?.revision.number ?? revisions[revisions.length - 1].number
-  const [choice, setChoice] = useState(String(currentNumber))
-  const [historical, setHistorical] = useState<RuleDetail>()
-  const [sourceError, setSourceError] = useState('')
-  const [reloadRevision, setReloadRevision] = useState(0)
-  const [reports, setReports] = useState<Reports>()
-  const [pending, setPending] = useState<'single' | 'compare' | null>(null)
-  const [problem, setProblem] = useState('')
-  const [tab, setTab] = useState<StudioTab>('yaml')
-  const request = useRef<AbortController | null>(null)
-  const yamlHeading = useId()
-
-  const number = Number(choice)
-  const valid = Number.isInteger(number) && number >= 1 && number <= currentNumber
-  const saved = number === latest?.revision.number ? latest : historical?.revision.number === number ? historical : undefined
-  const source = latest ? (saved && revisionSource(saved)) : revisions.find(revision => revision.number === number)
+function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, onStar, pendingStars, starOverrides }: {
+  rule: RuleDetail
+  latest: RuleDetail
+} & Omit<StudioProps, 'ruleId' | 'revision' | 'refresh'>) {
+  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('source')
+  const [copying, setCopying] = useState(false)
+  const [copyError, setCopyError] = useState('')
+  const duplicateKey = useRef<string | undefined>(undefined)
+  const duplicatePending = useRef(false)
+  const mounted = useRef(false)
+  const yamlLabel = useId()
+  const isLatest = rule.revision.id === latest.revision.id
+  const starred = starOverrides.get(rule.id) ?? latest.starred
+  const canCopy = rule.validation.yaml_check === 'pass' && rule.validation.sigma_check === 'pass'
 
   useEffect(() => {
-    if (!latest || !valid || number === latest.revision.number) return
-    const controller = new AbortController()
-    void api.revision(latest.id, number, controller.signal)
-      .then(result => { if (!controller.signal.aborted) setHistorical(result) })
-      .catch(error => { if (!controller.signal.aborted) setSourceError(error.message) })
-    return () => controller.abort()
-  }, [latest, number, valid, reloadRevision])
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
 
-  useEffect(() => () => request.current?.abort(), [])
-
-  function changeRevision(next: string) {
-    setChoice(next)
-    setReports(undefined)
-    setProblem('')
-    setSourceError('')
-    if (tab === 'diff') setTab('yaml')
-  }
-
-  async function runReplay(compare: boolean) {
-    if (request.current || !source) return
-    const target = compare && !latest ? revisions[revisions.length - 1] : source
-    const previous = target.number - 1
-    if (compare && previous < 1) return
-    if (target.number !== number) changeRevision(String(target.number))
-    setReports(undefined)
-    setProblem('')
-    if (!compare && tab === 'diff') setTab('yaml')
-    setPending(compare ? 'compare' : 'single')
-    const controller = new AbortController()
-    request.current = controller
-    const { signal } = controller
+  async function duplicate() {
+    if (duplicatePending.current) return
+    duplicatePending.current = true
+    setCopying(true)
+    setCopyError('')
     try {
-      const [current, before, beforeSource] = await Promise.all([
-        replayApi.run(target.number, signal, latest?.id),
-        compare ? replayApi.run(previous, signal, latest?.id) : undefined,
-        compare ? (latest ? api.revision(latest.id, previous, signal).then(revisionSource)
-          : revisions.find(revision => revision.number === previous)) : undefined,
-      ])
-      if (signal.aborted) return
-      if (!matchesInputs(current, target, dataset)
-        || (compare && (!before || !beforeSource || !matchesInputs(before, beforeSource, dataset)
-          || current.engine_version !== before.engine_version))) {
-        throw new Error('The replay inputs changed. Reload the Studio before trying again.')
-      }
-      const baseline = before && beforeSource ? { source: beforeSource, report: before } : undefined
-      setReports({ current, baseline })
-      if (baseline) setTab('diff')
+      const result = await api.duplicate(rule.id, rule.revision.number, duplicateKey.current ??= crypto.randomUUID())
+      if (mounted.current) onDuplicate(result.rule)
     } catch (error) {
-      if (!signal.aborted) setProblem(error instanceof Error ? error.message : 'Replay could not complete.')
+      if (mounted.current) setCopyError(error instanceof Error ? error.message : 'Could not duplicate this rule.')
     } finally {
-      if (!signal.aborted) setPending(null)
-      if (request.current === controller) request.current = null
+      duplicatePending.current = false
+      if (mounted.current) setCopying(false)
     }
   }
 
-  const title = latest?.validation.title || latest?.filename || revisions[revisions.length - 1].validation.title || 'Rule Studio'
-  const canCompare = !!source && (latest ? source.number > 1 : revisions.length > 1)
+  async function copy(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      onNotice({ message: label + ' copied.' })
+    } catch {
+      onNotice({ message: 'Clipboard access is unavailable.', error: true })
+    }
+  }
 
-  return <div className="content studio-content">
-    <section className="workspace-title studio-intro" aria-labelledby="studio-title">
-      <div>
-        <h1 id="studio-title">{title}</h1>
-        <p>Replay labeled process events against a saved Sigma revision.</p>
+  return <div className="page studio-page">
+    <a href="#library" className="back-link"><ArrowLeft size={14} aria-hidden="true" /> Rule Library</a>
+    <section className="page-title studio-title">
+      <div><h1>{rule.validation.title || rule.filename}</h1>
+        <div className="studio-meta"><OutcomeBadge status={rule.validation.status} /><code>{rule.filename}</code>
+          <span>Revision {rule.revision.number}{isLatest ? '' : ' of ' + latest.revision.number}</span>
+        </div>
       </div>
-      <div className="intro-actions">
-        {latest && <button className="button secondary" type="button" disabled={!!pending} onClick={() => onEdit(latest)}>
-          <Pencil size={15} aria-hidden="true" />{number === currentNumber ? 'Edit YAML' : 'Edit latest'}
+      <div className="actions">
+        <button type="button" className={'icon-button square star-button' + (starred ? ' starred' : '')}
+          aria-label={starred ? 'Unstar rule' : 'Star rule'} aria-pressed={starred} disabled={pendingStars.has(rule.id)}
+          onClick={() => onStar(latest)}><Star size={17} aria-hidden="true" /></button>
+        {canCopy && <button type="button" className="button secondary" disabled={copying} onClick={() => void duplicate()}>
+          {copying ? <LoaderCircle size={15} className="spin" /> : <Copy size={15} />} {copying ? 'Duplicating…' : 'Duplicate'}
         </button>}
-        {canCompare && <button className="button secondary" type="button" disabled={!!pending} onClick={() => void runReplay(true)}>
-          <GitCompareArrows size={15} aria-hidden="true" />{pending === 'compare' ? 'Comparing…' : 'Compare revisions'}
-        </button>}
-        <button className="button primary" type="button" disabled={!source || !!pending || !!sourceError} onClick={() => void runReplay(false)}>
-          {pending === 'single' ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-          {pending === 'single' ? 'Running…' : 'Run replay'}
-        </button>
+        <button type="button" className="button primary" onClick={() => onEdit(latest)}><Pencil size={15} />{isLatest ? 'Edit YAML' : 'Edit latest'}</button>
       </div>
     </section>
-    <div className="panel replay-inputs">
-      <label className="revision-picker">Rule revision
-        {latest ? <input type="number" min={1} max={currentNumber} step={1} disabled={!!pending} aria-invalid={!valid}
-          value={choice} onChange={event => changeRevision(event.target.value)} />
-          : <select value={choice} disabled={!!pending} onChange={event => changeRevision(event.target.value)}>
-            {revisions.map(revision => <option key={revision.revision_id} value={revision.number}>
-              Rev {revision.number} · {revision.label}
-            </option>)}
-          </select>}
-      </label>
-      <div className="dataset-identity"><FlaskConical size={15} aria-hidden="true" />
-        <span>Synthetic case set</span><strong>{dataset.id}</strong>
-      </div>
-      {source && <OutcomeBadge status={source.validation.status} />}
-    </div>
-    {!valid && <p className="alert" role="alert">Choose a revision from 1 to {currentNumber}.</p>}
-    {sourceError && <div className="alert" role="alert">{sourceError}
-      <button type="button" className="button text" onClick={() => { setSourceError(''); setReloadRevision(value => value + 1) }}>
-        Retry revision
-      </button>
-    </div>}
-
-    <div className="studio-grid">
-      <section className="panel studio-source" aria-labelledby={yamlHeading}>
-        <header className="studio-panel-head"><CodeXml size={16} aria-hidden="true" /><h2 id={yamlHeading}>Rule source</h2>
-          {source && <span className="chart-meta">Rev {source.number}</span>}
-        </header>
-        <div className="inspector-tabs studio-tabs" role="group" aria-label="Rule source view">
-          <button type="button" aria-pressed={tab === 'yaml'} onClick={() => setTab('yaml')}>YAML</button>
-          <button type="button" aria-pressed={tab === 'validation'} onClick={() => setTab('validation')}>Validation</button>
-          {reports?.baseline && <button type="button" aria-pressed={tab === 'diff'} onClick={() => setTab('diff')}>YAML diff</button>}
+    {copyError && <p className="alert studio-notice" role="alert">{copyError}</p>}
+    {!isLatest && <a className="older-notice" href={studioHref(rule.id)}><History size={16} /> Open latest revision <ArrowUpRight size={13} /></a>}
+    <div className="studio-layout">
+      <section className="panel studio-item" aria-label="Rule source and validation">
+        <div className="studio-tabs">
+          <div className="tab-buttons" role="group" aria-label="Rule detail">
+            {tabs.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-pressed={tab === id}
+              onClick={() => setTab(id)}><Icon size={15} aria-hidden="true" />{label}</button>)}
+          </div>
+          {latest.revision.number > 1 && <button className="button ghost small-button compare-button" type="button"
+            onClick={() => onCompare(latest, isLatest ? rule.revision.number - 1 : rule.revision.number)}>
+            <GitCompareArrows size={15} aria-hidden="true" /> Compare revisions
+          </button>}
         </div>
-        {!source ? <div className="studio-loading" role="status">{valid && !sourceError ? 'Loading revision…' : 'No revision selected'}</div>
-          : tab === 'validation' ? <div className="inspector-main studio-validation">
-            <ValidationStages result={source.validation} /><Diagnostics result={source.validation} />
-          </div> : <Suspense fallback={<p className="studio-loading" role="status">Loading source…</p>}>
-            {tab === 'diff' && reports?.baseline ? <div className="studio-diff">
-              <p>Revision {reports.baseline.source.number} → Revision {source.number}</p>
-              <RevisionDiff before={reports.baseline.source.yaml} after={source.yaml} />
-            </div> : <ReadOnlyYaml value={source.yaml} disabled labelledBy={yamlHeading} />}
-          </Suspense>}
+        {tab === 'source' && <>
+          <div className="source-tools"><strong id={yamlLabel}>YAML source</strong><div className="actions">
+            <button type="button" className="button ghost small-button" onClick={() => void copy(rule.yaml, 'YAML')}><Copy size={14} /> Copy</button>
+            <button type="button" className="button ghost small-button" onClick={() => downloadFile(rule.filename, rule.yaml, 'application/yaml')}>
+              <Download size={15} /> Download YAML
+            </button>
+          </div></div>
+          <Suspense fallback={<p className="status-line" role="status">Loading YAML…</p>}>
+            <ReadOnlyYaml value={rule.yaml} disabled labelledBy={yamlLabel} />
+          </Suspense>
+        </>}
+        {tab === 'validation' && <div className="studio-tab-body"><h2>Validation checks</h2>
+          <ValidationStages result={rule.validation} /><Diagnostics result={rule.validation} />
+        </div>}
+        {tab === 'logic' && <LogicPanel rule={rule} />}
+        {tab === 'history' && <div className="studio-tab-body"><h2>Saved revisions</h2>
+          <RuleHistory rule={latest} onCompare={before => onCompare(latest, before)} openRevision={studioHref} />
+        </div>}
       </section>
-      <ReplaySummary dataset={dataset} run={reports?.current} baseline={reports?.baseline?.report} pending={!!pending} problem={problem} />
+      <section className="panel properties" aria-labelledby="properties-heading">
+        <header className="section-head"><h2 id="properties-heading">Properties</h2><Fingerprint size={17} aria-hidden="true" /></header>
+        <dl className="property-list">
+          <div><dt>Origin</dt><dd>{rule.origin === 'imported' ? 'Imported' : 'Authored'}</dd></div>
+          <div><dt>Severity</dt><dd className="severity">{rule.validation.level ?? '—'}</dd></div>
+          <div><dt>Platform</dt><dd>{rule.validation.product ?? '—'}</dd></div>
+          <div><dt>Category</dt><dd>{rule.validation.category ?? '—'}</dd></div>
+          <div><dt>Profile</dt><dd className="mono">{rule.validation.profile_version}</dd></div>
+          {rule.validation.sigma_id && <div><dt>Sigma ID</dt><dd className="mono">{rule.validation.sigma_id}</dd></div>}
+          {rule.derived_from && <div><dt>Copied from</dt><dd><a href={studioHref(rule.derived_from.rule_id, rule.derived_from.revision_number)}>
+            Source revision {rule.derived_from.revision_number} <ArrowUpRight size={12} aria-hidden="true" />
+          </a></dd></div>}
+        </dl>
+        <div className="fingerprint">
+          <button className="button ghost small-button" type="button" onClick={() => void copy(rule.sha256, 'SHA-256')}>
+            <Copy size={14} aria-hidden="true" /> Copy SHA-256
+          </button>
+          <code title={rule.sha256}>{rule.sha256}</code>
+        </div>
+      </section>
     </div>
-
-    <ReplayCaseTable dataset={dataset} run={reports?.current} baseline={reports?.baseline?.report} />
-    <details className="panel replay-provenance">
-      <summary>Inputs and fingerprints</summary>
-      <dl className="details-list">
-        <div><dt>Case set SHA-256</dt><dd>{dataset.sha256}</dd></div>
-        {source && <div><dt>{`Revision ${source.number} SHA-256`}</dt><dd>{source.source_sha256}</dd></div>}
-        {reports?.baseline && <div><dt>{`Revision ${reports.baseline.source.number} SHA-256`}</dt><dd>{reports.baseline.source.source_sha256}</dd></div>}
-        {reports && <div><dt>Evaluator</dt><dd>{reports.current.engine_version}</dd></div>}
-      </dl>
-    </details>
   </div>
+}
+
+function LogicPanel({ rule }: { rule: RuleDetail }) {
+  const [logic, setLogic] = useState<RuleLogic>()
+  const [problem, setProblem] = useState('')
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    setProblem('')
+    void api.logic(rule.id, rule.revision.number, controller.signal)
+      .then(result => { if (!controller.signal.aborted) setLogic(result) })
+      .catch(error => { if (!controller.signal.aborted) setProblem(error.message) })
+    return () => controller.abort()
+  }, [rule.id, rule.revision.number, retry])
+
+  return <div className="studio-tab-body logic-panel">
+    <h2>Detection condition</h2>
+    {problem ? <><p className="alert" role="alert">{problem}</p>
+      <button type="button" className="button secondary small-button" onClick={() => setRetry(value => value + 1)}>Retry</button></>
+      : !logic ? <p role="status" className="muted">Reading the saved condition…</p> : <>
+        {logic.condition && <code className="condition-expression">{logic.condition}</code>}
+        {logic.tree ? <ul className="logic-tree" aria-label="Boolean condition tree"><LogicBranch node={logic.tree} /></ul>
+          : <p className="muted">{logic.reason}</p>}
+        {logic.selectors.length > 0 && <div className="selector-list"><h3>Selectors</h3>
+          {logic.selectors.map((selector, index) => <details key={selector.name} open={index === 0}>
+            <summary>{selector.name}</summary>
+            {selector.alternatives.map((alternative, choice) => <dl key={choice}>
+              {Object.entries(alternative).map(([field, value]) => <div key={field}><dt>{field}</dt>
+                <dd>{JSON.stringify(value)}</dd></div>)}
+            </dl>)}
+          </details>)}
+        </div>}
+      </>}
+  </div>
+}
+
+function LogicBranch({ node }: { node: LogicNode }) {
+  return <li><span className={'logic-node ' + node.kind}>{node.kind === 'selector' && <Check size={13} aria-hidden="true" />}
+    {node.label}</span>
+    {!!node.children.length && <ul>{node.children.map((child, index) => <LogicBranch key={index} node={child} />)}</ul>}
+  </li>
 }

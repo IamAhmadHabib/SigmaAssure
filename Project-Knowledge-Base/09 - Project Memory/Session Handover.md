@@ -9,6 +9,26 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Graphite rule review workspace
+
+**Current implementation.** Overview holds the 7- and 14-day activity chart, validation coverage and recent rules. The Library supports filtering, server-side sorting, starred rules, browser-local saved views, and JSON selection export. The command palette finds rules by title, filename or Sigma ID.
+
+**Studio.** Open a saved rule to inspect YAML, validation, Boolean conditions and immutable revision history. Duplicate a valid revision with a new Sigma ID and an exact source link. Replay was removed from the UI and API under ADR-011. The formal requirement and historical evidence are recorded in [[Functional Requirements]] and [[Test Cases]].
+
+**Verification.** The production build, all 21 backend tests, the 40-note vault check and 10 vault tests passed. Chrome checked the main paths and widths from 320 to 1440 px. The default preview on port 8000 kept all three revision fingerprints after schema 3. The existing port 8766 preview was restored from the prior test library and kept all seven revision fingerprints.
+
+**Next work.** Continue mapping diagnostics and ATT&CK validation. Confirm the formally approved Scope and SRS treatment of FR-EX.03 and VT-24 before making further replay changes. See [[Pending Tasks]].
+
+## 2026-12-11 · Graph-led workspace and preview recovery
+
+**Current implementation.** The shared header leads to the Library and Rule Studio. The Library has selectable 7- and 14-day UTC activity and validation coverage. The Studio shows replay outcome bars, source differences and case evidence. ADR-010 records the layout and replay availability contract. See [[Frontend Architecture]] and [[API Architecture]].
+
+**Preview recovery.** Chrome reproduced the user-reported replay 404 on port 8766. The built frontend had updated while the server process was still serving its earlier routes. Startup now checks the API's replay capability. Saved YAML and revision editing stay usable when replay is unavailable. Both local previews were restarted with their original SQLite data. See [[Known Issues]] and [[Development Setup]].
+
+**Verified in Chrome.** A full isolated-browser run exercised library controls, file imports, validation, source diff, saved and demo replay, evidence and 320–1440 px layouts with zero console errors or failed requests. The backend suite passed all 21 tests and the frontend production build passed. See [[Test Cases]]. The final Chrome 153 checks on both running ports also returned HTTP 200 for both replay revisions and showed the expected 1/2 and 2/2 counts.
+
+**Next work.** Connect the existing revision comparison and case view to pinned Chainsaw and attributable benign guest evidence. The current demo uses the fixed synthetic case set. See [[Pending Tasks]].
+
 ## 2026-12-11 · Instructor replay demo
 
 **Current implementation.** The Rule Library shows validation breakdown and 14-day activity charts next to the redesigned rule table. The Studio replays two built-in revisions or saved rule revisions against the same fixed synthetic case set. It shows per-case verdicts and evidence, source differences and replay outcome bars.

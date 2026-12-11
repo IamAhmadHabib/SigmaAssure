@@ -9,7 +9,7 @@ tags:
 
 # Test Cases
 
-Baseline tests VT-01–VT-21 are listed in SRS Appendix D. The extension fixtures below begin in planned status. Add evidence IDs, run dates, tool versions and actual outcome in the test ledger once executable tests exist.
+Baseline tests VT-01–VT-21 are listed in SRS Appendix D. The table records the formal extension cases. The sections below record completed slices and historical evidence. Add evidence IDs, run dates, tool versions and actual outcome in the test ledger once executable tests exist.
 
 | ID | Trigger | Expected observable result |
 | --- | --- | --- |
@@ -39,10 +39,28 @@ The Chrome import run verified these sources. The SigmaHQ commit was `97a340da81
 | [Security Privileges Enumeration Via Whoami.EXE](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml) | YAML and Sigma passed | Profile ready |
 | [Whoami.EXE Execution Anomaly](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml) | YAML and Sigma passed | Outside profile for its null-valued selector |
 
-These checks cover the import, edit, and versioning parts of VT-22 and the YAML/Sigma/profile portions of VT-23. Rule duplication, formal condition view, ATT&CK validation and VT-24 matcher-backed cases remain open.
+These checks cover the import, edit, and versioning parts of VT-22 and the YAML/Sigma/profile portions of VT-23. Rule duplication and a condition view were added in the later graphite workspace milestone. ATT&CK validation and formal VT-24 remain open.
 
-## Instructor demo verification
+## Historical instructor demo verification
 
-**2026-12-11 · VT-24 fixture rehearsal.** [Replay integration tests](../../backend/tests/test_replay_demo.py) ran with evaluator `fixture-replay-v1` on [lab-inventory-v1](../../fixtures/replay/lab-inventory-v1.json), SHA-256 `678fa509964bcb25430fb8b4983572a0aab720558afef739f81c549bfa49ec27`. Revision 1 matched both events and passed one of two cases. Revision 2 matched Downloads and left Program Files quiet, passing two of two. The tests also verified old saved revision identity, explicit missing-revision errors, missing-field and outside-profile inconclusive outcomes, and library activity counting a rule once across revisions. Full VT-24 still requires pinned Chainsaw and recorded artifacts.
+The synthetic feature was retired by ADR-011. This evidence records the previous product state.
+
+**2026-12-11 · VT-24 fixture rehearsal.** [Replay integration tests](https://github.com/IamAhmadHabib/SigmaAssure/blob/ccd930bb7caa0c0dd8257721ef1a158b75223914/backend/tests/test_replay_demo.py) ran with evaluator `fixture-replay-v1` on [lab-inventory-v1](https://github.com/IamAhmadHabib/SigmaAssure/blob/ccd930bb7caa0c0dd8257721ef1a158b75223914/fixtures/replay/lab-inventory-v1.json), SHA-256 `678fa509964bcb25430fb8b4983572a0aab720558afef739f81c549bfa49ec27`. Revision 1 matched both events and passed one of two cases. Revision 2 matched Downloads and left Program Files quiet, passing two of two. The tests also verified old saved revision identity, explicit missing-revision errors, missing-field and outside-profile inconclusive outcomes, and library activity counting a rule once across revisions. Full VT-24 still requires pinned Chainsaw and recorded artifacts.
 
 The backend suite passed all 20 tests and the frontend production build passed. Chrome verified the empty library, sample validation and import, a chart legend driving the table filter, both replay verdicts, stale results clearing after changing revision, source diff and event inspection, saved Studio reload, and an inconclusive replay. Dated test-library records produced four UTC activity buckets with the expected counts. Both workspaces fit at 320, 390, 768 and 1440 px. The session captured desktop and mobile screenshots as `rule-library.png`, `rule-studio.png`, `rule-library-mobile.png` and `rule-studio-mobile.png` in its local Playwright output.
+
+## Chrome regression for preview alignment and the redesigned workspace
+
+**2026-12-11.** Chrome reproduced a 404 for `/api/replay/demo` on port 8766 before the preview restart. With the new bundle and the old API still running, the Library showed activity as unavailable and the Studio showed the restart message. API calls for a saved rule and its YAML still succeeded. No replay request or console error occurred in that fallback check.
+
+The fixture replay integration suite checks the live capability and cache policy. Twenty-one backend integration tests and the production frontend build passed. Chrome used an isolated library of 21 synthetic records across 14 UTC dates. It verified both date ranges and day selection, coverage filters, search, pagination and the validation profile. It uploaded the three files listed above, blocked invalid authoring, saved and compared revisions, reopened a saved Studio route, and checked passed, failed and inconclusive fixture outcomes and event fields. The Library and Studio fit at 320, 390, 768 and 1440 px. The browser recorded zero failed requests and zero console errors. Local evidence includes `rule-library-desktop.png`, `rule-studio-desktop.png`, `revision-comparison.png` and mobile captures.
+
+Chrome 153 also verified the final build on the two running previews at ports 8000 and 8766. Each showed 14 UTC activity buckets, both replay calls returned HTTP 200, and the comparison showed one of two cases passing in revision 1 and both passing in revision 2. Both previews had zero failed requests and zero console errors during this check.
+
+## Graphite workspace and source review checks
+
+**2026-12-11 · VT-22 and VT-23.** [Rule organization integration tests](../../backend/tests/test_rule_organization.py) verified stars without revision changes, filters before pagination, invalid inputs, an exact duplication retry, rejection of a reused key from another revision, parent provenance, a parsed Boolean precedence example and explicit unsupported condition output. The previous replay routes are absent from the API contract. The backend suite passed all 21 tests, including legacy schema migration, stale and concurrent saves, import validation and the new organization checks.
+
+Chrome verified both chart periods and drill-downs, combined filters and pagination, saved view and starred rule persistence, JSON selection export, the keyboard command palette, YAML diff, validation-gated editing and exact parent revision links. Screens fit at 320, 390, 768 and 1440 px. The final diff test verified rose and gray gutters. The local Playwright screenshots are `sigmaassure-red-overview.png`, `sigmaassure-red-library.png`, `sigmaassure-red-studio.png`, `sigmaassure-red-diff.png` and `sigmaassure-red-mobile.png`. Screenshots and downloads use the isolated synthetic QA library.
+
+Both local previews serve the updated API and frontend. A backup comparison confirmed that schema 3 preserved three saved revision identities and hashes on port 8000 and seven on port 8766. See [[Development Setup]] and [[Database Design]].

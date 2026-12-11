@@ -1,19 +1,9 @@
 # SigmaAssure design system
 
-Use [Linear's design refresh](https://linear.app/now/behind-the-latest-design-refresh) to study navigation hierarchy and compact controls. The original [Attio design reference](../design/references/attio/DESIGN.md) informed the typography and surfaces. SigmaAssure uses its own indigo–slate identity, design tokens, workspace layout and product language.
+The workspace uses dark graphite surfaces, readable type and a muted red accent. [Linear’s refresh](https://linear.app/now/behind-the-latest-design-refresh) informs the compact controls and low-contrast navigation. The SigmaAssure mark, rules workflow and data layout define its visual identity.
 
-## Type and color
+## Palette and layout
 
-Use bundled Inter Variable with restrained negative title tracking and monospace for YAML, fingerprints and event identifiers. The canvas is #f8f9fc, panels are #ffffff and primary text is #171925. Borders use #e5e7f0 and the primary action uses #5140ba with white text. Soft indigo highlights identify active navigation and selected rows. Green, amber and red appear with text labels for meaningful states.
+The canvas is #141416, panel #1b1b1e, divider #303035 and primary text #f3eef0. Primary actions use #ad364b with white text. Active accents and errors use #ff8ea1. Use Inter for the interface and monospace for YAML, IDs and evidence fingerprints. Ready and outside-profile states use neutral colors. Icons and labels distinguish every status without relying on color. The YAML diff uses rose for removed lines and warm gray for additions.
 
-## Layout and behavior
-
-Use a slim workspace rail, compact header, two library charts and a dense table with counts in the filter bar. The table fills the workspace until the user opens an inspector. Show current validation composition and 14 UTC days of new library rules. Provide labeled quantities and equivalent text for chart data. On narrow screens, move navigation to the top and stack charts and details. Preserve visible focus states.
-
-Use an enclosed, keyboard-accessible import dialog. Move the filesystem input behind a labeled upload/drop zone and put filename, YAML and validation evidence on the same surface. Preserve source text and the three independent checks in the React flow.
-
-## Editor and revision comparison
-
-Use a wide Studio dialog with the YAML editor on the left and the three validation checks on the right. Keep Validate and Save visible in the sticky footer. The narrow layout stacks the editor and validation. A revision comparison uses read-only, aligned YAML panes with line numbers, labeled addition/removal colors and visible revision selectors. Horizontal scrolling stays contained within the comparison surface.
-
-Use [Panther's replay workflow](https://docs.panther.com/detections/testing/data-replay) as a reference for showing inputs, run summaries and case evidence. Keep the selected revision, synthetic case-set label and profile result visible above the replay. Show real change counts as stacked bars, expected and observed values in the case table, and field checks next to the inspected event.
+A slim rail leads to Overview, Rule Library, Rule Studio and saved views. Overview holds source-backed metrics, 7- and 14-day activity, validation coverage and recently updated rules. The Library uses compact filters and a dense rule table. The Studio gives YAML, validation, conditions and history the primary space, with a secondary properties panel. Narrow screens move navigation to the top and stack content. Visible focus, keyboard controls and text chart labels are part of the interaction design.

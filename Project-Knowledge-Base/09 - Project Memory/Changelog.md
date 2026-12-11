@@ -9,6 +9,18 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Graphite and red review workspace
+
+- Added Overview with library charts and drill-downs, saved views, integrated rule search, server-side filters and sorting, stars and JSON selection export.
+- Added source-linked duplication, named conditions and direct revision links in Studio. Retired the synthetic replay UI, routes and evaluator.
+- Added schema 3 and recorded the current decision and formal scope boundary in ADR-011. See [[Frontend Architecture]], [[API Architecture]] and [[Test Cases]].
+
+## 2026-12-11 · Analytical workspace and preview recovery
+
+- Reworked the shared navigation, Library charts, Studio replay summary, source panels and authoring dialogs around one visual system. Added 7- and 14-day activity ranges, per-day selection and coverage percentages.
+- Fixed stale-preview initialization. The Studio checks the live API before replay and the Library reports unavailable chart data. The previews on ports 8000 and 8766 were restarted using their existing databases.
+- Recorded ADR-010 and Chrome regression checks for the build, charts, authoring and replay. See [[Test Cases]] and [[Session Handover]].
+
 ## 2026-12-11 · Rule Library and instructor replay
 
 - Redesigned the Library shell, added an interactive validation breakdown and 14 days of rule creation activity, and made the inspector contextual.

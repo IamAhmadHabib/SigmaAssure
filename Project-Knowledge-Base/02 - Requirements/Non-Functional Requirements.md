@@ -20,4 +20,4 @@ SRS §5 defines reliability, usability, performance, security, isolation, reprod
 
 Record operating conditions and measured time and memory before setting numerical acceptance budgets. Keep labels readable as text and retain determinate and unresolved counts. See [[Testing Strategy]], [[Security Architecture]] and [[Technology Stack]].
 
-The instructor fixture replay exposes source and case-set fingerprints for EXT-Q01 and reports explicit case verdicts and missing-field reasons for EXT-Q04. The Studio checks that both runs used the same labeled inputs and evaluator before displaying a revision comparison. Persisted evidence and controlled matcher verification remain open. See [[Rule Engineering Studio]] and [[Test Cases]].
+The Studio exposes immutable revision hashes and links copied rules to the exact parent revision for EXT-Q01. The condition view reports unsupported inputs explicitly. The earlier synthetic demonstration of EXT-Q04 remains in the test history. Follow [[Pending Tasks]] for formal acceptance reconciliation.

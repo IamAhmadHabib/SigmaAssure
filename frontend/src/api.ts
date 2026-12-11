@@ -1,5 +1,21 @@
 export type Outcome = 'eligible' | 'excluded' | 'invalid'
 export type Check = 'pass' | 'fail' | 'unsupported' | 'not_run'
+export type RuleOrigin = 'authored' | 'imported'
+export const levels = ['informational', 'low', 'medium', 'high', 'critical'] as const
+export type RuleLevel = (typeof levels)[number]
+export const sorts = ['updated', 'oldest', 'title', 'title_desc', 'revisions'] as const
+export type RuleSort = (typeof sorts)[number]
+
+export type RuleQuery = {
+  q?: string
+  status?: Outcome
+  origin?: RuleOrigin
+  level?: RuleLevel
+  sort?: RuleSort
+  starred?: boolean
+  needs_attention?: boolean
+  created_on?: string
+}
 
 export interface Diagnostic {
   code: string
@@ -39,14 +55,26 @@ export interface RuleSummary {
   filename: string
   sha256: string
   imported_at: string
-  origin: 'authored' | 'imported'
+  origin: RuleOrigin
+  starred: boolean
   revision: RevisionIdentity
   validation: Validation
 }
 
-export type RuleDetail = RuleSummary & { yaml: string }
+export type RuleDetail = RuleSummary & {
+  yaml: string
+  derived_from: { rule_id: string; revision_id: string; revision_number: number } | null
+}
 export type Counts = Record<Outcome | 'total', number>
-export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number; activity: { date: string; count: number }[] }
+export type ActivityDay = { date: string; count: number }
+export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number; activity: ActivityDay[] }
+export type LogicNode = { kind: 'and' | 'or' | 'not' | 'selector' | 'quantifier'; label: string; children: LogicNode[] }
+export type RuleLogic = {
+  condition: string | null
+  tree: LogicNode | null
+  selectors: { name: string; alternatives: Record<string, string | string[]>[] }[]
+  reason: string | null
+}
 type RevisionPage = { items: RevisionSummary[]; total: number }
 type RuleInput = { filename: string; yaml: string }
 type RuleWrite = { created: boolean; rule: RuleDetail }
@@ -57,7 +85,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch('/api' + path, options)
@@ -78,26 +106,40 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
   return response.json() as Promise<T>
 }
 
-function post(payload: RuleInput): RequestInit {
-  return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+function json(payload: object, method = 'POST'): RequestInit {
+  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+}
+
+export function ruleParams(filters: RuleQuery) {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, String(value))
+  }
+  return params
 }
 
 export const api = {
-  list(query: string, status: Outcome | 'all', limit: number, offset: number, signal: AbortSignal) {
-    const params = new URLSearchParams({ q: query, limit: String(limit), offset: String(offset) })
-    if (status !== 'all') params.set('status', status)
+  list(filters: RuleQuery, limit: number, offset: number, signal: AbortSignal) {
+    const params = ruleParams(filters)
+    params.set('limit', String(limit))
+    params.set('offset', String(offset))
     return request<RulePage>('/rules?' + params, { signal })
   },
   rule: (id: string, signal: AbortSignal) => request<RuleDetail>('/rules/' + id, { signal }),
-  validate: (input: RuleInput) => request<Validation>('/rules/validate', post(input)),
-  importRule: (input: RuleInput) => request<RuleWrite>('/rules', post(input)),
-  createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', post(input)),
+  star: (id: string, starred: boolean) => request<{ starred: boolean }>('/rules/' + id + '/star', json({ starred }, 'PUT')),
+  validate: (input: RuleInput) => request<Validation>('/rules/validate', json(input)),
+  importRule: (input: RuleInput) => request<RuleWrite>('/rules', json(input)),
+  createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', json(input)),
   reviseRule: (id: string, input: RuleInput & { base_revision_id: string }) =>
-    request<RuleWrite>('/rules/' + id + '/revisions', post(input)),
+    request<RuleWrite>('/rules/' + id + '/revisions', json(input)),
   history: (id: string, limit: number, offset: number, signal: AbortSignal) =>
     request<RevisionPage>('/rules/' + id + '/revisions?' + new URLSearchParams({
       limit: String(limit), offset: String(offset),
     }), { signal }),
   revision: (id: string, number: number, signal: AbortSignal) =>
     request<RuleDetail>('/rules/' + id + '/revisions/' + number, { signal }),
+  logic: (id: string, number: number, signal: AbortSignal) =>
+    request<RuleLogic>('/rules/' + id + '/revisions/' + number + '/logic', { signal }),
+  duplicate: (id: string, number: number, requestId: string) =>
+    request<RuleWrite>('/rules/' + id + '/revisions/' + number + '/duplicate', json({ request_id: requestId })),
 }

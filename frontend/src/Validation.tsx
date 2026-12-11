@@ -8,7 +8,8 @@ export const outcomes: Record<Outcome, string> = {
 }
 
 export function OutcomeBadge({ status }: { status: Outcome }) {
-  return <span className={'outcome outcome-' + status}><i />{outcomes[status]}</span>
+  const Icon = status === 'eligible' ? Check : status === 'excluded' ? CircleSlash : CircleAlert
+  return <span className={'outcome outcome-' + status}><Icon size={12} aria-hidden="true" />{outcomes[status]}</span>
 }
 
 const stages = [

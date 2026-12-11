@@ -55,11 +55,13 @@ npm.cmd --prefix frontend run build
 backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [Rule Library](http://127.0.0.1:8000/). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
+Open the local [Overview](http://127.0.0.1:8000/) or go directly to [Rule Library](http://127.0.0.1:8000/#library) and [Rule Studio](http://127.0.0.1:8000/#studio). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
 
-Open the [instructor demo](http://127.0.0.1:8000/#studio) to run or compare the two bundled revisions. The demo is ready even with an empty local library. Follow [[Rule Engineering Studio]] for the walkthrough and expected results.
+Existing SQLite workspaces migrate to schema 3 on startup. Stars are stored with rule records, and saved views are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
 
 Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
+
+After updating the backend, restart the local Uvicorn process from the same checkout before verification. An older process can read the newly built frontend files while still serving its original routes. Check that [the same origin's health response](http://127.0.0.1:8000/api/health) includes `fixture_replay`, then reload the Library and run a Studio comparison in Chrome. Inspect the page's Network and Console panels. The restart can reuse the existing database.
 
 ## Planned application prerequisites
 

@@ -16,7 +16,7 @@ tags:
 - Current Word requirements and prior versions under **Baseline-Documents** are linked from [[Project Scope]].
 - Root **AGENTS.md**, **CLAUDE.md**, **GEMINI.md** and **.cursor/rules/sigmaassure.mdc** provide agent entry points. [[Documentation Governance]] explains their workflow.
 - **scripts/** contains the validator and its tests. **.github/workflows/knowledge-base.yml** configures hosted checks. [[Development Setup]] records the local commands.
-- **frontend/** contains the Library and Studio. **fixtures/replay/** contains the instructor case set. [[Frontend Architecture]] links the source, and [[Rule Engineering Studio]] records the walkthrough.
+- **frontend/** contains Overview, the Rule Library and Rule Studio. [[Frontend Architecture]] links the implementation and [[Rule Engineering Studio]] describes authoring, duplication and review.
 
 ## Index
 

@@ -9,13 +9,13 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-11.** The Studio imports, creates, edits and compares individual Sigma YAML rules. The Rule Library charts current validation status and recent activity. The instructor demo runs versioned fixture replay. Live matcher and guest experiments, model inference and the frozen benchmark are pending.
+**As of 2026-12-11.** SigmaAssure now uses a minimal graphite and red workspace with Overview, a filterable Rule Library and the authoring and review Studio. Rules support persistent stars, immutable versions, source-linked duplication and a condition view. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |
 | Scope and SRS | Updated. Original baseline archived. Team extension approved, institutional approval pending. | [[Changelog]] and [[Project Scope]] |
-| Studio, library impact, telemetry comparison | Intake, YAML authoring, revision comparison and fixed synthetic replay implemented. Live evidence comparisons planned. | [[Functional Requirements]] and [[Rule Engineering Studio]] |
-| App source and tests | FastAPI and React support the library charts, saved rules and a replay workspace | [[Development Setup]], [[API Architecture]], and [[Test Cases]] |
+| Studio, library impact, telemetry comparison | Authoring, validation, saved revisions, duplication and visual conditions implemented. Formal comparison plans require scope reconciliation after ADR-011. | [[Functional Requirements]] and [[Rule Engineering Studio]] |
+| App source and tests | FastAPI and React support Overview charts, filtered views, stars and the rule review workspace. | [[Development Setup]], [[API Architecture]] and [[Test Cases]] |
 | Knowledge base and validator | Implemented locally | [[Documentation Governance]] and [[Progress Log]] |
 | GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |
 | Original live and formal experiments | Pending pilot | [[Testing Strategy]] |

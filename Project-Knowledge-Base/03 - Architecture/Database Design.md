@@ -33,3 +33,7 @@ The [initial migration](../../backend/migrations/001_initial.sql) creates a sing
 The [revision migration](../../backend/migrations/002_rule_revisions.sql) preserves existing local rule UUIDs, original rule text and validations as revision 1. The rules table stores stable identity, first save time and the optional unique original import filename/hash. The revision table stores per-version filename, source, hash, status and validation JSON with a foreign key and unique sequential number under each rule. A rule's latest version is its highest revision number. The original import key keeps file retries idempotent even after later edits.
 
 The [store](../../backend/store.py) acquires a write lock before reading the schema version or checking an edit's base. Unchanged saves and exact retries reuse recorded revisions. A stale edit with different content returns 409. The workspace database is migrated at application startup.
+
+## Implemented schema version 3
+
+[Migration 003](../../backend/migrations/003_rule_organization.sql) adds a Boolean star and an optional foreign key to the source revision on the stable rule record. Existing rules start unstarred with an empty derivation. Starring a rule does not append a revision. A duplicate links its exact source revision when saving the new rule, so later source edits leave provenance intact. Saved views are browser preferences. See [[API Architecture]] and [[Rule Engineering Studio]].

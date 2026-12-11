@@ -8,22 +8,22 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from .models import (
-    MAX_YAML_BYTES, PROFILE_VERSION, Check, NewRuleInput, Outcome, RevisionInput, RevisionPage,
-    RuleDetail, RuleInput, RulePage, RuleWrite, Validation,
+    MAX_YAML_BYTES, PROFILE_VERSION, Check, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage,
+    RuleDetail, RuleFilters, RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
-from .replay import DEMO_RULES, ReplayDemo, ReplayRun, demo_revision, demo_setup, fixture_dataset, replay, saved_revision_source
+from .rule_source import RuleLogic, describe_logic, duplicate_input
 from .store import RevisionConflict, RuleNotFound, RuleStore
 from .validation import validate_rule
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_REQUEST_BYTES = MAX_YAML_BYTES * 6 + 4096
-Payload = TypeVar("Payload", bound=RuleInput)
+Payload = TypeVar("Payload", bound=BaseModel)
 
 
-def json_body(model: type[RuleInput]) -> dict:
+def json_body(model: type[BaseModel]) -> dict:
     return {"requestBody": {"required": True, "content": {"application/json": {"schema": model.model_json_schema()}}}}
 
 
@@ -58,6 +58,14 @@ async def read_revision(request: Request) -> RevisionInput:
     return await read_payload(request, RevisionInput)
 
 
+async def read_duplicate(request: Request) -> DuplicateInput:
+    return await read_payload(request, DuplicateInput)
+
+
+async def read_star(request: Request) -> StarState:
+    return await read_payload(request, StarState)
+
+
 def validate_save(payload: RuleInput) -> Validation:
     validation = validate_rule(payload.yaml)
     if validation.yaml_check != Check.PASS or validation.sigma_check != Check.PASS:
@@ -74,6 +82,9 @@ def validate_save(payload: RuleInput) -> Validation:
 Input = Annotated[RuleInput, Depends(read_rule)]
 AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
+CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
+StarInput = Annotated[StarState, Depends(read_star)]
+RevisionNumber = Annotated[int, PathParam(ge=1, le=2_147_483_647)]
 
 
 def create_app(database_path: Path | None = None, *, serve_frontend: bool = True) -> FastAPI:
@@ -96,18 +107,9 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
         return JSONResponse({"detail": str(error)}, status_code=409)
 
     @app.get("/api/health")
-    def health() -> dict[str, str]:
+    def health(response: Response) -> dict[str, str]:
+        response.headers["Cache-Control"] = "no-store"
         return {"status": "ok", "profile": PROFILE_VERSION}
-
-    @app.get("/api/replay/demo")
-    def get_replay_demo() -> ReplayDemo:
-        return demo_setup()
-
-    @app.post("/api/replay/demo/{number}")
-    def run_replay_demo(number: Annotated[int, PathParam(ge=1)]) -> ReplayRun:
-        if number not in DEMO_RULES:
-            raise HTTPException(status_code=404, detail="That demo revision was not found.")
-        return replay(demo_revision(number), fixture_dataset())
 
     @app.post("/api/rules/validate", openapi_extra=json_body(RuleInput))
     def preview_rule(payload: Input) -> Validation:
@@ -132,17 +134,17 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
         return result
 
     @app.get("/api/rules")
-    def list_rules(
-        q: Annotated[str, Query(max_length=180)] = "",
-        status: Outcome | None = None,
-        limit: Annotated[int, Query(ge=1, le=100)] = 30,
-        offset: Annotated[int, Query(ge=0)] = 0,
-    ) -> RulePage:
-        return store.list_rules(q.strip(), status, limit, offset)
+    def list_rules(filters: Annotated[RuleFilters, Query()]) -> RulePage:
+        return store.list_rules(filters)
 
     @app.get("/api/rules/{rule_id}")
     def get_rule(rule_id: UUID) -> RuleDetail:
         return store.lookup(str(rule_id))
+
+    @app.put("/api/rules/{rule_id}/star", openapi_extra=json_body(StarState))
+    def star_rule(rule_id: UUID, payload: StarInput) -> StarState:
+        store.set_star(str(rule_id), payload.starred)
+        return payload
 
     @app.get("/api/rules/{rule_id}/revisions")
     def list_revisions(
@@ -153,13 +155,25 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
         return store.history(str(rule_id), limit, offset)
 
     @app.get("/api/rules/{rule_id}/revisions/{number}")
-    def get_revision(rule_id: UUID, number: Annotated[int, PathParam(ge=1, le=2_147_483_647)]) -> RuleDetail:
+    def get_revision(rule_id: UUID, number: RevisionNumber) -> RuleDetail:
         return store.revision(str(rule_id), number)
 
-    @app.post("/api/rules/{rule_id}/revisions/{number}/replay")
-    def replay_revision(rule_id: UUID, number: Annotated[int, PathParam(ge=1, le=2_147_483_647)]) -> ReplayRun:
-        saved = store.revision(str(rule_id), number)
-        return replay(saved_revision_source(saved), fixture_dataset())
+    @app.get("/api/rules/{rule_id}/revisions/{number}/logic")
+    def revision_logic(rule_id: UUID, number: RevisionNumber) -> RuleLogic:
+        return describe_logic(store.revision(str(rule_id), number))
+
+    @app.post("/api/rules/{rule_id}/revisions/{number}/duplicate", status_code=201,
+              openapi_extra=json_body(DuplicateInput),
+              responses={200: {"description": "Retry of the same duplication request"}})
+    def duplicate_revision(rule_id: UUID, number: RevisionNumber, payload: CopyInput, response: Response) -> RuleWrite:
+        source = store.revision(str(rule_id), number)
+        try:
+            candidate = duplicate_input(source, payload.request_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        result = store.create_rule(candidate, validate_save(candidate), source_revision_id=source.revision.id)
+        response.status_code = 201 if result.created else 200
+        return result
 
     @app.post(
         "/api/rules/{rule_id}/revisions", status_code=201, openapi_extra=json_body(RevisionInput),

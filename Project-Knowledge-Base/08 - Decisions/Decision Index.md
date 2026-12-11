@@ -16,8 +16,10 @@ tags:
 | ADR-004 | Reconcile module ownership to SRS v1.2 for working documents | Working allocation. Confirmation pending. |
 | ADR-005 | Use linked project notes and lightweight repository verification | Adopted for this workspace |
 | ADR-006 | Start with immutable local imports and staged validation | Implemented |
-| ADR-007 | Use the Attio reference with original SigmaAssure tokens | Implemented |
+| ADR-007 | Use the Attio reference with original SigmaAssure tokens | Historical visual baseline. Updated by ADR-010. |
 | ADR-008 | Use linear revision history and validate Studio saves | Implemented |
-| ADR-009 | Add library charts and a fixed-input instructor replay workflow | Implemented for the instructor demo |
+| ADR-009 | Add library charts and a fixed-input instructor replay workflow | Historical. Fixture replay retired by ADR-011. |
+| ADR-010 | Use a shared analytical workspace and check the running API before replay | Superseded by ADR-011. |
+| ADR-011 | Use a graphite and red workspace for rule authoring and review | Implemented at the user’s request. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

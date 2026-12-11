@@ -7,15 +7,23 @@ from uuid import uuid4
 
 from .models import (
     Counts, NewRuleInput, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
-    RuleActivityDay, RuleDetail, RuleInput, RulePage, RuleSummary, RuleWrite, Validation,
+    RuleActivityDay, RuleDerivation, RuleDetail, RuleFilters, RuleInput, RuleOrigin, RulePage,
+    RuleSort, RuleSummary, RuleWrite, Validation,
 )
 
 MIGRATION_DIR = Path(__file__).with_name("migrations")
-MIGRATIONS = ("001_initial.sql", "002_rule_revisions.sql")
+MIGRATIONS = ("001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql")
 SUMMARY_COLUMNS = """
-    root.id, root.created_at, root.import_filename,
+    root.id, root.created_at, root.import_filename, root.starred, root.source_revision_id,
     rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at, rev.validation
 """
+SORT_COLUMNS = {
+    RuleSort.UPDATED: "rev.saved_at DESC, root.id DESC",
+    RuleSort.OLDEST: "rev.saved_at ASC, root.id ASC",
+    RuleSort.TITLE: "coalesce(rev.title, rev.filename) COLLATE NOCASE ASC, root.id ASC",
+    RuleSort.TITLE_DESC: "coalesce(rev.title, rev.filename) COLLATE NOCASE DESC, root.id DESC",
+    RuleSort.REVISIONS: "rev.number DESC, rev.saved_at DESC, root.id DESC",
+}
 CURRENT_REVISIONS = """
     FROM rules AS root
     JOIN rule_revisions AS rev ON rev.rule_id = root.id
@@ -72,7 +80,9 @@ class RuleStore:
             insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
             return RuleWrite(created=True, rule=require_current(connection, rule_id))
 
-    def create_rule(self, payload: NewRuleInput, validation: Validation) -> RuleWrite:
+    def create_rule(
+        self, payload: NewRuleInput, validation: Validation, source_revision_id: str | None = None,
+    ) -> RuleWrite:
         digest = source_hash(payload)
         rule_id = str(payload.request_id or uuid4())
         with closing(self.connect()) as connection, connection:
@@ -82,12 +92,16 @@ class RuleStore:
                 if existing["import_filename"] is not None:
                     raise RevisionConflict("This request identifier already belongs to an imported rule.")
                 original = saved_revision(connection, rule_id, 1)
-                if original.filename != payload.filename or original.sha256 != digest:
+                if (original.filename != payload.filename or original.sha256 != digest
+                        or existing["source_revision_id"] != source_revision_id):
                     raise RevisionConflict("This request identifier was already used for different content.")
-                return RuleWrite(created=False, rule=detail(existing))
+                return RuleWrite(created=False, rule=detail(connection, existing))
 
             created_at = now()
-            connection.execute("INSERT INTO rules (id, created_at) VALUES (?, ?)", (rule_id, created_at))
+            connection.execute(
+                "INSERT INTO rules (id, created_at, source_revision_id) VALUES (?, ?, ?)",
+                (rule_id, created_at, source_revision_id),
+            )
             insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
             return RuleWrite(created=True, rule=require_current(connection, rule_id))
 
@@ -115,6 +129,12 @@ class RuleStore:
         with closing(self.connect()) as connection:
             return require_current(connection, rule_id)
 
+    def set_star(self, rule_id: str, starred: bool) -> None:
+        with closing(self.connect()) as connection, connection:
+            updated = connection.execute("UPDATE rules SET starred = ? WHERE id = ?", (starred, rule_id))
+            if not updated.rowcount:
+                raise RuleNotFound("That rule was not found.")
+
     def revision(self, rule_id: str, number: int) -> RuleDetail:
         with closing(self.connect()) as connection:
             return saved_revision(connection, rule_id, number)
@@ -137,17 +157,34 @@ class RuleStore:
             ).fetchall()
         return RevisionPage(total=total, items=[RevisionSummary.model_validate(dict(row)) for row in rows])
 
-    def list_rules(self, query: str, status: Outcome | None, limit: int, offset: int) -> RulePage:
+    def list_rules(self, filters: RuleFilters) -> RulePage:
         conditions = []
-        params: list[str] = []
+        params: list[str | int] = []
+        query = filters.q.strip()
         if query:
             conditions.append(
-                "(instr(lower(coalesce(rev.title, '')), lower(?)) > 0 OR instr(lower(rev.filename), lower(?)) > 0)"
+                """(instr(lower(coalesce(rev.title, '')), lower(?)) > 0
+                    OR instr(lower(rev.filename), lower(?)) > 0
+                    OR instr(coalesce(json_extract(rev.validation, '$.sigma_id'), ''), lower(?)) > 0)"""
             )
-            params.extend([query, query])
-        if status:
+            params.extend([query, query, query])
+        if filters.status:
             conditions.append("rev.status = ?")
-            params.append(status.value)
+            params.append(filters.status.value)
+        if filters.needs_attention:
+            conditions.append("rev.status IN ('excluded', 'invalid')")
+        if filters.origin is not None:
+            conditions.append("root.import_filename IS NOT NULL" if filters.origin == RuleOrigin.IMPORTED
+                              else "root.import_filename IS NULL")
+        if filters.level is not None:
+            conditions.append("json_extract(rev.validation, '$.level') = ?")
+            params.append(filters.level.value)
+        if filters.starred:
+            conditions.append("root.starred = 1")
+        if filters.created_on is not None:
+            day = filters.created_on.isoformat()
+            conditions.append("substr(root.created_at, 1, 10) = ?")
+            params.append(day)
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
         today = datetime.now(UTC).date()
         first_day = today - timedelta(days=13)
@@ -170,9 +207,9 @@ class RuleStore:
             rows = connection.execute(
                 f"""
                 SELECT {SUMMARY_COLUMNS} {CURRENT_REVISIONS}{where}
-                ORDER BY rev.saved_at DESC, root.id DESC LIMIT ? OFFSET ?
+                ORDER BY {SORT_COLUMNS[filters.sort]} LIMIT ? OFFSET ?
                 """,
-                [*params, limit, offset],
+                [*params, filters.limit, filters.offset],
             ).fetchall()
         counts = Counts(total=sum(totals.values()), **{value.value: totals.get(value.value, 0) for value in Outcome})
         return RulePage(
@@ -227,7 +264,7 @@ def require_current(connection: sqlite3.Connection, rule_id: str) -> RuleDetail:
     row = current_row(connection, rule_id)
     if row is None:
         raise RuleNotFound("That rule was not found.")
-    return detail(row)
+    return detail(connection, row)
 
 
 def saved_revision(connection: sqlite3.Connection, rule_id: str, number: int) -> RuleDetail:
@@ -241,17 +278,26 @@ def saved_revision(connection: sqlite3.Connection, rule_id: str, number: int) ->
     ).fetchone()
     if row is None:
         raise RuleNotFound("That revision was not found.")
-    return detail(row)
+    return detail(connection, row)
 
 
 def summary(row: sqlite3.Row) -> RuleSummary:
     return RuleSummary(
         id=row["id"], filename=row["filename"], sha256=row["sha256"], imported_at=row["created_at"],
         origin="imported" if row["import_filename"] is not None else "authored",
+        starred=bool(row["starred"]),
         revision=RevisionIdentity(id=row["revision_id"], number=row["number"], saved_at=row["saved_at"]),
         validation=Validation.model_validate_json(row["validation"]),
     )
 
 
-def detail(row: sqlite3.Row) -> RuleDetail:
-    return RuleDetail(**summary(row).model_dump(), yaml=row["yaml"])
+def detail(connection: sqlite3.Connection, row: sqlite3.Row) -> RuleDetail:
+    derived_from = None
+    if row["source_revision_id"] is not None:
+        parent = connection.execute(
+            "SELECT id, rule_id, number FROM rule_revisions WHERE id = ?", (row["source_revision_id"],),
+        ).fetchone()
+        if parent is not None:
+            derived_from = RuleDerivation(rule_id=parent["rule_id"], revision_id=parent["id"],
+                                          revision_number=parent["number"])
+    return RuleDetail(**summary(row).model_dump(), yaml=row["yaml"], derived_from=derived_from)

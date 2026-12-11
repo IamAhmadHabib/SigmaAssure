@@ -26,6 +26,35 @@ class RuleOrigin(StrEnum):
     AUTHORED = "authored"
 
 
+class RuleLevel(StrEnum):
+    INFORMATIONAL = "informational"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class RuleSort(StrEnum):
+    UPDATED = "updated"
+    OLDEST = "oldest"
+    TITLE = "title"
+    TITLE_DESC = "title_desc"
+    REVISIONS = "revisions"
+
+
+class RuleFilters(BaseModel):
+    q: str = Field(default="", max_length=180)
+    status: Outcome | None = None
+    origin: RuleOrigin | None = None
+    level: RuleLevel | None = None
+    starred: bool = False
+    needs_attention: bool = False
+    created_on: date | None = None
+    sort: RuleSort = RuleSort.UPDATED
+    limit: int = Field(default=30, ge=1, le=100)
+    offset: int = Field(default=0, ge=0, le=2_147_483_647)
+
+
 class RuleInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -59,6 +88,16 @@ class NewRuleInput(RuleInput):
 
 class RevisionInput(RuleInput):
     base_revision_id: UUID
+
+
+class DuplicateInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_id: UUID
+
+
+class StarState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    starred: bool = Field(strict=True)
 
 
 class Diagnostic(BaseModel):
@@ -105,12 +144,20 @@ class RuleSummary(BaseModel):
     sha256: str
     imported_at: str
     origin: RuleOrigin
+    starred: bool = False
     revision: RevisionIdentity
     validation: Validation
 
 
+class RuleDerivation(BaseModel):
+    rule_id: str
+    revision_id: str
+    revision_number: int
+
+
 class RuleDetail(RuleSummary):
     yaml: str
+    derived_from: RuleDerivation | None = None
 
 
 class RuleWrite(BaseModel):

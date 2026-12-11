@@ -7,7 +7,11 @@ import { OutcomeBadge } from './Validation'
 const PAGE_SIZE = 12
 const savedTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-export function RuleHistory({ rule, onCompare }: { rule: RuleDetail; onCompare: (number: number) => void }) {
+export function RuleHistory({ rule, onCompare, openRevision }: {
+  rule: RuleDetail
+  onCompare: (number: number) => void
+  openRevision: (id: string, revision?: number) => string
+}) {
   const [offset, setOffset] = useState(0)
   const [revisions, setRevisions] = useState<RevisionSummary[]>()
   const [total, setTotal] = useState(0)
@@ -35,7 +39,9 @@ export function RuleHistory({ rule, onCompare }: { rule: RuleDetail; onCompare: 
       {revisions.map(revision => <li key={revision.id}>
         <span className="stage-icon"><History size={15} /></span>
         <div className="history-copy">
-          <div><strong>Revision {revision.number}</strong>
+          <div><a href={openRevision(rule.id, revision.id === rule.revision.id ? undefined : revision.number)}>
+            <strong>Revision {revision.number}</strong>
+          </a>
             {revision.id === rule.revision.id && <span className="history-latest">Latest</span>}
           </div>
           <time dateTime={revision.saved_at}>{savedTime.format(new Date(revision.saved_at))}</time>

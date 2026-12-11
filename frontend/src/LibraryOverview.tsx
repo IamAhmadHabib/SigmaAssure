@@ -1,84 +1,153 @@
-import { BarChart3, ChartPie } from 'lucide-react'
-import type { Counts, Outcome, RulePage } from './api'
+import { ArrowRight, ArrowUpRight, ChartNoAxesColumnIncreasing, CircleAlert, Database, FileUp, Plus, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+import type { ActivityDay, Counts, RuleSummary } from './api'
 import { outcomes } from './Validation'
+import { libraryHref } from './workspace'
+import { RuleTable } from './RuleLibrary'
+import { useLibraryPage } from './useLibraryPage'
 
+const noFilters = {}
 const statuses = ['eligible', 'excluded', 'invalid'] as const
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const number = new Intl.NumberFormat()
+const percent = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 })
+const ranges = [7, 14] as const
+
+function dateLabel(day: ActivityDay) {
+  return shortDate.format(new Date(day.date))
+}
 
 function breakdown(counts: Counts) {
   if (!counts.total) return undefined
   let start = 0
   const segments = statuses.map(status => {
-    const end = start + (counts[status] / counts.total) * 100
-    const segment = `var(--chart-${status}) ${start}% ${end}%`
+    const end = start + counts[status] / counts.total * 100
+    const segment = 'var(--chart-' + status + ') ' + start + '% ' + end + '%'
     start = end
     return segment
   })
-  return `conic-gradient(${segments.join(', ')})`
+  return 'conic-gradient(' + segments.join(', ') + ')'
 }
 
-export function LibraryOverview({ page, filter, onFilter, failed }: {
-  page?: RulePage
-  filter: Outcome | 'all'
-  onFilter: (filter: Outcome | 'all') => void
-  failed: boolean
+export function Dashboard({ refresh, onNew, onImport, onSample, onStar, pendingStars, starOverrides }: {
+  refresh: number
+  onNew: () => void
+  onImport: () => void
+  onSample: () => void
+  onStar: (rule: RuleSummary) => void
+  pendingStars: ReadonlySet<string>
+  starOverrides: ReadonlyMap<string, boolean>
 }) {
-  const counts = page?.counts
-  const days = page?.activity ?? []
-  const peak = Math.max(1, ...days.map(day => day.count))
-  const total = days.reduce((sum, day) => sum + day.count, 0)
+  const [retry, setRetry] = useState(0)
+  const { page, lastPage, problem, loading } = useLibraryPage(noFilters, 5, 0, refresh + retry)
+  const visible = page ?? lastPage
+  const counts = visible?.counts
+  const attention = counts ? counts.invalid + counts.excluded : undefined
 
-  return <div className="library-overview" aria-label="Library charts">
-    <section className="panel chart-card" aria-labelledby="validation-chart-title">
-      <div className="chart-heading">
-        <ChartPie size={16} aria-hidden="true" />
-        <h2 id="validation-chart-title">Validation breakdown</h2>
-      </div>
-      <div className="breakdown-body">
-        <div className="validation-donut" style={counts ? { background: breakdown(counts) } : undefined} aria-hidden="true">
-          <div><strong>{counts ? number.format(counts.total) : '—'}</strong><span>Total rules</span></div>
-        </div>
-        <ul className="chart-legend">
-          {statuses.map(status => <li key={status}>
-            <button type="button" aria-pressed={filter === status} disabled={!counts || failed}
-              onClick={() => onFilter(filter === status ? 'all' : status)}>
-              <span className={'chart-dot ' + status} aria-hidden="true" />
-              <span>{outcomes[status]}</span>
-              <strong>{counts ? number.format(counts[status]) : '—'}</strong>
-            </button>
-          </li>)}
-        </ul>
+  return <div className="page overview-page">
+    <section className="page-title">
+      <div><h1>Overview</h1><p>Track your Sigma rule library and recent activity.</p></div>
+      <div className="actions">
+        <button type="button" className="button secondary" onClick={onImport}><FileUp size={15} aria-hidden="true" /> Import</button>
+        <button type="button" className="button primary" onClick={onNew}><Plus size={16} aria-hidden="true" /> New rule</button>
       </div>
     </section>
-    <section className="panel chart-card" aria-labelledby="activity-chart-title">
-      <div className="chart-heading">
-        <BarChart3 size={16} aria-hidden="true" />
-        <h2 id="activity-chart-title">Library activity</h2>
-        <span className="chart-meta">14 days · UTC</span>
+    {problem ? <div className="panel empty-block overview-error"><p role="alert">{problem}</p>
+      <button className="button secondary" type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>
+    </div> : <>
+      <section className="stats panel" aria-label="Rule totals" aria-busy={loading}>
+        <Metric label="Saved rules" value={counts?.total} detail="All rule records" icon={Database} href="#library" />
+        <Metric label="Profile ready" value={counts?.eligible} detail="Passed all three checks" icon={ShieldCheck}
+          href={libraryHref({ status: 'eligible' })} />
+        <Metric label="Needs attention" value={attention} detail="Invalid or outside profile" icon={CircleAlert}
+          href={libraryHref({ needs_attention: true })} />
+      </section>
+      <div className="dashboard-grid">
+        <ActivityChart activity={visible?.activity} loading={loading} />
+        <CoverageChart counts={counts} />
       </div>
-      <p className="activity-label">
-        <strong>{days.length ? number.format(total) : '—'}</strong> new {total === 1 ? 'rule' : 'rules'}
-      </p>
-      {days.length ? <div className="activity-content">
-        <div className="activity-plot" aria-hidden="true">
-          <div className="activity-y"><span>{number.format(peak)}</span><span>0</span></div>
-          <div className="activity-grid">
-            {days.map((day, index) => <div className="activity-cell" key={day.date}
-              title={`${shortDate.format(new Date(day.date))} · ${day.count} new ${day.count === 1 ? 'rule' : 'rules'}`}>
-              <span className={index === days.length - 1 ? 'activity-bar current' : 'activity-bar'}
-                style={{ height: (day.count / peak) * 100 + '%' }} />
-            </div>)}
-          </div>
-          <div className="activity-dates">
-            {[days[0], days[Math.floor(days.length / 2)], days[days.length - 1]].map(day =>
-              <time key={day.date} dateTime={day.date}>{shortDate.format(new Date(day.date))}</time>)}
-          </div>
-        </div>
-        <dl className="sr-only" aria-label="New rules by day">
-          {days.map(day => <div key={day.date}><dt>{shortDate.format(new Date(day.date))}</dt><dd>{day.count}</dd></div>)}
-        </dl>
-      </div> : <p className="chart-empty">{failed ? 'Activity unavailable' : 'Loading activity…'}</p>}
-    </section>
+      <section className="panel recent-panel" aria-labelledby="recent-rules">
+        <header className="section-head"><h2 id="recent-rules">Recent rules</h2>
+          <a className="button ghost small-button" href="#library">View library <ArrowRight size={14} aria-hidden="true" /></a>
+        </header>
+        {visible?.items.length ? <RuleTable records={visible.items} compact onStar={onStar} pendingStars={pendingStars} starOverrides={starOverrides} />
+          : <div className="empty-block"><p>{loading ? 'Loading rules…' : 'Your saved rules will appear here.'}</p>
+            {!loading && <button type="button" className="button secondary" onClick={onSample}>Open sample rule</button>}
+          </div>}
+      </section>
+    </>}
   </div>
+}
+
+function Metric({ label, value, detail, icon: Icon, href }: {
+  label: string; value?: number; detail: string; icon: typeof Database; href: string
+}) {
+  return <a className="metric" href={href}>
+    <span className="metric-label"><Icon size={16} aria-hidden="true" />{label}</span>
+    <strong>{value === undefined ? '—' : number.format(value)}</strong>
+    <span className="metric-detail">{detail}</span>
+    <ArrowUpRight className="metric-link" size={15} aria-hidden="true" />
+  </a>
+}
+
+function CoverageChart({ counts }: { counts?: Counts }) {
+  return <section className="panel chart-card coverage-card" aria-labelledby="validation-chart-title">
+    <header className="chart-heading"><h2 id="validation-chart-title">Validation coverage</h2></header>
+    <div className="breakdown-body">
+      <div className="validation-donut" style={counts ? { background: breakdown(counts) } : undefined}>
+        <div><strong>{counts?.total ? percent.format(counts.eligible / counts.total) : '—'}</strong><span>Profile ready</span></div>
+      </div>
+      <ul className="chart-legend">
+        {statuses.map(status => <li key={status}>
+          <a href={libraryHref({ status })}>
+            <i className={'chart-dot ' + status} aria-hidden="true" />
+            <span>{outcomes[status]}</span>
+            <strong>{counts ? number.format(counts[status]) : '—'}</strong>
+          </a>
+        </li>)}
+      </ul>
+    </div>
+  </section>
+}
+
+function ActivityChart({ activity, loading }: { activity?: ActivityDay[]; loading: boolean }) {
+  const [range, setRange] = useState<(typeof ranges)[number]>(14)
+  const [selected, setSelected] = useState<string>()
+  const days = activity?.slice(-range) ?? []
+  const active = days.find(day => day.date === selected) ?? days.at(-1)
+  const total = days.reduce((sum, day) => sum + day.count, 0)
+  const tick = Math.max(1, Math.ceil(Math.max(0, ...days.map(day => day.count)) / 2))
+  const labels = days.filter((_, index) => index === 0 || index === Math.floor(days.length / 2) || index === days.length - 1)
+
+  return <section className="panel chart-card activity-card" aria-labelledby="activity-chart-title">
+    <header className="chart-heading">
+      <h2 id="activity-chart-title"><ChartNoAxesColumnIncreasing size={16} aria-hidden="true" /> Library activity</h2>
+      <div className="chart-range" role="group" aria-label="Activity period">
+        {ranges.map(period => <button type="button" key={period} aria-pressed={range === period}
+          disabled={!days.length} onClick={() => setRange(period)}>{period}d</button>)}
+      </div>
+    </header>
+    <div className="activity-overview">
+      <p className="activity-label"><strong>{active ? number.format(total) : '—'}</strong> {total === 1 ? 'rule added' : 'rules added'}</p>
+      {active && <a className="activity-selection" href={libraryHref({ created_on: active.date })}
+        aria-label={'View rules created on ' + dateLabel(active) + ' UTC'}>
+        <time dateTime={active.date}>{dateLabel(active)} UTC</time><b>{number.format(active.count)}</b><ArrowUpRight size={12} aria-hidden="true" />
+      </a>}
+    </div>
+    {active ? <div className="activity-plot">
+      <div className="activity-y" aria-hidden="true"><span>{number.format(tick * 2)}</span><span>{number.format(tick)}</span><span>0</span></div>
+      <div className="activity-grid" role="group" aria-label="New rules per day, UTC"
+        style={{ gridTemplateColumns: 'repeat(' + days.length + ', minmax(0, 1fr))' }}>
+        {days.map(day => <button type="button" key={day.date} className="activity-cell"
+          aria-label={dateLabel(day) + ': ' + number.format(day.count) + (day.count === 1 ? ' rule added' : ' rules added')}
+          aria-pressed={active.date === day.date} onClick={() => setSelected(day.date)}>
+          <span aria-hidden="true" className={day.count ? 'activity-bar' : 'activity-zero'}
+            style={day.count ? { height: day.count / (tick * 2) * 100 + '%' } : undefined} />
+        </button>)}
+      </div>
+      <div className="activity-dates" aria-hidden="true">
+        {labels.map(day => <time key={day.date} dateTime={day.date}>{dateLabel(day)}</time>)}
+      </div>
+    </div> : <p className="chart-empty" role="status">{loading ? 'Loading activity…' : 'Activity unavailable.'}</p>}
+  </section>
 }

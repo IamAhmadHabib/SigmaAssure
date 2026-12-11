@@ -9,6 +9,18 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Graphite rule review workspace
+
+- Adopted the graphite and red workspace and moved analytics to Overview. Added library organization, keyboard search, selection export, and Studio duplication and condition inspection.
+- Removed the synthetic replay feature and its routes. Preserved the earlier milestone evidence and recorded ADR-011 for formal scope reconciliation.
+- Passed backend, frontend, vault and Chrome checks. Started updated local previews on ports 8000 and 8766 and verified all ten pre-existing revision fingerprints across both libraries. See [[Test Cases]] for the walkthrough and verification.
+
+## 2026-12-11 · Preview recovery and workspace redesign
+
+- Reproduced a 404 for `/api/replay/demo` on the user’s Chrome preview at port 8766. An older FastAPI process served the new frontend. Verified the compatibility message and confirmed that saved YAML and editing opened even while replay was unavailable.
+- Updated the Library and Studio layout, graphs and revision controls. The production bundle passed Chrome checks for chart ranges and filtering, three actual rule uploads, invalid draft gating, revision diff and fixture replay. See [[Test Cases]] and ADR-010.
+- Refreshed both previews and compared SQLite revision fingerprints before and after the restarts. Port 8000 retained three rules and three revisions. Port 8766 retained four rules and seven revisions in its test library.
+
 ## 2026-12-11 · Library redesign and instructor demo
 
 - Replaced the oversized library summary with live validation and activity charts, an updated rule table, and a contextual inspector. Added the Studio fixture replay, charted revision comparison and event evidence view. See ADR-009, [[Frontend Architecture]] and [[Rule Engineering Studio]].

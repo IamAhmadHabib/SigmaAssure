@@ -1,14 +1,28 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { yaml } from '@codemirror/lang-yaml'
-import { bracketMatching, defaultHighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language'
+import { bracketMatching, HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { Annotation, Compartment, EditorState, Transaction } from '@codemirror/state'
 import { EditorView, highlightActiveLine, keymap, lineNumbers, placeholder } from '@codemirror/view'
+import { tags } from '@lezer/highlight'
 import { useEffect, useRef } from 'react'
 
 const externalUpdate = Annotation.define<boolean>()
+const yamlColors = HighlightStyle.define([
+  { tag: [tags.propertyName, tags.attributeName], color: '#f696aa' },
+  { tag: [tags.string, tags.special(tags.string)], color: '#d9cad9' },
+  { tag: [tags.number, tags.bool, tags.null], color: '#e7adb9' },
+  { tag: [tags.comment, tags.meta], color: '#a59ba5' },
+  { tag: [tags.invalid], color: '#ffa3b3', textDecoration: 'underline' },
+])
+const editorTheme = EditorView.theme({
+  '&': { color: 'var(--ink)' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--accent-ink)' },
+  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: '#633745' },
+  '.cm-matchingBracket': { backgroundColor: '#56333f', outline: '1px solid #b46a7e' },
+}, { dark: true })
 
 export const yamlPresentation = [
-  yaml(), lineNumbers(), syntaxHighlighting(defaultHighlightStyle), EditorView.lineWrapping,
+  yaml(), lineNumbers(), syntaxHighlighting(yamlColors), EditorView.lineWrapping, editorTheme,
 ]
 
 export function normalizeYaml(source: string) {
