@@ -22,6 +22,10 @@ function parseQuery(params: URLSearchParams): RuleQuery {
     status: status === 'eligible' || status === 'excluded' || status === 'invalid' ? status : undefined,
     origin: origin === 'authored' || origin === 'imported' ? origin : undefined,
     level: levels.find(level => level === params.get('level')),
+    high_severity: params.get('high_severity') === 'true' || undefined,
+    platform: params.get('platform')?.slice(0, 64).trim().toLowerCase() || undefined,
+    sigma_status: params.get('sigma_status')?.slice(0, 64).trim().toLowerCase() || undefined,
+    attack_tag: params.get('attack_tag')?.slice(0, 80).trim().toLowerCase() || undefined,
     sort: sorts.find(sort => sort === params.get('sort')),
     starred: params.get('starred') === 'true' || undefined,
     needs_attention: params.get('needs_attention') === 'true' || undefined,
@@ -59,6 +63,11 @@ export function libraryHref(filters: RuleQuery = {}, savedId?: string) {
 
 export function studioHref(id: string, revision?: number) {
   return revision ? '#studio/' + id + '/' + revision : '#studio/' + id
+}
+
+export function attackTagLabel(tag: string) {
+  const name = tag.replace(/^attack\./, '')
+  return /^t\d/.test(name) ? name.toUpperCase() : name.replaceAll('-', ' ')
 }
 
 export function readViews(): SavedView[] {

@@ -1,16 +1,26 @@
 # SigmaAssure design system
 
-The workspace pairs cool light surfaces and charcoal dark surfaces with a cobalt accent. Compact controls and understated navigation take cues from [Linear’s refresh](https://linear.app/now/behind-the-latest-design-refresh).
+The workspace follows the team’s December 11 Light and Dark references for Overview, Library, Studio and revision comparison. Use restrained surfaces, compact controls and a cobalt accent. See [the frontend architecture](<../Project-Knowledge-Base/03 - Architecture/Frontend Architecture.md>).
 
 ## Palette and layout
 
-Light uses canvas #f7f9fd, sidebar #edf2fa and white panels. Dark uses canvas #111114, sidebar #090909 and panel #18181c. Primary actions use white text on #2854d1 in Light and #365fc9 in Dark. Profile-ready coverage, selected activity, focus and YAML additions use blues tuned for each theme. The active navigation row uses a neutral fill and stronger text. Muted red identifies errors and removed lines, with status labels and icons to distinguish outcomes. Use Inter for the interface and monospace for YAML, IDs and evidence fingerprints.
+| Surface | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#f6f7f9` | `#101114` |
+| Navigation | `#fbfcfe` | `#0c0d0f` |
+| Panel and raised surface | `#ffffff` and `#f4f6f9` | `#18191d` and `#202126` |
+| Panel border | `#d9dfe8` | `#373a44` |
+| Primary action | `#2859dd` | `#315cd8` |
 
-The header switches between themes. Light is the starting theme when a browser has no valid saved choice. Apply the browser's saved preference before rendering the workspace. Use shared theme tokens across native inputs, charts, dialogs, YAML syntax and revision diffs.
+Use Inter for the interface and monospace for YAML, identifiers and hashes. Cobalt marks primary actions, coverage and the activity line. Green marks ready checks and additions, amber marks exclusions, and red marks errors and removals. Use labels with semantic colors. Use the accent fill for the current Light navigation item and raised graphite with a cobalt edge in Dark.
 
-A slim rail leads to Overview, Rule Library, Rule Studio and saved views. Overview holds source-backed metrics, 7- and 14-day activity, validation coverage and recently updated rules. The Library uses compact filters and a dense rule table. The Studio gives YAML, validation, conditions and history the primary space, with a secondary properties panel. Narrow screens move navigation to the top and stack content. Visible focus, keyboard controls and text chart labels are part of the interaction design.
+The header exposes segmented Light and Dark controls. Light is the initial theme. Apply the current browser's saved choice before rendering. Use shared theme tokens across native inputs, charts, dialogs, YAML syntax and revision diffs.
 
-In Studio validation, show field coverage as a labeled count and progress bar. Pair each field with its selector and XML path or an explicit unresolved status. Show ATT&CK tag labels and states alongside the catalog release. In the editor, keep those details behind a keyboard-accessible disclosure with an advisory count when there are findings.
+A slim rail leads to Overview, Rule Library, Rule Studio and saved views. Overview shows actionable totals, daily bars and a cumulative line for 7, 14 or 30 days, a validation donut, severity distribution and recently updated rules. Use amounts from the saved library and label the date range in UTC.
+
+The Library uses compact search and metadata filters, color-coded validation and severity, ATT&CK pills and numbered pages. Keep the sorting and selection controls close to their table. In a saved rule, give YAML the main pane and Properties the right column. Use the Windows logo with the text label Windows for that platform. Use the dedicated Conditions tab for the branching tree and let selector nodes open the matching fields. Show validation stages, Sysmon mapping and ATT&CK findings in the dedicated Validation tab.
+
+Put immutable revisions side by side with line numbers, insertion and removal colors and an `Only changed lines` switch. Show a changed severity when detected. Stack content and move navigation to the top on narrow screens. Keep controls keyboard accessible and preserve visible focus.
 
 Fill selected stars yellow in both themes and expose their pressed state. Show the Delete action beside Export when Library rows are checked. The confirmation identifies each selected rule, displays its filename when it differs from the title and focuses Cancel first.
 

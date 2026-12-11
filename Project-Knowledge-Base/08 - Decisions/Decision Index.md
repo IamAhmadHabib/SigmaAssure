@@ -30,5 +30,6 @@ tags:
 | ADR-018 | Confirm whole-library soft deletion against the active snapshot | Implemented |
 | ADR-019 | Admit windash and regex chains under a versioned static profile | Implemented for Windows process-creation v3. |
 | ADR-020 | Admit Base64 substring and field-reference selectors under a versioned static profile | Implemented for Windows process-creation v4. |
+| ADR-021 | Refresh both workspace themes and derive Library facets from immutable revisions | Implemented and verified in Chrome. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

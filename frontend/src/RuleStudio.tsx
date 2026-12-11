@@ -9,8 +9,8 @@ import { CorpusSources } from './CorpusSources'
 import { RuleHistory } from './RuleHistory'
 import { RULE_PAGE_SIZE, RulePageControls, RuleTable } from './RuleLibrary'
 import { SavedRuleReview } from './RuleReview'
-import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
-import { downloadFile, studioHref } from './workspace'
+import { Diagnostics, OutcomeBadge, SeverityBadge, ValidationStages } from './Validation'
+import { attackTagLabel, downloadFile, libraryHref, studioHref } from './workspace'
 import { useLibraryPage } from './useLibraryPage'
 
 const ReadOnlyYaml = lazy(() => import('./YamlEditor').then(module => ({ default: module.YamlEditor })))
@@ -137,6 +137,8 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
   const isLatest = rule.revision.id === latest.revision.id
   const starred = starOverrides.get(rule.id) ?? latest.starred
   const canCopy = rule.validation.yaml_check === 'pass' && rule.validation.sigma_check === 'pass'
+  const attackTags = rule.metadata?.attack_tags ?? []
+  const platform = rule.metadata?.platform ?? rule.validation.product
 
   useEffect(() => {
     mounted.current = true
@@ -176,43 +178,45 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
           <span>Revision {rule.revision.number}{isLatest ? '' : ' of ' + latest.revision.number}</span>
         </div>
       </div>
-      {!latest.deleted_at && <div className="actions">
-        <button type="button" className={'icon-button square star-button' + (starred ? ' starred' : '')}
+      <div className="actions studio-actions">
+        {!latest.deleted_at && <button type="button" className={'icon-button square star-button' + (starred ? ' starred' : '')}
           aria-label={starred ? 'Unstar rule' : 'Star rule'} aria-pressed={starred} disabled={pendingStars.has(rule.id)}
-          onClick={() => onStar(latest)}><Star size={17} aria-hidden="true" /></button>
-        {canCopy && <button type="button" className="button secondary" disabled={copying} onClick={() => void duplicate()}>
+          onClick={() => onStar(latest)}><Star size={17} aria-hidden="true" /></button>}
+        {!latest.deleted_at && canCopy && <button type="button" className="button secondary" disabled={copying} onClick={() => void duplicate()}>
           {copying ? <LoaderCircle size={15} className="spin" /> : <Copy size={15} />} {copying ? 'Duplicating…' : 'Duplicate'}
         </button>}
-        <button type="button" className="button primary" onClick={() => onEdit(latest)}><Pencil size={15} />{isLatest ? 'Edit YAML' : 'Edit latest'}</button>
-      </div>}
+        {latest.revision.number > 1 && <button className="button secondary" type="button"
+          onClick={() => onCompare(latest, isLatest ? rule.revision.number - 1 : rule.revision.number)}>
+          <GitCompareArrows size={15} aria-hidden="true" /> Compare revisions
+        </button>}
+        {!latest.deleted_at && <button type="button" className="button primary" onClick={() => onEdit(latest)}>
+          <Pencil size={15} />{isLatest ? 'Edit YAML' : 'Edit latest'}
+        </button>}
+      </div>
     </section>
     {copyError && <p className="alert studio-notice" role="alert">{copyError}</p>}
     {latest.deleted_at && <p className="deleted-notice">Deleted rule. Saved revisions are read-only.</p>}
     {!isLatest && <a className="older-notice" href={studioHref(rule.id)}><History size={16} /> Open latest revision <ArrowUpRight size={13} /></a>}
     <div className="studio-layout">
-      <section className="panel studio-item" aria-label="Rule source and validation">
-        <div className="studio-tabs">
+      <section className="studio-workbench" aria-label="Rule details">
+        <div className="panel studio-tabs">
           <div className="tab-buttons" role="group" aria-label="Rule detail">
             {tabs.map(({ id, label, icon: Icon }) => <button type="button" key={id} aria-pressed={tab === id}
               onClick={() => setTab(id)}><Icon size={15} aria-hidden="true" />{label}</button>)}
           </div>
-          {latest.revision.number > 1 && <button className="button ghost small-button compare-button" type="button"
-            onClick={() => onCompare(latest, isLatest ? rule.revision.number - 1 : rule.revision.number)}>
-            <GitCompareArrows size={15} aria-hidden="true" /> Compare revisions
-          </button>}
         </div>
-        {tab === 'source' && <>
-          <div className="source-tools"><strong id={yamlLabel}>YAML source</strong><div className="actions">
+        {tab === 'source' && <section className="panel studio-item" aria-labelledby={yamlLabel}>
+          <header className="source-tools"><h2 id={yamlLabel}>YAML source</h2><div className="actions">
             <button type="button" className="button ghost small-button" onClick={() => void copy(rule.yaml, 'YAML')}><Copy size={14} /> Copy</button>
             <button type="button" className="button ghost small-button" onClick={() => downloadFile(rule.filename, rule.yaml, 'application/yaml')}>
               <Download size={15} /> Download YAML
             </button>
-          </div></div>
+          </div></header>
           <Suspense fallback={<p className="status-line" role="status">Loading YAML…</p>}>
             <ReadOnlyYaml value={rule.yaml} disabled labelledBy={yamlLabel} />
           </Suspense>
-        </>}
-        {tab === 'validation' && <div className="studio-tab-body"><h2>Validation checks</h2>
+        </section>}
+        {tab === 'validation' && <div className="panel studio-tab-body"><h2>Validation checks</h2>
           <ValidationStages result={rule.validation} /><Diagnostics result={rule.validation} />
           {rule.saved_validation && <details className="validation-at-save">
             <summary>Validation at save · {rule.saved_validation.profile_version}</summary>
@@ -220,8 +224,8 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
           </details>}
           <SavedRuleReview rule={rule} />
         </div>}
-        {tab === 'logic' && <LogicPanel rule={rule} />}
-        {tab === 'history' && <div className="studio-tab-body"><h2>Saved revisions</h2>
+        {tab === 'logic' && <div className="panel"><LogicPanel rule={rule} /></div>}
+        {tab === 'history' && <div className="panel studio-tab-body"><h2>Saved revisions</h2>
           <p className="muted">Badges show validation at the time of each save.</p>
           <RuleHistory rule={latest} onCompare={before => onCompare(latest, before)} openRevision={studioHref} />
         </div>}
@@ -230,21 +234,32 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
         <header className="section-head"><h2 id="properties-heading">Properties</h2><Fingerprint size={17} aria-hidden="true" /></header>
         <dl className="property-list">
           <div><dt>Origin</dt><dd>{rule.origin === 'imported' ? 'Imported' : 'Authored'}</dd></div>
-          <div><dt>Severity</dt><dd className="severity">{rule.validation.level ?? '—'}</dd></div>
-          <div><dt>Platform</dt><dd>{rule.validation.product ?? '—'}</dd></div>
-          <div><dt>Category</dt><dd>{rule.validation.category ?? '—'}</dd></div>
-          <div><dt>Profile</dt><dd className="mono">{rule.validation.profile_version}</dd></div>
-          {rule.validation.sigma_id && <div><dt>Sigma ID</dt><dd className="mono">{rule.validation.sigma_id}</dd></div>}
+          <div><dt>Severity</dt><dd><SeverityBadge level={rule.validation.level} /></dd></div>
+          <div><dt>Platform</dt><dd>
+            {platform?.toLowerCase() === 'windows' ? <span className="platform-label">
+              <span className="windows-mark" aria-hidden="true"><i /><i /><i /><i /></span>Windows
+            </span> : platform ?? '—'}
+          </dd></div>
+          <div><dt>Category</dt><dd><code>{rule.validation.category ?? '—'}</code></dd></div>
+          {rule.metadata?.sigma_status && <div><dt>Sigma status</dt><dd>{rule.metadata.sigma_status}</dd></div>}
+          <div><dt>Profile</dt><dd><code className="tag-chip">{rule.validation.profile_version}</code></dd></div>
+          {rule.validation.sigma_id && <div><dt>Sigma ID</dt><dd className="fingerprint-value">
+            <code>{rule.validation.sigma_id}</code><button type="button" className="icon-button" aria-label="Copy Sigma ID"
+              onClick={() => void copy(rule.validation.sigma_id!, 'Sigma ID')}><Copy size={14} aria-hidden="true" /></button>
+          </dd></div>}
+          <div><dt>SHA-256</dt><dd className="fingerprint-value hash-value">
+            <code title={rule.sha256}>{rule.sha256}</code><button type="button" className="icon-button" aria-label="Copy SHA-256"
+              onClick={() => void copy(rule.sha256, 'SHA-256')}><Copy size={14} aria-hidden="true" /></button>
+          </dd></div>
           {rule.derived_from && <div><dt>Copied from</dt><dd><a href={studioHref(rule.derived_from.rule_id, rule.derived_from.revision_number)}>
             Source revision {rule.derived_from.revision_number} <ArrowUpRight size={12} aria-hidden="true" />
           </a></dd></div>}
         </dl>
-        <div className="fingerprint">
-          <button className="button ghost small-button" type="button" onClick={() => void copy(rule.sha256, 'SHA-256')}>
-            <Copy size={14} aria-hidden="true" /> Copy SHA-256
-          </button>
-          <code title={rule.sha256}>{rule.sha256}</code>
-        </div>
+        {attackTags.length > 0 && <div className="property-tags">
+          <h3>MITRE ATT&amp;CK</h3>
+          <div className="tag-list">{attackTags.map(tag => <a className="tag-chip" key={tag}
+            title={tag} href={libraryHref({ attack_tag: tag })}>{attackTagLabel(tag)}</a>)}</div>
+        </div>}
         {rule.origin === 'imported' && rule.revision.number === 1 && <CorpusSources ruleId={rule.id} revision={1} />}
       </section>
     </div>
@@ -255,6 +270,7 @@ function LogicPanel({ rule }: { rule: RuleDetail }) {
   const [logic, setLogic] = useState<RuleLogic>()
   const [problem, setProblem] = useState('')
   const [retry, setRetry] = useState(0)
+  const selectorElements = useRef(new Map<string, HTMLDetailsElement>())
   useEffect(() => {
     const controller = new AbortController()
     setProblem('')
@@ -264,16 +280,34 @@ function LogicPanel({ rule }: { rule: RuleDetail }) {
     return () => controller.abort()
   }, [rule.id, rule.revision.number, retry])
 
+  function openSelector(name: string) {
+    const target = selectorElements.current.get(name)
+    if (!target) return
+    target.open = true
+    target.querySelector('summary')?.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'nearest' })
+  }
+
   return <div className="studio-tab-body logic-panel">
     <h2>Detection condition</h2>
     {problem ? <><p className="alert" role="alert">{problem}</p>
       <button type="button" className="button secondary small-button" onClick={() => setRetry(value => value + 1)}>Retry</button></>
       : !logic ? <p role="status" className="muted">Reading the saved condition…</p> : <>
-        {logic.condition && <code className="condition-expression">{logic.condition}</code>}
-        {logic.tree ? <ul className="logic-tree" aria-label="Boolean condition tree"><LogicBranch node={logic.tree} /></ul>
+        {logic.condition && <ConditionExpression expression={logic.condition} />}
+        {logic.tree ? <>
+          <h3>Detection logic tree</h3>
+          <div className="logic-graph">
+            <ul className="logic-tree" aria-label="Boolean condition tree">
+              <LogicBranch node={logic.tree} onSelect={openSelector} />
+            </ul>
+          </div>
+        </>
           : <p className="muted">{logic.reason}</p>}
         {logic.selectors.length > 0 && <div className="selector-list"><h3>Selectors</h3>
-          {logic.selectors.map((selector, index) => <details key={selector.name} open={index === 0}>
+          {logic.selectors.map((selector, index) => <details key={selector.name} open={index === 0} ref={element => {
+            if (element) selectorElements.current.set(selector.name, element)
+            else selectorElements.current.delete(selector.name)
+          }}>
             <summary>{selector.name}</summary>
             {selector.alternatives.map((alternative, choice) => <dl key={choice}>
               {Object.entries(alternative).map(([field, value]) => <div key={field}><dt>{field}</dt>
@@ -285,9 +319,19 @@ function LogicPanel({ rule }: { rule: RuleDetail }) {
   </div>
 }
 
-function LogicBranch({ node }: { node: LogicNode }) {
-  return <li><span className={'logic-node ' + node.kind}>{node.kind === 'selector' && <Check size={13} aria-hidden="true" />}
-    {node.label}</span>
-    {!!node.children.length && <ul>{node.children.map((child, index) => <LogicBranch key={index} node={child} />)}</ul>}
+function ConditionExpression({ expression }: { expression: string }) {
+  const parts = expression.split(/(\b(?:and|or|not|all|of|them|\d+)\b)/gi)
+  return <code className="condition-expression">{parts.map((part, index) =>
+    <span key={index} className={index % 2 ? (/^\d+$/.test(part) ? 'condition-number' : 'condition-keyword') : undefined}>{part}</span>
+  )}</code>
+}
+
+function LogicBranch({ node, onSelect }: { node: LogicNode; onSelect: (name: string) => void }) {
+  return <li>
+    {node.kind === 'selector' ? <button type="button" className="logic-node selector"
+      aria-label={'Open selector ' + node.label} onClick={() => onSelect(node.label)}>
+      <Check size={13} aria-hidden="true" />{node.label}
+    </button> : <span className={'logic-node ' + node.kind}>{node.label}</span>}
+    {!!node.children.length && <ul>{node.children.map((child, index) => <LogicBranch key={index} node={child} onSelect={onSelect} />)}</ul>}
   </li>
 }

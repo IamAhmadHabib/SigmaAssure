@@ -5,7 +5,7 @@ import { GitCompareArrows, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { api } from './api'
 import type { RuleDetail } from './api'
-import { OutcomeBadge } from './Validation'
+import { OutcomeBadge, SeverityBadge } from './Validation'
 import { normalizeYaml, yamlPresentation } from './YamlEditor'
 
 type RevisionPair = { before: RuleDetail; after: RuleDetail }
@@ -21,6 +21,8 @@ export default function RevisionCompareDialog({ rule, initialBefore, onClose }: 
   const [after, setAfter] = useState(String(rule.revision.number))
   const [pair, setPair] = useState<RevisionPair>()
   const [problem, setProblem] = useState('')
+  const [onlyChanged, setOnlyChanged] = useState(false)
+  const [changeCount, setChangeCount] = useState(0)
   const max = rule.revision.number
   const first = Number(before)
   const second = Number(after)
@@ -49,6 +51,11 @@ export default function RevisionCompareDialog({ rule, initialBefore, onClose }: 
     <header className="dialog-header">
       <span className="dialog-mark"><GitCompareArrows size={21} /></span>
       <div><h2 id={heading}>Compare revisions</h2><p>{rule.validation.title || rule.filename}</p></div>
+      <label className="compare-switch">
+        <input type="checkbox" role="switch" checked={onlyChanged} disabled={!visible}
+          onChange={event => setOnlyChanged(event.target.checked)} />
+        <span>Only changed lines</span>
+      </label>
       <button className="icon-button close" type="button" aria-label="Close comparison" onClick={onClose}><X size={20} /></button>
     </header>
     <div className="dialog-body">
@@ -65,9 +72,19 @@ export default function RevisionCompareDialog({ rule, initialBefore, onClose }: 
                 <span><i className="added-key" />Added</span>
               </div>
               <p className="compare-scroll-hint">Scroll sideways to see both revisions.</p>
-              <RevisionDiff before={visible.before.yaml} after={visible.after.yaml} />
+              <RevisionDiff before={visible.before.yaml} after={visible.after.yaml} onlyChanged={onlyChanged}
+                onChanges={setChangeCount} />
             </>}
     </div>
+    <footer className="dialog-footer compare-footer">
+      <div className="compare-summary">{visible && <>
+        <span>{changeCount} {changeCount === 1 ? 'change block' : 'change blocks'}</span>
+        {visible.before.validation.level !== visible.after.validation.level && <span>
+          Severity <SeverityBadge level={visible.before.validation.level} /> → <SeverityBadge level={visible.after.validation.level} />
+        </span>}
+      </>}</div>
+      <button type="button" className="button secondary" onClick={onClose}>Close</button>
+    </footer>
   </dialog>
 }
 
@@ -90,7 +107,12 @@ function RevisionChoice({ label, value, max, onChange, selected }: {
   </div>
 }
 
-export function RevisionDiff({ before, after }: { before: string; after: string }) {
+function RevisionDiff({ before, after, onlyChanged, onChanges }: {
+  before: string
+  after: string
+  onlyChanged: boolean
+  onChanges: (count: number) => void
+}) {
   const mount = useRef<HTMLDivElement>(null)
   const left = normalizeYaml(before)
   const right = normalizeYaml(after)
@@ -109,9 +131,13 @@ export function RevisionDiff({ before, after }: { before: string; after: string 
         ],
       }
     }
-    const view = new MergeView({ parent: node, a: pane(left, 'Before YAML'), b: pane(right, 'After YAML') })
+    const view = new MergeView({
+      parent: node, a: pane(left, 'Before YAML'), b: pane(right, 'After YAML'),
+      collapseUnchanged: onlyChanged ? { margin: 0, minSize: 1 } : undefined,
+    })
+    onChanges(view.chunks.length)
     return () => view.destroy()
-  }, [left, right])
+  }, [left, right, onlyChanged, onChanges])
 
   return <>
     {left === right && <p className="compare-identical">

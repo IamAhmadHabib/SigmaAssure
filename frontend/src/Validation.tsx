@@ -12,6 +12,10 @@ export function OutcomeBadge({ status, label = outcomes[status] }: { status: Out
   return <span className={'outcome outcome-' + status}><Icon size={12} aria-hidden="true" />{label}</span>
 }
 
+export function SeverityBadge({ level }: { level?: string | null }) {
+  return level ? <span className={'severity ' + level}>{level}</span> : <span className="muted">—</span>
+}
+
 const stages = [
   { key: 'yaml_check', label: 'YAML syntax', icon: CodeXml, detail: 'A single, well-formed YAML document' },
   { key: 'sigma_check', label: 'Sigma structure', icon: Fingerprint, detail: 'Rule metadata and detection condition' },

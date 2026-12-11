@@ -49,12 +49,17 @@ class RuleFilters(BaseModel):
     status: Outcome | None = None
     origin: RuleOrigin | None = None
     level: RuleLevel | None = None
+    high_severity: bool = False
+    platform: str | None = Field(default=None, max_length=64)
+    sigma_status: str | None = Field(default=None, max_length=64)
+    attack_tag: str | None = Field(default=None, max_length=80)
     starred: bool = False
     needs_attention: bool = False
     created_on: date | None = None
     sort: RuleSort = RuleSort.UPDATED
     limit: int = Field(default=30, ge=1, le=100)
     offset: int = Field(default=0, ge=0, le=2_147_483_647)
+    activity_days: int = Field(default=14, ge=1, le=30)
 
 
 class RuleInput(BaseModel):
@@ -157,6 +162,12 @@ class RevisionPage(BaseModel):
     total: int
 
 
+class RuleDisplayMetadata(BaseModel):
+    platform: str | None = None
+    sigma_status: str | None = None
+    attack_tags: list[str] = Field(default_factory=list)
+
+
 class RuleSummary(BaseModel):
     id: str
     filename: str
@@ -166,6 +177,7 @@ class RuleSummary(BaseModel):
     starred: bool = False
     revision: RevisionIdentity
     validation: Validation
+    metadata: RuleDisplayMetadata = Field(default_factory=RuleDisplayMetadata)
 
 
 class RuleDerivation(BaseModel):
@@ -243,6 +255,15 @@ class Counts(BaseModel):
 class RuleActivityDay(BaseModel):
     date: date
     count: int
+    eligible: int = 0
+    needs_attention: int = 0
+    high_severity: int = 0
+
+
+class RuleFacets(BaseModel):
+    platforms: list[str]
+    sigma_statuses: list[str]
+    attack_tags: list[str]
 
 
 class RulePage(BaseModel):
@@ -250,3 +271,5 @@ class RulePage(BaseModel):
     counts: Counts
     matches: int
     activity: list[RuleActivityDay]
+    severities: dict[RuleLevel, int]
+    facets: RuleFacets

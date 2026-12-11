@@ -21,11 +21,11 @@ The Rule Library delivers the import and validation slice of UC-14. A user can p
 
 ## Authoring and revision comparison
 
-Create a rule from **New rule**, or select an imported or authored rule and choose **Edit YAML**. **Validate** evaluates the current draft without saving. A successful YAML and Sigma check enables saving the exact draft. Profile eligibility remains an independent result. **History** contains each saved revision. **Compare revisions** selects any two saved revision numbers and displays the original and changed YAML side by side. Imports can still retain malformed sources for diagnosis and later repair. See [[API Architecture]], [[Database Design]] and [[Test Cases]].
+Create a rule from **New rule**, or select an imported or authored rule and choose **Edit YAML**. **Validate** evaluates the current draft without saving. A successful YAML and Sigma check enables saving the exact draft. Profile eligibility remains an independent result. **History** contains each saved revision. **Compare revisions** selects any two saved revision numbers and displays the original and changed YAML side by side. Turn on **Only changed lines** to collapse unchanged blocks with nearby context. Imports can still retain malformed sources for diagnosis and later repair. See [[API Architecture]], [[Database Design]] and [[Test Cases]].
 
 ## Review a rule
 
-1. Open a rule from the Library, a saved view, or the command palette. **YAML** shows the exact snapshot and offers copy and download. **Validation** shows YAML, Sigma and profile checks. **Conditions** shows the supported Boolean tree and the source selector values.
+1. Open a rule from the Library, a saved view, or the command palette. **YAML** shows the exact snapshot and offers copy and download. **Properties** sits alongside the main tab on wide screens and labels Windows rules with the Windows logo. **Validation** shows YAML, Sigma and profile checks. Open **Conditions** to inspect the branching Boolean tree and click a named node to open its source values.
 2. Open **History** and select an older revision to inspect it. Use **Compare revisions** to review the two saved YAML sources side by side.
 3. **Duplicate** creates an authored copy from the displayed valid revision. The copy gets a distinct Sigma ID and a link to the exact source revision. **Star rule** keeps the rule in the workspace's starred view.
 4. Select a Library row to reveal **Delete … selected** beside Export. Confirm removal from the active workspace. Existing links still open read-only revisions for provenance, including a duplicate's original source. Reimport the exact original filename and bytes to restore an imported rule. See [[Feature Map and Manual Test Guide]].

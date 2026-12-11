@@ -9,6 +9,12 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Light and Dark workspace
+
+- Updated Overview, Library and Studio using the team references. Added day-range activity charts, saved metadata facets, numbered pages, a clickable condition tree and annotated revision comparison.
+- Applied the requested Windows platform logo and dedicated Validation and Conditions tabs. Chrome 153 verified both themes, Studio and the authoring flow. Schema 7 backfilled derivations without changing existing evidence fingerprints. See ADR-021 and [[Test Cases]].
+- Estimated 13% baseline coverage and 80% for M01 from the module audit. The remaining M01 work is pinned source verification and matcher load inventory. See [[Current Project State]] and [[Pending Tasks]].
+
 ## 2026-12-11 · M01 profile v4
 
 - Added `base64offset|contains` and `fieldref` to the static profile under ADR-020.

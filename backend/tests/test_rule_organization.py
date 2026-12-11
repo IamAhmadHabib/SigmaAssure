@@ -78,6 +78,34 @@ class RuleOrganizationTests(unittest.TestCase):
         self.assertEqual(self.client.post(route + "/2/duplicate", json=request).status_code, 409)
         self.assertEqual(self.client.get(route + "/1").json(), parent)
 
+    def test_dashboard_facets_and_severity_use_current_active_revisions(self):
+        source = SAMPLE.replace("status: experimental", "status: test").replace("level: low", "level: high")
+        source += "\ntags: [attack.t1059.003, attack.execution]\n"
+        first = self.client.post("/api/rules/create", json={"filename": "tagged.yml", "yaml": source}).json()["rule"]
+        self.add_rule("Low priority")
+        criteria = {"platform": "Windows", "sigma_status": "test", "attack_tag": "ATTACK.T1059.003",
+                    "high_severity": True, "activity_days": 30, "limit": 1}
+        result = self.client.get("/api/rules", params=criteria).json()
+        self.assertEqual((result["matches"], result["items"][0]["id"]), (1, first["id"]))
+        self.assertEqual(result["items"][0]["metadata"], {
+            "platform": "windows", "sigma_status": "test", "attack_tags": ["attack.t1059.003", "attack.execution"],
+        })
+        self.assertEqual(result["facets"]["attack_tags"], ["attack.execution", "attack.t1059.003"])
+        self.assertEqual(result["severities"]["high"], 1)
+        self.assertEqual(len(result["activity"]), 30)
+        self.assertEqual(sum(day["high_severity"] for day in result["activity"]), 1)
+        endpoint = f"/api/rules/{first['id']}/revisions"
+        response = self.client.post(endpoint, json={
+            "filename": first["filename"], "yaml": source.replace("attack.t1059.003", "attack.t1082"),
+            "base_revision_id": first["revision"]["id"],
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(self.client.get("/api/rules", params=criteria).json()["matches"], 0)
+        self.assertIn("attack.t1059.003", self.client.get(endpoint + "/1").json()["metadata"]["attack_tags"])
+        listed = self.client.get("/api/rules").json()
+        self.assertNotIn("attack.t1059.003", listed["facets"]["attack_tags"])
+        self.assertEqual(len(listed["activity"]), 14)
+
     def test_conditions_preserve_operator_precedence_and_invalid_source_is_explicit(self):
         source = SAMPLE.replace("executable and downloads", "executable or not downloads")
         saved = self.client.post("/api/rules", json={"filename": "logic.yml", "yaml": source}).json()["rule"]

@@ -9,22 +9,29 @@ from uuid import uuid4
 from .models import (
     PROFILE_VERSION, CorpusMetadata, CorpusOutcome, CorpusSource, CorpusSourcePage, Counts, LibraryDeletionSnapshot, NewRuleInput,
     Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
-    RuleActivityDay, RuleDerivation, RuleDetail, RuleFilters, RuleInput, RuleOrigin, RulePage,
-    RuleSort, RuleSummary, RuleWrite, Validation,
+    RuleActivityDay, RuleDerivation, RuleDetail, RuleDisplayMetadata, RuleFacets, RuleFilters, RuleInput,
+    RuleLevel, RuleOrigin, RulePage, RuleSort, RuleSummary, RuleWrite, Validation,
 )
+from .rule_metadata import display_from_corpus, display_from_source
 from .validation import validate_rule
 
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 MIGRATIONS = (
     "001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql",
     "004_rule_deletion.sql", "005_corpus_sources.sql", "006_rule_profile_validations.sql",
+    "007_rule_display_metadata.sql",
 )
 CorpusCandidate = tuple[str, RuleInput, Validation, CorpusMetadata]
 PROFILE_STATUS = "coalesce(profile.status, rev.status)"
+SEVERITY = "json_extract(rev.validation, '$.level')"
+PLATFORM = "json_extract(display.data, '$.platform')"
+SIGMA_STATUS = "json_extract(display.data, '$.sigma_status')"
+HIGH_SEVERITY = f"{SEVERITY} IN ('high', 'critical')"
 SUMMARY_COLUMNS = """
     root.id, root.created_at, root.import_filename, root.starred, root.source_revision_id, root.deleted_at,
     rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at,
-    rev.validation AS saved_validation, coalesce(profile.validation, rev.validation) AS validation
+    rev.validation AS saved_validation, coalesce(profile.validation, rev.validation) AS validation,
+    display.data AS display_metadata
 """
 SORT_COLUMNS = {
     RuleSort.UPDATED: "rev.saved_at DESC, root.id DESC",
@@ -42,7 +49,8 @@ PROFILE_JOIN = f"""
     LEFT JOIN rule_profile_validations AS profile
       ON profile.revision_id = rev.id AND profile.profile_version = '{PROFILE_VERSION}'
 """
-CURRENT_REVISIONS = LATEST_REVISIONS + PROFILE_JOIN
+DISPLAY_JOIN = " LEFT JOIN rule_display_metadata AS display ON display.revision_id = rev.id "
+CURRENT_REVISIONS = LATEST_REVISIONS + PROFILE_JOIN + DISPLAY_JOIN
 
 
 class RuleNotFound(LookupError):
@@ -74,6 +82,8 @@ class RuleStore:
             for migration in MIGRATIONS[version:]:
                 apply_migration(connection, MIGRATION_DIR / migration)
             populate_current_profile(connection)
+            if version < 7:
+                populate_display_metadata(connection)
 
     def import_rule(self, payload: RuleInput, validation: Validation) -> RuleWrite:
         digest = source_hash(payload)
@@ -92,7 +102,7 @@ class RuleStore:
             recorded_at = now()
             for path, payload, validation, metadata in candidates:
                 digest = source_hash(payload)
-                rule_id, disposition = attach_import(connection, payload, validation, digest)
+                rule_id, disposition = attach_import(connection, payload, validation, digest, display_from_corpus(metadata))
                 revision_id = connection.execute(
                     "SELECT id FROM rule_revisions WHERE rule_id = ? AND number = 1", (rule_id,),
                 ).fetchone()["id"]
@@ -283,8 +293,17 @@ class RuleStore:
             conditions.append("root.import_filename IS NOT NULL" if filters.origin == RuleOrigin.IMPORTED
                               else "root.import_filename IS NULL")
         if filters.level is not None:
-            conditions.append("json_extract(rev.validation, '$.level') = ?")
+            conditions.append(f"{SEVERITY} = ?")
             params.append(filters.level.value)
+        if filters.high_severity:
+            conditions.append(HIGH_SEVERITY)
+        for field, value in ((PLATFORM, filters.platform), (SIGMA_STATUS, filters.sigma_status)):
+            if value and value.strip():
+                conditions.append(f"{field} = ?")
+                params.append(value.strip().lower())
+        if filters.attack_tag and filters.attack_tag.strip():
+            conditions.append("EXISTS (SELECT 1 FROM json_each(display.data, '$.attack_tags') WHERE value = ?)")
+            params.append(filters.attack_tag.strip().lower())
         if filters.starred:
             conditions.append("root.starred = 1")
         if filters.created_on is not None:
@@ -293,8 +312,8 @@ class RuleStore:
             params.append(day)
         where = " WHERE " + " AND ".join(conditions)
         today = datetime.now(UTC).date()
-        first_day = today - timedelta(days=13)
-        days = [first_day + timedelta(days=index) for index in range(14)]
+        first_day = today - timedelta(days=filters.activity_days - 1)
+        days = [first_day + timedelta(days=index) for index in range(filters.activity_days)]
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN")
             totals = {
@@ -303,13 +322,25 @@ class RuleStore:
                         WHERE root.deleted_at IS NULL GROUP BY {PROFILE_STATUS}"""
                 )
             }
-            activity = dict(connection.execute(
-                """
-                SELECT substr(created_at, 1, 10), count(*) FROM rules
-                WHERE deleted_at IS NULL AND created_at >= ? AND created_at < ? GROUP BY substr(created_at, 1, 10)
-                """,
-                (first_day.isoformat(), (today + timedelta(days=1)).isoformat()),
-            ).fetchall())
+            activity = {
+                row["date"]: RuleActivityDay.model_validate(dict(row))
+                for row in connection.execute(
+                    f"""
+                    SELECT substr(root.created_at, 1, 10) AS date, count(*) AS count,
+                        count(*) FILTER (WHERE {PROFILE_STATUS} = 'eligible') AS eligible,
+                        count(*) FILTER (WHERE {PROFILE_STATUS} IN ('excluded', 'invalid')) AS needs_attention,
+                        count(*) FILTER (WHERE {HIGH_SEVERITY}) AS high_severity
+                    {CURRENT_REVISIONS}
+                    WHERE root.deleted_at IS NULL AND root.created_at >= ? AND root.created_at < ?
+                    GROUP BY date
+                    """,
+                    (first_day.isoformat(), (today + timedelta(days=1)).isoformat()),
+                )
+            }
+            severity_totals = dict(connection.execute(
+                f"SELECT {SEVERITY}, count(*) {CURRENT_REVISIONS} WHERE root.deleted_at IS NULL GROUP BY {SEVERITY}"
+            ))
+            facets = read_facets(connection)
             matches = connection.execute(f"SELECT count(*) {CURRENT_REVISIONS}{where}", params).fetchone()[0]
             rows = connection.execute(
                 f"""
@@ -321,7 +352,9 @@ class RuleStore:
         counts = Counts(total=sum(totals.values()), **{value.value: totals.get(value.value, 0) for value in Outcome})
         return RulePage(
             items=[summary(row) for row in rows], counts=counts, matches=matches,
-            activity=[RuleActivityDay(date=day, count=activity.get(day.isoformat(), 0)) for day in days],
+            activity=[activity.get(day.isoformat()) or RuleActivityDay(date=day, count=0) for day in days],
+            severities={level: severity_totals.get(level.value, 0) for level in RuleLevel},
+            facets=facets,
         )
 
 
@@ -362,6 +395,42 @@ def populate_current_profile(connection: sqlite3.Connection) -> None:
         )
 
 
+def populate_display_metadata(connection: sqlite3.Connection) -> None:
+    rows = connection.execute(
+        """
+        SELECT rev.id, rev.yaml, (
+            SELECT metadata FROM corpus_sources WHERE revision_id = rev.id ORDER BY path, reported_commit LIMIT 1
+        ) AS corpus_metadata
+        FROM rule_revisions AS rev
+        """
+    )
+    for row in rows:
+        corpus = row["corpus_metadata"]
+        metadata = display_from_corpus(CorpusMetadata.model_validate_json(corpus)) if corpus else display_from_source(row["yaml"])
+        save_display_metadata(connection, row["id"], metadata)
+
+
+def save_display_metadata(connection: sqlite3.Connection, revision_id: str, metadata: RuleDisplayMetadata) -> None:
+    connection.execute(
+        "INSERT INTO rule_display_metadata (revision_id, data) VALUES (?, ?)",
+        (revision_id, metadata.model_dump_json()),
+    )
+
+
+def read_facets(connection: sqlite3.Connection) -> RuleFacets:
+    def values(field: str) -> list[str]:
+        return [row[0] for row in connection.execute(
+            f"SELECT DISTINCT {field} AS label {CURRENT_REVISIONS} "
+            "WHERE root.deleted_at IS NULL AND label IS NOT NULL ORDER BY label"
+        )]
+
+    tags = [row[0] for row in connection.execute(
+        f"""SELECT DISTINCT tag.value {CURRENT_REVISIONS} JOIN json_each(display.data, '$.attack_tags') AS tag
+            WHERE root.deleted_at IS NULL ORDER BY tag.value"""
+    )]
+    return RuleFacets(platforms=values(PLATFORM), sigma_statuses=values(SIGMA_STATUS), attack_tags=tags)
+
+
 def active_library_snapshot(connection: sqlite3.Connection) -> LibraryDeletionSnapshot:
     rows = connection.execute(
         f"""SELECT root.id, rev.id {LATEST_REVISIONS}
@@ -385,6 +454,7 @@ def now() -> str:
 
 def attach_import(
     connection: sqlite3.Connection, payload: RuleInput, validation: Validation, digest: str,
+    metadata: RuleDisplayMetadata | None = None,
 ) -> tuple[str, Literal["imported", "existing", "restored"]]:
     existing = connection.execute(
         "SELECT id, deleted_at FROM rules WHERE import_filename = ? AND import_sha256 = ?",
@@ -403,22 +473,25 @@ def attach_import(
         "INSERT INTO rules (id, created_at, import_filename, import_sha256) VALUES (?, ?, ?, ?)",
         (rule_id, created_at, payload.filename, digest),
     )
-    insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
+    insert_revision(connection, rule_id, 1, payload, validation, digest, created_at, metadata)
     return rule_id, "imported"
 
 
 def insert_revision(
     connection: sqlite3.Connection, rule_id: str, number: int, payload: RuleInput,
     validation: Validation, digest: str, saved_at: str,
+    metadata: RuleDisplayMetadata | None = None,
 ) -> None:
+    revision_id = str(uuid4())
     connection.execute(
         """
         INSERT INTO rule_revisions (id, rule_id, number, filename, yaml, sha256, saved_at, title, status, validation)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (str(uuid4()), rule_id, number, payload.filename, payload.yaml, digest, saved_at,
+        (revision_id, rule_id, number, payload.filename, payload.yaml, digest, saved_at,
          validation.title, validation.status.value, validation.model_dump_json()),
     )
+    save_display_metadata(connection, revision_id, metadata or display_from_source(payload.yaml))
 
 
 def current_row(connection: sqlite3.Connection, rule_id: str) -> sqlite3.Row | None:
@@ -440,6 +513,7 @@ def saved_revision(connection: sqlite3.Connection, rule_id: str, number: int) ->
         SELECT {SUMMARY_COLUMNS}, rev.yaml
         FROM rules AS root JOIN rule_revisions AS rev ON root.id = rev.rule_id
         {PROFILE_JOIN}
+        {DISPLAY_JOIN}
         WHERE root.id = ? AND rev.number = ?
         """,
         (rule_id, number),
@@ -456,6 +530,7 @@ def summary(row: sqlite3.Row) -> RuleSummary:
         starred=bool(row["starred"]),
         revision=RevisionIdentity(id=row["revision_id"], number=row["number"], saved_at=row["saved_at"]),
         validation=Validation.model_validate_json(row["validation"]),
+        metadata=RuleDisplayMetadata.model_validate_json(row["display_metadata"] or "{}"),
     )
 
 

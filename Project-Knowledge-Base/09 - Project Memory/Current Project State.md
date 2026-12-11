@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-11.** The workspace has Overview charts, a filterable Rule Library and an authoring and review Studio. It saves the browser's Light or Dark preference. Rules support persistent yellow stars, selection-based deletion, immutable versions, source-linked duplication, a condition view, Sysmon field mapping and offline ATT&CK tag review. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
+**As of 2026-12-11.** The workspace has source-backed Overview charts, Library filters based on saved revisions and a rule authoring and review Studio. It saves the browser's Light or Dark preference. Studio has YAML with Properties, dedicated Validation and Conditions views, immutable history and an annotated revision diff. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ tags:
 | GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |
 | Original live and formal experiments | Pending pilot | [[Testing Strategy]] |
 | Hardware and local model | Proposal 8 GB baseline and one 16 GB-class workstation observed. Actual inference and VM measurements pending. | [[AI Integration]] |
+
+The baseline implementation estimate is **13%** across 60 functional requirements. The current audit has three implemented, ten partial and 47 pending. Equal weighting and half credit for partials give eight requirement-equivalents out of 60. M01 has three implemented and two partial, or **80%** on the same basis. The module walkthrough tracks the extension requirements and formal acceptance separately. See [[Feature Map and Manual Test Guide]].
 
 Start a resumed session at [[Session Handover]]. The app entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] for setup, build and test commands.
 

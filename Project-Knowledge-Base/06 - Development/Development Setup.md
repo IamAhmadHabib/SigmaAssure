@@ -57,7 +57,7 @@ backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --
 
 Open the local [Overview](http://127.0.0.1:8000/) or go directly to [Rule Library](http://127.0.0.1:8000/#library) and [Rule Studio](http://127.0.0.1:8000/#studio). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
 
-Existing SQLite workspaces migrate to schema 6 on startup. Stars are stored with rule records, and saved views are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
+Existing SQLite workspaces migrate to schema 7 on startup and backfill display metadata for saved revisions. Stars are stored with rule records. Saved views and the Light or Dark preference are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
 
 Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
 

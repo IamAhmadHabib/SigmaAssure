@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Workspace redesign
+
+- Refreshed Overview, Rule Library, Rule Studio and the revision diff in Light and Dark.
+- Added real 7-, 14- and 30-day charts, validation and severity drill-downs, and revision-backed platform, Sigma status and ATT&CK facets. Schema 7 backfills the metadata and preserves previous evidence.
+- Gave YAML the main Studio pane alongside Properties. Added the Windows logo for Windows rules. Validation and the interactive condition tree have dedicated tabs. See ADR-021 in [[Architecture Decision Records]].
+
 ## 2026-12-11 · Windows process-creation profile v4
 
 - Added `base64offset|contains` and `fieldref` to M01 static eligibility.

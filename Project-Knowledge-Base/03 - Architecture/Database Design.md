@@ -50,6 +50,10 @@ The [store](../../backend/store.py) acquires a write lock before reading the sch
 
 [Migration 006](../../backend/migrations/006_rule_profile_validations.sql) adds `rule_profile_validations` by revision UUID and profile version. On startup the store checks already saved source against the active profile when its assessment is missing. The transaction preserves every rule and revision record and adds versioned assessment rows. Subsequent startups reuse those rows. Library filtering and counts use the active assessment. Revision History and Compare retain the validation at save. Allow startup to complete before opening a migrated preview with a large library. See ADR-017 in [[Architecture Decision Records]] and [[API Architecture]].
 
-Profile v4 reuses schema 6. Older assessments remain under their own profile keys and the active lookup uses v4 after reassessment. See ADR-020 in [[Architecture Decision Records]].
+Profile v4 keeps the schema 6 assessment design. Older assessments remain under their own profile keys and the active lookup uses v4 after reassessment. See ADR-020 in [[Architecture Decision Records]].
 
 Full-library deletion uses the existing rule-level timestamps and retains source, assessments and provenance. The atomic fingerprint check covers active rule membership and each latest revision UUID. See ADR-018 in [[Architecture Decision Records]].
+
+## Implemented schema version 7
+
+[Migration 007](../../backend/migrations/007_rule_display_metadata.sql) adds one derived display record per revision UUID. It stores normalized platform, Sigma status and declared ATT&CK tags for Library facets and Studio properties. Startup backfills legacy revisions from recorded corpus metadata where available and otherwise uses bounded parsing of the exact saved YAML. New revision writes save their display metadata in the same transaction. The migration preserves the original rule and revision records, source hashes, provenance and versioned validation assessments. See ADR-021 in [[Architecture Decision Records]] and [[API Architecture]].

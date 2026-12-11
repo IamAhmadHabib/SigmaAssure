@@ -11,6 +11,10 @@ export type RuleQuery = {
   status?: Outcome
   origin?: RuleOrigin
   level?: RuleLevel
+  high_severity?: boolean
+  platform?: string
+  sigma_status?: string
+  attack_tag?: string
   sort?: RuleSort
   starred?: boolean
   needs_attention?: boolean
@@ -91,6 +95,7 @@ export interface RuleSummary {
   starred: boolean
   revision: RevisionIdentity
   validation: Validation
+  metadata?: { platform: string | null; sigma_status: string | null; attack_tags: string[] }
 }
 
 export type RuleDetail = RuleSummary & {
@@ -100,8 +105,15 @@ export type RuleDetail = RuleSummary & {
   deleted_at: string | null
 }
 export type Counts = Record<Outcome | 'total', number>
-export type ActivityDay = { date: string; count: number }
-export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number; activity: ActivityDay[] }
+export type ActivityDay = { date: string; count: number; eligible: number; needs_attention: number; high_severity: number }
+export type RulePage = {
+  items: RuleSummary[]
+  counts: Counts
+  matches: number
+  activity: ActivityDay[]
+  severities?: Record<RuleLevel, number>
+  facets?: { platforms: string[]; sigma_statuses: string[]; attack_tags: string[] }
+}
 export type LibraryDeletionSnapshot = { total: number; fingerprint: string }
 export type CorpusMetadata = {
   sigma_id: string | null
@@ -175,10 +187,11 @@ export function ruleParams(filters: RuleQuery) {
 }
 
 export const api = {
-  list(filters: RuleQuery, limit: number, offset: number, signal: AbortSignal) {
+  list(filters: RuleQuery, limit: number, offset: number, signal: AbortSignal, activityDays = 14) {
     const params = ruleParams(filters)
     params.set('limit', String(limit))
     params.set('offset', String(offset))
+    if (activityDays !== 14) params.set('activity_days', String(activityDays))
     return request<RulePage>('/rules?' + params, { signal })
   },
   rule: (id: string, signal: AbortSignal) => request<RuleDetail>('/rules/' + id, { signal }),

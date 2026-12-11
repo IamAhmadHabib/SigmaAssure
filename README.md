@@ -1,6 +1,6 @@
 # SigmaAssure
 
-SigmaAssure is a local workbench for authoring and reviewing Sigma detection rules. The Overview charts library activity and validation coverage. The Rule Library supports server-side filters, saved views, starred rules and JSON review export. Rule Studio shows YAML, validation, conditions, immutable history and side-by-side version differences.
+SigmaAssure is a local workbench for authoring and reviewing Sigma detection rules in Light or Dark. Overview charts library activity, validation coverage and severity. The Rule Library supports server-side filters, saved views, starred rules and JSON review export. Rule Studio places saved YAML alongside its properties and provides dedicated validation, a clickable condition tree and side-by-side revision comparison.
 
 ## Run the application
 
@@ -18,7 +18,7 @@ Open the local [Overview](http://127.0.0.1:8000/) for library metrics. Go to **R
 
 In the Library, choose **Import folder → Choose folder** to validate YAML rules in a local SigmaHQ rules directory and its subfolders. The progress bar shows files processed and percentage complete. The report shows **Passed**, **Outside profile** and **Failed**, with diagnostics and links to original revisions. **Download report** saves the results as JSON. The v4 static profile adds `base64offset|contains` and `fieldref`. [Folder import walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#bulk-import-from-sigmahq>)
 
-In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** creates a separately identified rule from the selected revision and links to its source. Use **History** to open an older revision and **Compare revisions** to see YAML changes. The API docs are at [the local reference](http://127.0.0.1:8000/docs).
+In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** creates a separately identified rule from the selected revision and links to its source. Use **History** to open an older revision and **Compare revisions** to see YAML changes. Choose **Only changed lines** to collapse unchanged context. [Local API reference](http://127.0.0.1:8000/docs)
 
 Use **Validation** on a saved revision, or expand **Field mapping and ATT&CK** after validating a draft. The review shows declared fields against Sysmon Process Create and checks technique tags against the bundled Enterprise ATT&CK release. [Studio walkthrough](<Project-Knowledge-Base/04 - Modules/Rule Engineering Studio.md>)
 

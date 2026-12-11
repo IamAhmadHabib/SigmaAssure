@@ -69,8 +69,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
 
   function go(href: string) { window.location.hash = href }
 
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark'
+  function changeTheme(next: Theme) {
     applyTheme(next, true)
     setTheme(next)
   }
@@ -180,7 +179,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     <a href="#main" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className="sidebar" aria-label="Workspace navigation">
       <a className="brand" href="#overview" aria-label="SigmaAssure home"><span className="brand-mark" aria-hidden="true">Σ</span>
-        <strong>SigmaAssure</strong>
+        <span className="brand-copy"><strong>SigmaAssure</strong><small>Local workspace</small></span>
       </a>
       <button type="button" className="sidebar-search" onClick={() => setPaletteOpen(true)}>
         <Search size={15} aria-hidden="true" /><span>Search workspace</span><kbd>Ctrl K</kbd>
@@ -211,11 +210,14 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       <header className="topbar">
         <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={13} aria-hidden="true" /><strong>{title}</strong></div>
         <div className="actions topbar-actions">
-          <button type="button" className="button ghost theme-toggle" onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-          </button>
+          <div className="theme-switch" role="group" aria-label="Color theme">
+            <button type="button" aria-pressed={theme === 'light'} aria-label="Switch to light mode" onClick={() => changeTheme('light')}>
+              <Sun size={15} aria-hidden="true" /><span>Light</span>
+            </button>
+            <button type="button" aria-pressed={theme === 'dark'} aria-label="Switch to dark mode" onClick={() => changeTheme('dark')}>
+              <Moon size={15} aria-hidden="true" /><span>Dark</span>
+            </button>
+          </div>
           <button type="button" className="button ghost top-command" onClick={() => setPaletteOpen(true)}>
             <Command size={15} aria-hidden="true" /> Commands
           </button>

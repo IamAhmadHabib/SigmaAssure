@@ -73,7 +73,7 @@ ADR-013 updates the initial theme and palette.
 
 ## ADR-013 Light default and cobalt palette
 
-**2026-12-11 · Implemented at the user's request.** Start in Light when the browser has no valid saved preference. Persist an explicit Light or Dark choice in the current browser and apply it before rendering the app. Use cobalt for primary actions and chart highlights in both themes. In Dark, use the requested #090909 sidebar and #111114 dashboard background. See [[Frontend Architecture]] and [[Test Cases]].
+**2026-12-11 · Implemented at the user's request.** Start in Light when the browser has no valid saved preference. Persist an explicit Light or Dark choice in the current browser and apply it before rendering the app. Use cobalt for primary actions and chart highlights in both themes. The original Dark palette used #090909 in the sidebar and #111114 in the dashboard. ADR-021 records the later palette revision. See [[Frontend Architecture]] and [[Test Cases]].
 
 ## ADR-014 Offline field and ATT&CK review
 
@@ -102,3 +102,9 @@ ADR-013 updates the initial theme and palette.
 ## ADR-020 Extend M01 eligibility to Base64 substrings and field references
 
 **2026-12-11 · Implemented at the user's request.** Set the active static profile to `windows-process-creation-v4` and admit the exact `base64offset|contains` and `fieldref` chains. Use pySigma to validate modifier inputs and retain the source expression in Conditions. Reuse versioned assessment rows from ADR-017 so earlier evidence and source identities stay available. M02 and M09 still require results for controlled event inputs and a pinned mapping. See [[Test Cases]], [[Functional Requirements]] and [[References]].
+
+## ADR-021 Reference-led workspace and revision metadata
+
+**2026-12-11 · Implemented at the user's request.** Build the Light baseline from the team references before tuning the Dark palette. Use saved rule counts and creation dates for Overview. Read normalized platform, Sigma status and ATT&CK tags from a derived record keyed by exact revision UUID, with the active Library projecting latest revisions. Backfill at schema 7 startup and write the derived row in the revision transaction. This provides facets without reparsing archived YAML for each page and preserves the original source and evidence.
+
+The team chose a dedicated YAML pane beside Properties, a Windows logo for Windows rules, and separate tabs for Validation and Conditions. Start in Light and persist the selected theme as established in ADR-013. The final layout, migrations and verification are recorded in [[Frontend Architecture]], [[Database Design]] and [[Test Cases]].

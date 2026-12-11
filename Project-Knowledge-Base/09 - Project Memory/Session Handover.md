@@ -9,6 +9,16 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Reference-led workspace and module status
+
+**Current implementation.** Overview has 7-, 14- and 30-day activity, coverage and severity charts. Library has combined metadata filters and numbered pages. Studio shows wide YAML with Properties and a Windows platform logo. Validation and Conditions open in their own tabs. Comparison can collapse unchanged context. See ADR-021, [[Frontend Architecture]] and [[Rule Engineering Studio]].
+
+**Changed paths.** [Overview](../../frontend/src/LibraryOverview.tsx), [Library](../../frontend/src/RuleLibrary.tsx), [Studio](../../frontend/src/RuleStudio.tsx), [workspace CSS](../../frontend/src/workspace-panels.css), [rule metadata](../../backend/rule_metadata.py) and [migration 007](../../backend/migrations/007_rule_display_metadata.sql). The v4 profile and original rule sources retain their prior validation semantics.
+
+**Verified.** Chrome 153 checked both themes with a disposable pinned-corpus copy and read-only smoke checks on local ports 8000 and 8766. Verified backups and SHA-256 fingerprints of the rule, revision, provenance and assessment tables through schema 7. See [[Test Cases]] for counts, the viewport checks and local evidence names.
+
+**Next.** M01 is 80% by the five-requirement audit. Verify folder identity against a pinned manifest for FR-01.1, then join pinned matcher load statuses to exact saved revisions for FR-01.4. The full SRS baseline estimate is 13%. See [[Current Project State]], [[Feature Map and Manual Test Guide]] and [[Pending Tasks]].
+
 ## 2026-12-11 · M01 profile v4
 
 **Current implementation.** The static profile is `windows-process-creation-v4` and adds `base64offset|contains` and `fieldref` through the existing parser and eligibility pipeline. Versioned assessments and original revisions remain available. See [the validator](../../backend/validation.py), [the profile identifier](../../backend/models.py), ADR-020 and [[Functional Requirements]].

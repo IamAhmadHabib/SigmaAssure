@@ -31,7 +31,7 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | POST /api/rules | Same JSON input | 201 for a new import. 200 for an exact original filename/content retry, even after editing. A deleted import reuses its identity and returns `restored: true` on restoration. |
 | POST /api/rules/import-folder | JSON `files` maps 1–24 folder-relative YAML paths to UTF-8 text. Optional `reported_commit` is 40 hexadecimal characters. | 200 with `profile_version`, normalized `reported_commit` and ordered `items`. Items include validation status, diagnostics, metadata, SHA-256, rule and original revision UUIDs, and disposition. |
 | POST /api/rules/create | JSON filename and yaml, with optional request_id UUID | 201 for a new authored rule. An exact request retry returns 200. A reused key with different content returns 409. |
-| GET /api/rules | Optional q, status, level, origin, starred, needs_attention, created_on, sort, limit and offset | Latest-revision page for active rules, filtered match count, current profile totals and 14 UTC creation buckets |
+| GET /api/rules | Optional `q`, `status`, `level`, `high_severity`, `platform`, `sigma_status`, `attack_tag`, `origin`, `starred`, `needs_attention`, `created_on`, `sort`, `limit`, `offset` and `activity_days` | Active latest-revision page, filtered match count, global validation and severity totals, available facets and UTC creation buckets |
 | GET /api/rules/delete-all | Active-library preview | Uncached active count and a SHA-256 fingerprint of the ordered active rule and latest revision IDs. |
 | POST /api/rules/delete-all | JSON `fingerprint` from the confirmation preview | 204 for confirmed deletion of the complete active library. 409 if the active set or a latest revision changed. The check and soft deletion share one transaction. |
 | GET /api/rules/{rule_id} | Internal UUID | Latest revision, raw YAML and deletion timestamp when present, or 404 |
@@ -53,7 +53,11 @@ Health, draft validation and folder results expose the active profile `windows-p
 
 Studio authoring returns 422 with structured validation when the YAML or Sigma check fails. Sigma-valid rules outside the supported profile remain marked Outside profile. Imports retain their original filename/hash identity. The library reads the latest revision after a repeated import, and the original file remains available in revision 1. New saves and no-ops return the rule UUID, origin, revision UUID, revision number and saved timestamp.
 
-Search matches title, filename and Sigma ID. Filters and stable sort are applied before paging. The global activity series counts active rules by their original UTC creation date from the same read transaction. Duplicates record the immutable parent revision with revision 1 of the new rule. The condition route reads the saved source and never alters it. See [[Backend Architecture]] and [[Rule Engineering Studio]].
+Search matches title, filename and Sigma ID. Filters and stable sort are applied before paging. `high_severity=true` selects high and critical severity. Platform, Sigma status and ATT&CK tag filters match normalized values from the latest revision, including the `attack.` prefix for tags. Rule summaries and details expose `metadata.platform`, `metadata.sigma_status` and `metadata.attack_tags` for the exact revision returned. `facets` lists values from the active library, and `severities` includes the count for each defined Sigma level.
+
+The global activity series defaults to 14 days. Pass `activity_days` between 1 and 30 to change the window. Each bucket includes `count`, `eligible`, `needs_attention` and `high_severity` for active rules grouped by their original UTC creation date and evaluated at their latest revision. The aggregates and the page use the same read transaction. See [[Frontend Architecture]] and [[Database Design]].
+
+Duplicates record the immutable parent revision with revision 1 of the new rule. The condition route reads the saved source and never alters it. See [[Backend Architecture]] and [[Rule Engineering Studio]].
 
 Deletion filters active library queries and keeps direct detail and revision reads available for provenance. Edits, new duplicates and star changes on a deleted rule return a conflict. Reimporting the exact original restores its entry without creating another revision or restoring its star.
 

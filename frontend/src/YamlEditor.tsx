@@ -9,8 +9,8 @@ import { useEffect, useRef } from 'react'
 const externalUpdate = Annotation.define<boolean>()
 const yamlColors = HighlightStyle.define([
   { tag: [tags.propertyName, tags.attributeName], color: 'var(--accent-ink)' },
-  { tag: [tags.string, tags.special(tags.string)], color: 'var(--subtle)' },
-  { tag: [tags.number, tags.bool, tags.null], color: 'var(--ink)' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--code-string)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'var(--code-number)' },
   { tag: [tags.comment, tags.meta], color: 'var(--muted)' },
   { tag: [tags.invalid], color: 'var(--error-ink)', textDecoration: 'underline' },
 ])
