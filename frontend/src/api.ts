@@ -96,6 +96,7 @@ export interface RuleSummary {
 export type RuleDetail = RuleSummary & {
   yaml: string
   derived_from: { rule_id: string; revision_id: string; revision_number: number } | null
+  deleted_at: string | null
 }
 export type Counts = Record<Outcome | 'total', number>
 export type ActivityDay = { date: string; count: number }
@@ -109,7 +110,7 @@ export type RuleLogic = {
 }
 type RevisionPage = { items: RevisionSummary[]; total: number }
 type RuleInput = { filename: string; yaml: string }
-type RuleWrite = { created: boolean; rule: RuleDetail }
+export type RuleWrite = { created: boolean; restored: boolean; rule: RuleDetail }
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly validation?: Validation) {
@@ -135,6 +136,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       ? detail.map(item => item.msg).join(' ') : ''
     throw new ApiError(message || 'SigmaAssure could not complete the request.', response.status)
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -158,6 +160,9 @@ export const api = {
     return request<RulePage>('/rules?' + params, { signal })
   },
   rule: (id: string, signal: AbortSignal) => request<RuleDetail>('/rules/' + id, { signal }),
+  deleteRules: (selection: RuleSummary[]) => request<void>('/rules/delete', json({
+    base_revisions: Object.fromEntries(selection.map(rule => [rule.id, rule.revision.id])),
+  })),
   star: (id: string, starred: boolean) => request<{ starred: boolean }>('/rules/' + id + '/star', json({ starred }, 'PUT')),
   validate: (input: RuleInput) => request<Validation>('/rules/validate', json(input)),
   importRule: (input: RuleInput) => request<RuleWrite>('/rules', json(input)),

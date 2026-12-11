@@ -1,0 +1,84 @@
+---
+status: current
+last-updated: 2026-12-11
+tags:
+  - sigmaassure
+  - testing
+  - traceability
+---
+
+# Feature Map and Manual Test Guide
+
+Open the workspace in Chrome. Use [[Development Setup]] if the server is stopped. For edits and deletion, create or import a disposable rule so you can compare results without modifying project originals. [Local SigmaAssure workspace](http://127.0.0.1:8000/)
+
+## Module progress
+
+The progress counts use the five baseline functional requirements for each module in SRS §4.1–4.12. **Implemented** means the current product exposes the requirement in the supported profile. **Partial** means a runnable part contributes to that requirement. **Pending** means the requirement has no runnable implementation. These counts describe feature coverage. Formal acceptance and the seven extension requirements in §4.13 are tracked separately. See [[Module Overview]], [[Functional Requirements]] and [[Test Cases]].
+
+| Module | Progress against five baseline requirements | What you can test |
+| --- | --- | --- |
+| **M01 · Rule Corpus Loader and Eligibility Checker** | **2 implemented, 3 partial.** FR-01.2–01.3 cover pySigma parsing and initial profile screening. FR-01.1, 01.4 and 01.5 have single-file intake, lookup and outcome summaries. Pinned directory imports and complete corpus reports are pending. | Run [imports and validation](#imports-and-validation), then search, filter and export in the Library. |
+| **M02 · Sigma IR and Formal Relationship Engine** | **1 partial, 4 pending.** FR-02.1 has a typed read-only tree for supported rules. Z3 relations, models and evaluator agreement are pending. | Open **Conditions** and check the operator and selector tree using [rule authoring and history](#rule-authoring-and-history). |
+| **M03 · Windows Lab and Execution Controller** | **5 pending.** The product has no guest controller or reset and run records. | No current UI test. Acceptance needs a controlled benign run with recorded guest setup, cleanup and cancellation. |
+| **M04 · Sysmon Telemetry and Run Attribution** | **5 pending.** Studio field review uses a static Sysmon reference under FR-EX.02. Event capture, attribution and EVTX storage are pending. | Check the reference paths in [field mapping and ATT&CK](#field-mapping-and-attck). Actual telemetry and attribution require recorded guest data. |
+| **M05 · Procedure Manifests and Behavioral Oracle Framework** | **5 pending.** Managed manifests and independent behavior checks remain planned. | No current UI test. Acceptance needs labeled benign examples with verified, missing and stale observations. |
+| **M06 · Mutation Operators and Dependency Model** | **5 pending.** The product has no candidate model or dependency engine. | No current UI test. |
+| **M07 · Bounded Search and Budget Controller** | **5 pending.** The product has no experiment queue or search budget. | No current UI test. |
+| **M08 · Witness Reduction and Minimality Assessment** | **5 pending.** The product has no reduction engine or minimality output. | No current UI test. |
+| **M09 · Chainsaw Detection and Collateral Analysis** | **5 pending.** Pinned Chainsaw matching and attributable event reports remain planned. The earlier synthetic demo is historical. | No current matcher test in the app. **Validation** checks rule source and schema compatibility. |
+| **M10 · Evidence Repository and Backend API** | **4 partial, 1 pending.** FR-10.1, 10.2, 10.4 and 10.5 have a typed rule API, transactional SQLite storage, source hashes and revision provenance. The complete experiment evidence schema, artifacts and run recovery are pending. | Verify [local API and persistence](#local-api-and-persistence), including links to original and deleted revisions. |
+| **M11 · Dashboard and Evidence Report Generator** | **3 partial, 2 pending.** FR-11.1, 11.3 and 11.4 have Overview, Library and Studio, validation diagnostics and JSON rule metadata export. Experiment views, evidence reports and PDF export are pending. | Run all of the Library, Overview, Studio, theme and navigation checks below. |
+| **M12 · Benchmark Evaluation and Reproducibility Pipeline** | **5 pending.** Application regression tests and a versioned knowledge base support later reproducibility. The frozen benchmark, live measurements and reruns are pending. | Run the application and vault checks under [automated verification](#automated-verification). |
+
+FR-EX.01 has the manual authoring and revision workflow. FR-EX.02 has static source, schema, condition and catalog checks. FR-EX.03 through FR-EX.07 still need product or formal scope work. See [[Rule Engineering Studio]], [[AI Integration]] and [[Change Assessment]].
+
+## Imports and validation
+
+1. Open **Rule Library → Import → Choose a file** and select [the bundled lab rule](../../fixtures/rules/lab-inventory-downloads.yml). In the dialog set **Filename** to `manual-qa-inventory.yml` and keep the contents as uploaded. **Validate** should report YAML, Sigma and profile passes. **Import rule** opens the saved record. File drop and pasted YAML use the same editor. **Open sample rule** opens the bundled example from the command palette and applicable empty states.
+2. Repeat with the same filename and source. The existing rule opens with the same local identity and history. Importing changed content under a new filename gives you a separate record.
+3. Use **Import** again and paste `title: [broken` under `manual-qa-invalid.yml`. **Validate** should report a YAML error with a location. The import path can deliberately retain the invalid source for later repair. **New rule** and **Edit YAML** require YAML and Sigma to pass before saving.
+4. Import a fresh copy of the sample under another filename. In the editor change `category: process_creation` to `category: file_event`. **Validate** should pass YAML and Sigma and report **Outside profile**. Library validation filters distinguish this record from **Invalid**. Specific failure reasons appear in **Validation**.
+
+## Rule authoring and history
+
+1. Choose **New rule**, give it a unique title and filename, and validate the scaffold. **Save rule** becomes enabled after YAML and Sigma pass. Edit a character and confirm the previous preview stops enabling Save until you validate again.
+2. Open the imported `manual-qa-inventory.yml` record. In **Conditions**, the bundled rule's root is **AND**. Open the `executable` and `downloads` selectors and inspect their fields. **YAML** provides copy and download of the saved source. **Properties** shows the rule's origin, severity, profile, Sigma ID and source SHA-256.
+3. Choose **Edit YAML**, change `level: low` to `level: high`, then **Validate → Save revision**. In **History** open **Revision 1** and verify it still shows `level: low`. Choose **Compare revisions** and check the old value on the left and the updated value on the right. If you save more revisions, the comparison's two number fields can select other pairs.
+4. On Revision 1, choose **Duplicate**. The copy opens with a new Sigma ID and **Copied from → Source revision 1**. Open the source link and check the old contents. When two editors start from the same base, saving one makes a different save from the other a conflict and keeps its draft available.
+
+## Field mapping and ATT&CK
+
+1. In **Validation** on a saved sample rule, check **Field mapping**. Both original selectors refer to one distinct `Image` field. The report lists the selector names, Sysmon Event ID 1 and the corresponding XML path.
+2. Edit a disposable rule, adding `LocalInventoryField: sample` inside one selector. It should show **Unmapped** in the draft's **Field mapping and ATT&CK** disclosure. Use `image` with lowercase casing to see the `Image` hint. The mapping review describes the field schema. A guest capture is required to establish actual field availability.
+3. Add the top-level line `tags: [attack.t1082, attack.t9999]`, then validate. **ATT&CK tags** should show an **Active** technique and an **Unknown ID** against **Enterprise 20.1**. Remove the unknown tag, validate again and check that its warning disappears from the draft. Saving a new revision preserves the prior revision's original source.
+
+## Library, charts and navigation
+
+1. Search by title, filename or Sigma ID. Combine validation, severity and origin filters and change **Sort rules**. Use page arrows when more than 15 rules match. **Clear filters** returns the unfiltered view within the current Library context.
+2. Use **Save view** to name a filter combination. Open the named view from the sidebar and reload. It should retain the filters and sort in the same browser. **Remove view** deletes the saved filter preset. Select one or more rows and use **Export … selected** to download a JSON file with rule IDs, revision and SHA-256 metadata.
+3. On **Overview**, check the current rule count, validation coverage, rules needing attention and recent rules. Switch **7d** and **14d**, choose an activity bar and click its date badge to open the UTC creation-date filter. Click a validation legend entry to open that outcome filter.
+4. Press **Ctrl+K** or **⌘K** to open the command palette. Search for a rule or command and use arrow keys and **Enter**. Use the header theme switch, reload, and verify that your choice persists in that browser. On a narrow viewport, verify the navigation, table actions and comparison panes are still reachable.
+
+## Stars and deletion
+
+1. Click the star on a disposable rule's Library row. It fills yellow and the rule appears under **Starred rules**. Reload, test the Light and Dark themes, and verify the star remains yellow in the Library and Studio. Click again to clear the star.
+2. In the Library, check the box on the left of the disposable rule's row. **Delete 1 selected** appears beside **Export 1 selected**. Clear the checkbox to confirm both actions disappear. Select the rule again, open deletion, and choose **Cancel** first. Reopen the confirmation and choose **Delete rule**. For multiple checked rows, the confirmation names the full selection.
+3. Reload. The rule should disappear from the active Library, Starred rules, command search, and Overview counts. The old Studio link still opens its revisions in read-only mode. A remaining duplicate can still follow its source link.
+4. To restore a deleted import, import the exact original bytes using the same original filename. Its UUID and history return, with the star cleared. For the example above, pick the bundled file again and enter `manual-qa-inventory.yml`. The current app supports reimport recovery for imported rules.
+
+## Local API and persistence
+
+Open the [API reference](http://127.0.0.1:8000/docs). Use **Try it out** on `GET /api/health` for service status and on `GET /api/rules` to inspect filters, counts and paging. Copy the local UUID from the Studio URL for the rule-detail, history, logic and review GET endpoints. Compare rule IDs, exact YAML and hashes before and after a reload. An older revision keeps its own fields and tags. The API and frontend are served locally by FastAPI.
+
+## Automated verification
+
+Run these from the repository root after [[Development Setup]].
+
+```powershell
+backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v
+npm.cmd --prefix frontend run build
+backend/.venv/Scripts/python.exe -B scripts/validate_knowledge_base.py
+backend/.venv/Scripts/python.exe -B -m unittest discover -s scripts -p 'test_*.py'
+```
+
+Use [[Test Cases]] for the recorded browser and backend results and [[Session Handover]] for the current build. Keep the guide in sync when a requirement gains a runnable entry point.

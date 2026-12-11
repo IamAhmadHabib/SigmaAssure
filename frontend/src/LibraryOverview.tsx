@@ -56,7 +56,7 @@ export function Dashboard({ refresh, onNew, onImport, onSample, onStar, pendingS
       <button className="button secondary" type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>
     </div> : <>
       <section className="stats panel" aria-label="Rule totals" aria-busy={loading}>
-        <Metric label="Saved rules" value={counts?.total} detail="All rule records" icon={Database} href="#library" />
+        <Metric label="Saved rules" value={counts?.total} detail="Active library rules" icon={Database} href="#library" />
         <Metric label="Profile ready" value={counts?.eligible} detail="Passed all three checks" icon={ShieldCheck}
           href={libraryHref({ status: 'eligible' })} />
         <Metric label="Needs attention" value={attention} detail="Invalid or outside profile" icon={CircleAlert}

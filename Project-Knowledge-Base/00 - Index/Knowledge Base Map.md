@@ -67,6 +67,7 @@ tags:
 
 ## Testing
 
+- [[Feature Map and Manual Test Guide]]
 - [[Test Cases]]
 - [[Testing Strategy]]
 

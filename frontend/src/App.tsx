@@ -4,10 +4,11 @@ import {
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
-import type { RuleDetail, RuleQuery, RuleSummary } from './api'
+import type { RuleDetail, RuleQuery, RuleSummary, RuleWrite } from './api'
 import { CommandPalette } from './CommandPalette'
 import type { CommandItem } from './CommandPalette'
 import { Dashboard } from './LibraryOverview'
+import { RuleDeleteDialog } from './RuleDeleteDialog'
 import { RuleLibrary } from './RuleLibrary'
 import type { EditorMode } from './RuleEditorDialog'
 import { applyTheme, libraryHref, parseRoute, readViews, studioHref, writeViews } from './workspace'
@@ -16,7 +17,7 @@ import type { Theme } from './workspace'
 const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const RuleStudio = lazy(() => import('./RuleStudio'))
-type Modal = EditorMode | { kind: 'compare'; rule: RuleDetail; before: number }
+type Modal = EditorMode | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; rules: RuleSummary[] }
 
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const main = useRef<HTMLElement>(null)
@@ -127,11 +128,29 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     go(studioHref(rule.id))
   }
 
-  function onSaved(rule: RuleDetail, created: boolean) {
+  function clearStarOverrides(ids: string[]) {
+    setStarOverrides(current => {
+      const next = new Map(current)
+      for (const id of ids) next.delete(id)
+      return next
+    })
+  }
+
+  function onDeleted(ids: string[]) {
+    setModal(null)
+    clearStarOverrides(ids)
+    setRefresh(value => value + 1)
+    setAnnouncement({ message: ids.length === 1 ? 'Rule deleted.' : ids.length + ' rules deleted.' })
+    window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }))
+  }
+
+  function onSaved({ rule, created, restored }: RuleWrite) {
     const kind = modal?.kind
     setModal(null)
+    if (restored) clearStarOverrides([rule.id])
     const message = kind === 'edit' ? 'Revision ' + rule.revision.number + (created ? ' saved.' : ' is already saved.')
-      : kind === 'create' ? 'Rule saved.' : created ? 'Rule imported.' : 'Existing rule opened.'
+      : kind === 'create' ? 'Rule saved.' : restored ? 'Rule restored to the library.'
+        : created ? 'Rule imported.' : 'Existing rule opened.'
     visitSaved(rule, message)
   }
 
@@ -149,6 +168,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const onNew = () => openModal({ kind: 'create' })
   const onImport = () => openModal({ kind: 'import' })
   const onSample = () => openModal({ kind: 'sample' })
+  const onDelete = (rules: RuleSummary[]) => openModal({ kind: 'delete', rules })
 
   return <div className="app-shell">
     <a href="#main" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
@@ -194,7 +214,8 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       {route.page === 'overview' && <Dashboard refresh={refresh} onNew={onNew} onImport={onImport} onSample={onSample} {...stars} />}
       {route.page === 'library' && <RuleLibrary key={hash} refresh={refresh} title={title} starredOnly={route.starred}
         initialQuery={savedView?.query ?? { ...route.query, starred: route.starred || route.query.starred }} savedView={savedView}
-        onSaveView={saveView} onRemoveView={removeView} onNew={onNew} onImport={onImport} onSample={onSample} {...stars} />}
+        onSaveView={saveView} onRemoveView={removeView} onNew={onNew} onImport={onImport} onSample={onSample}
+        onDelete={onDelete} {...stars} />}
       {route.page === 'studio' && <Suspense fallback={<p className="page status-line" role="status">Loading Rule Studio…</p>}>
         <RuleStudio key={hash} ruleId={route.ruleId} revision={route.revision} refresh={refresh} onNew={onNew} onImport={onImport}
           onSample={onSample} onEdit={rule => openModal({ kind: 'edit', rule })}
@@ -208,7 +229,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       <button className="icon-button" type="button" onClick={() => setAnnouncement(undefined)} aria-label="Dismiss message"><X size={15} /></button>
     </div>}
     {paletteOpen && <CommandPalette items={commands} onOpenRule={rule => go(studioHref(rule.id))} onClose={() => setPaletteOpen(false)} />}
-    {modal && <Suspense fallback={<div className="toast" role="status"><LoaderCircle size={16} className="spin" /> Loading editor…</div>}>
+    {modal?.kind === 'delete' && <RuleDeleteDialog rules={modal.rules} onClose={() => setModal(null)}
+      onDeleted={onDeleted} onConflict={() => setRefresh(value => value + 1)} />}
+    {modal && modal.kind !== 'delete' && <Suspense fallback={<div className="toast" role="status"><LoaderCircle size={16} className="spin" /> Loading editor…</div>}>
       {modal.kind === 'compare' ? <RevisionCompareDialog rule={modal.rule} initialBefore={modal.before} onClose={() => setModal(null)} />
         : <RuleEditorDialog mode={modal} onClose={() => setModal(null)} onSaved={onSaved}
           onConflict={() => setRefresh(value => value + 1)} />}

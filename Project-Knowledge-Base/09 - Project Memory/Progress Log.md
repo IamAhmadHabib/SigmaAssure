@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Selection-based deletion and module walkthrough
+
+- Added a single Delete action beside Export when rules are checked. The API verifies the entire selection before removing it from active views, so a stale revision preserves the whole selection. Existing revision links keep their source and hashes. See ADR-015 and [[Database Design]].
+- Changed stars to yellow and compared the current feature set against the 12 baseline SRS modules. See [[Feature Map and Manual Test Guide]] and [[Test Cases]].
+
 ## 2026-12-11 · Static rule review
 
 - Implemented field mapping and ATT&CK tag diagnostics for an exact draft or saved revision. Syntax and structure still govern saving. See ADR-014 and [[Rule Engineering Studio]].

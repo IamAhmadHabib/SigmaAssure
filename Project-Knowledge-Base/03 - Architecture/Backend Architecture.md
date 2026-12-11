@@ -30,3 +30,5 @@ Authoring and editing use the same validation pipeline as import. A save reruns 
 ## Implemented field and ATT&CK review
 
 [Rule review](../../backend/rule_review.py) shares the bounded parser and structural validation. It uses the declared selector fields without copying their values into the review. The local mapping resolves the supported Sysmon Process Create event fields, suggests canonical casing and reports missing paths. ATT&CK checks use a compact offline Enterprise catalog with active and historical technique states. Preview and saved-revision review read source on demand and need no new schema or external call. See ADR-014 in [[Architecture Decision Records]] and the pinned sources in [[References]].
+
+The store checks all selected base revisions, records deletion and clears their stars in one SQLite write transaction. Active list queries filter deleted rules before sorting and paging. Revision reads resolve retained history. Editing and creating a duplicate require an active source. See ADR-015 and [[Database Design]].

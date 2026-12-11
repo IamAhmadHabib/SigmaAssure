@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-11.** SigmaAssure opens in Light for a new browser and saves the user's Light or Dark preference. The workspace has Overview charts, a filterable Rule Library and an authoring and review Studio. Rules support persistent stars, immutable versions, source-linked duplication, a condition view, Sysmon field mapping and offline ATT&CK tag review. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
+**As of 2026-12-11.** The workspace has Overview charts, a filterable Rule Library and an authoring and review Studio. It saves the browser's Light or Dark preference. Rules support persistent yellow stars, selection-based deletion, immutable versions, source-linked duplication, a condition view, Sysmon field mapping and offline ATT&CK tag review. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |
@@ -22,3 +22,5 @@ tags:
 | Hardware and local model | Proposal 8 GB baseline and one 16 GB-class workstation observed. Actual inference and VM measurements pending. | [[AI Integration]] |
 
 Start a resumed session at [[Session Handover]]. The app entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] for setup, build and test commands.
+
+See [[Feature Map and Manual Test Guide]] for the current baseline coverage against all 12 SRS modules and walkthroughs for the runnable features.

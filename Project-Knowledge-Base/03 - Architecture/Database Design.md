@@ -37,3 +37,7 @@ The [store](../../backend/store.py) acquires a write lock before reading the sch
 ## Implemented schema version 3
 
 [Migration 003](../../backend/migrations/003_rule_organization.sql) adds a Boolean star and an optional foreign key to the source revision on the stable rule record. Existing rules start unstarred with an empty derivation. Starring a rule does not append a revision. A duplicate links its exact source revision when saving the new rule, so later source edits leave provenance intact. Saved views are browser preferences. See [[API Architecture]] and [[Rule Engineering Studio]].
+
+## Implemented schema version 4
+
+[Migration 004](../../backend/migrations/004_rule_deletion.sql) adds a nullable UTC deletion timestamp to the rule record. Existing rules start active. A confirmed deletion verifies the current revision UUIDs of the entire selection and sets the timestamps and clears stars in one transaction. Lists and activity omit deleted rules. Saved YAML, hashes and derivations remain available through read-only links. An exact reimport clears the timestamp and reuses the same rule and revisions. See ADR-015 in [[Architecture Decision Records]].

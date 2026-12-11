@@ -152,7 +152,7 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
           <span>Revision {rule.revision.number}{isLatest ? '' : ' of ' + latest.revision.number}</span>
         </div>
       </div>
-      <div className="actions">
+      {!latest.deleted_at && <div className="actions">
         <button type="button" className={'icon-button square star-button' + (starred ? ' starred' : '')}
           aria-label={starred ? 'Unstar rule' : 'Star rule'} aria-pressed={starred} disabled={pendingStars.has(rule.id)}
           onClick={() => onStar(latest)}><Star size={17} aria-hidden="true" /></button>
@@ -160,9 +160,10 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
           {copying ? <LoaderCircle size={15} className="spin" /> : <Copy size={15} />} {copying ? 'Duplicating…' : 'Duplicate'}
         </button>}
         <button type="button" className="button primary" onClick={() => onEdit(latest)}><Pencil size={15} />{isLatest ? 'Edit YAML' : 'Edit latest'}</button>
-      </div>
+      </div>}
     </section>
     {copyError && <p className="alert studio-notice" role="alert">{copyError}</p>}
+    {latest.deleted_at && <p className="deleted-notice">Deleted rule. Saved revisions are read-only.</p>}
     {!isLatest && <a className="older-notice" href={studioHref(rule.id)}><History size={16} /> Open latest revision <ArrowUpRight size={13} /></a>}
     <div className="studio-layout">
       <section className="panel studio-item" aria-label="Rule source and validation">

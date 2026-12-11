@@ -78,3 +78,7 @@ ADR-013 updates the initial theme and palette.
 ## ADR-014 Offline field and ATT&CK review
 
 **2026-12-11 · Implemented.** Apply versioned reference data to exact YAML source in draft preview and saved revision review. The first mapping checks declared Sigma fields against Sysmon Process Create only. The ATT&CK index includes names, tag types and lifecycle status from the pinned Enterprise release. Keep both reports advisory so upstream imports, custom fields and historical tags can be preserved. Recompute a report against the shipped references without altering the saved rule or its initial validation snapshot. Revisit the mapping boundary when the team has attributable guest capture data. See [[References]], [[API Architecture]] and [[Rule Engineering Studio]].
+
+## ADR-015 Library deletion with retained provenance
+
+**2026-12-11 · Implemented at the user's request.** Show deletion in the Library selection toolbar beside Export. Confirm the selected rules and verify their current revision UUIDs before deleting the selection in one transaction. Exclude deleted rules from active lists and counts, clear their stars, and keep revision links read-only so existing derived rules still resolve their source. Reimporting the exact original file restores the same imported rule and history. Color active stars yellow in both themes. See [[Database Design]], [[API Architecture]] and [[Feature Map and Manual Test Guide]].

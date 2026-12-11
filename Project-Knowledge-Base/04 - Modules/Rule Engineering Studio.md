@@ -28,6 +28,7 @@ Create a rule from **New rule**, or select an imported or authored rule and choo
 1. Open a rule from the Library, a saved view, or the command palette. **YAML** shows the exact snapshot and offers copy and download. **Validation** shows YAML, Sigma and profile checks. **Conditions** shows the supported Boolean tree and the source selector values.
 2. Open **History** and select an older revision to inspect it. Use **Compare revisions** to review the two saved YAML sources side by side.
 3. **Duplicate** creates an authored copy from the displayed valid revision. The copy gets a distinct Sigma ID and a link to the exact source revision. **Star rule** keeps the rule in the workspace's starred view.
+4. Select a Library row to reveal **Delete … selected** beside Export. Confirm removal from the active workspace. Existing links still open read-only revisions for provenance, including a duplicate's original source. Reimport the exact original filename and bytes to restore an imported rule. See [[Feature Map and Manual Test Guide]].
 
 ## Review fields and technique tags
 

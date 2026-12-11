@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import starter from '../../fixtures/rules/lab-inventory-downloads.yml?raw'
 import { ApiError, api } from './api'
-import type { RuleDetail, Validation } from './api'
+import type { RuleDetail, RuleWrite, Validation } from './api'
 import { DraftRuleReview } from './RuleReview'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
 import { YamlEditor } from './YamlEditor'
@@ -40,7 +40,7 @@ function initialDraft(mode: EditorMode): Draft {
 export default function RuleEditorDialog({ mode, onClose, onSaved, onConflict }: {
   mode: EditorMode
   onClose: () => void
-  onSaved: (rule: RuleDetail, created: boolean) => void
+  onSaved: (result: RuleWrite) => void
   onConflict: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -121,7 +121,7 @@ export default function RuleEditorDialog({ mode, onClose, onSaved, onConflict }:
         : importing
           ? await api.importRule(snapshot)
           : await api.createRule({ ...snapshot, request_id: requestId.current ??= crypto.randomUUID() })
-      onSaved(result.rule, result.created)
+      onSaved(result)
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.validation) setPreview({ ...snapshot, validation: error.validation })

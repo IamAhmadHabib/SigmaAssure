@@ -95,6 +95,14 @@ class DuplicateInput(BaseModel):
     request_id: UUID
 
 
+class DeleteRulesInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    base_revisions: dict[UUID, UUID] = Field(
+        min_length=1, max_length=100,
+        description="Each selected rule UUID mapped to its current revision UUID.",
+    )
+
+
 class StarState(BaseModel):
     model_config = ConfigDict(extra="forbid")
     starred: bool = Field(strict=True)
@@ -158,11 +166,13 @@ class RuleDerivation(BaseModel):
 class RuleDetail(RuleSummary):
     yaml: str
     derived_from: RuleDerivation | None = None
+    deleted_at: str | None = None
 
 
 class RuleWrite(BaseModel):
     created: bool
     rule: RuleDetail
+    restored: bool = False
 
 
 class Counts(BaseModel):

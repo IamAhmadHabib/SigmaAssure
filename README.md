@@ -20,6 +20,8 @@ In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** 
 
 Use **Validation** on a saved revision, or expand **Field mapping and ATT&CK** after validating a draft. The review shows declared fields against Sysmon Process Create and checks technique tags against the bundled Enterprise ATT&CK release. [Studio walkthrough](<Project-Knowledge-Base/04 - Modules/Rule Engineering Studio.md>)
 
+Select rules using the Library checkboxes. **Delete … selected** appears beside **Export … selected**. Stars fill yellow in both themes. [Module progress and manual test guide](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md>)
+
 ## Test and develop
 
 After changing backend code, restart Uvicorn, reload the browser and open **Validation** for a saved rule. The running API documents the revision review route in its [local OpenAPI schema](http://127.0.0.1:8000/openapi.json).

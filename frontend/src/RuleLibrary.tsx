@@ -1,5 +1,5 @@
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkPlus, ChevronRight, FileCode2, FileUp, ListFilter, Plus, Search, Star, X,
+  ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkPlus, ChevronRight, FileCode2, FileUp, ListFilter, Plus, Search, Star, Trash2, X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -67,7 +67,7 @@ export function RuleTable({ records, starOverrides, onStar, pendingStars, checke
 }
 
 export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedView, onSaveView, onRemoveView, onNew, onImport,
-  onSample, ...stars }: {
+  onSample, onDelete, ...stars }: {
   initialQuery: RuleQuery
   title: string
   starredOnly: boolean
@@ -78,6 +78,7 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
   onNew: () => void
   onImport: () => void
   onSample: () => void
+  onDelete: (rules: RuleSummary[]) => void
 } & StarActions) {
   const [query, setQuery] = useState(initialQuery)
   const [offset, setOffset] = useState(0)
@@ -189,8 +190,12 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
         {activeQuery && <button type="button" className="button ghost small-button"
           onClick={() => updateQuery(starredOnly ? { starred: true } : {})}>Clear filters</button>}
         <div className="spacer" />
-        {selected.length > 0 && <button type="button" className="button secondary small-button" disabled={loading}
-          onClick={exportSelection}><ArrowDownToLine size={14} aria-hidden="true" /> Export {selected.length} selected</button>}
+        {selected.length > 0 && <>
+          <button type="button" className="button secondary small-button" disabled={loading}
+            onClick={exportSelection}><ArrowDownToLine size={14} aria-hidden="true" /> Export {selected.length} selected</button>
+          <button type="button" className="button secondary small-button delete-button" disabled={loading}
+            onClick={() => onDelete(selected)}><Trash2 size={14} aria-hidden="true" /> Delete {selected.length} selected</button>
+        </>}
         <button type="button" className="button ghost small-button" onClick={() => { setSaveOpen(value => !value); setViewError('') }}
           aria-expanded={saveOpen}><BookmarkPlus size={15} aria-hidden="true" /> Save view</button>
       </div>

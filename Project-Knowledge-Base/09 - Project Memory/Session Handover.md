@@ -9,6 +9,14 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Library selection and module test guide
+
+**Current implementation.** **Delete … selected** appears beside Export for checked Library rows. Confirmation lists the selected rules and submits their latest revision IDs atomically. Deleted rules leave all active views and retain their read-only lineage. Exact reimports restore the prior rule and revisions. Active stars fill yellow in both themes. See ADR-015, [[API Architecture]] and [[Database Design]].
+
+**Verified.** All 29 backend tests and the production build passed. Chrome 153 covered the Library and Studio flows, both themes, selection visibility, cancellation, single and batch deletion, old source links and reimport. Both live previews passed non-mutating checks. Backups and revision fingerprints verified that schema 4 preserved all five revisions on 8000 and all seven on 8766. See [[Test Cases]].
+
+**Module status.** [[Feature Map and Manual Test Guide]] maps the runnable app and remaining requirements against all 12 SRS modules and records the user walkthrough. Formal experiments, integrated matcher work and benchmark milestones remain in [[Pending Tasks]].
+
 ## 2026-12-11 · Field and ATT&CK diagnostics
 
 **Current implementation.** **Validation** on a saved revision shows declared Sysmon fields and Enterprise ATT&CK 20.1 tag checks. The editor shows the same advisory details after **Validate**. ADR-014 and [[References]] record the static mapping and pinned catalog. The [backend implementation](../../backend/rule_review.py) and [React review panel](../../frontend/src/RuleReview.tsx) own the behavior.

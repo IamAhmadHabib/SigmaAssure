@@ -27,3 +27,5 @@ The version 1.2 SRS allocations are the working basis for both amended documents
 | M12 Evaluation | Muhammad Junaid | Frozen fixtures, runs and comparisons → metrics and reproducibility package |
 
 The [[Rule Engineering Studio]] uses M01, M02, M09, M10 and M11. [[AI Integration]] adds a local draft adapter. [[Change Assessment]] uses M04, M09–M12 and M01/M02 where library analysis needs them. Module status and current handoffs are in [[Current Project State]] and [[Pending Tasks]].
+
+[[Feature Map and Manual Test Guide]] lists runnable features, partial coverage and pending requirements against the five baseline requirements for each module.

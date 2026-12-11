@@ -12,9 +12,9 @@ from .models import (
 )
 
 MIGRATION_DIR = Path(__file__).with_name("migrations")
-MIGRATIONS = ("001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql")
+MIGRATIONS = ("001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql", "004_rule_deletion.sql")
 SUMMARY_COLUMNS = """
-    root.id, root.created_at, root.import_filename, root.starred, root.source_revision_id,
+    root.id, root.created_at, root.import_filename, root.starred, root.source_revision_id, root.deleted_at,
     rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at, rev.validation
 """
 SORT_COLUMNS = {
@@ -65,11 +65,14 @@ class RuleStore:
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
             existing = connection.execute(
-                "SELECT id FROM rules WHERE import_filename = ? AND import_sha256 = ?",
+                "SELECT id, deleted_at FROM rules WHERE import_filename = ? AND import_sha256 = ?",
                 (payload.filename, digest),
             ).fetchone()
             if existing is not None:
-                return RuleWrite(created=False, rule=require_current(connection, existing["id"]))
+                restored = existing["deleted_at"] is not None
+                if restored:
+                    connection.execute("UPDATE rules SET deleted_at = NULL WHERE id = ?", (existing["id"],))
+                return RuleWrite(created=False, restored=restored, rule=require_current(connection, existing["id"]))
 
             rule_id = str(uuid4())
             created_at = now()
@@ -97,6 +100,18 @@ class RuleStore:
                     raise RevisionConflict("This request identifier was already used for different content.")
                 return RuleWrite(created=False, rule=detail(connection, existing))
 
+            if source_revision_id is not None:
+                source = connection.execute(
+                    """SELECT rules.deleted_at FROM rule_revisions
+                       JOIN rules ON rules.id = rule_revisions.rule_id
+                       WHERE rule_revisions.id = ?""",
+                    (source_revision_id,),
+                ).fetchone()
+                if source is None:
+                    raise RuleNotFound("That source revision was not found.")
+                if source["deleted_at"] is not None:
+                    raise RevisionConflict("The source rule was deleted.")
+
             created_at = now()
             connection.execute(
                 "INSERT INTO rules (id, created_at, source_revision_id) VALUES (?, ?, ?)",
@@ -110,6 +125,8 @@ class RuleStore:
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
             current = require_current(connection, rule_id)
+            if current.deleted_at is not None:
+                raise RevisionConflict("This rule was deleted.")
             repeats_current = current.filename == payload.filename and current.sha256 == digest
             if current.revision.id != str(payload.base_revision_id):
                 # Accept a retry of the exact save that advanced the current revision.
@@ -131,9 +148,36 @@ class RuleStore:
 
     def set_star(self, rule_id: str, starred: bool) -> None:
         with closing(self.connect()) as connection, connection:
-            updated = connection.execute("UPDATE rules SET starred = ? WHERE id = ?", (starred, rule_id))
+            updated = connection.execute(
+                "UPDATE rules SET starred = ? WHERE id = ? AND deleted_at IS NULL", (starred, rule_id),
+            )
             if not updated.rowcount:
-                raise RuleNotFound("That rule was not found.")
+                require_current(connection, rule_id)
+                raise RevisionConflict("This rule was deleted.")
+
+    def delete_rules(self, base_revisions: dict[str, str]) -> None:
+        rule_ids = list(base_revisions)
+        placeholders = ", ".join("?" for _ in rule_ids)
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            current = {
+                row["id"]: row for row in connection.execute(
+                    f"""SELECT root.id, root.deleted_at, rev.id AS revision_id
+                        {CURRENT_REVISIONS} WHERE root.id IN ({placeholders})""", rule_ids,
+                )
+            }
+            if len(current) != len(rule_ids):
+                raise RuleNotFound("A selected rule was not found.")
+            for rule_id, base_revision_id in base_revisions.items():
+                rule = current[rule_id]
+                if rule["deleted_at"] is None and rule["revision_id"] != base_revision_id:
+                    raise RevisionConflict("A selected rule has a newer revision. Review it before deleting.")
+
+            deleted_at = now()
+            connection.executemany(
+                "UPDATE rules SET deleted_at = ?, starred = 0 WHERE id = ? AND deleted_at IS NULL",
+                [(deleted_at, rule_id) for rule_id in rule_ids],
+            )
 
     def revision(self, rule_id: str, number: int) -> RuleDetail:
         with closing(self.connect()) as connection:
@@ -158,7 +202,7 @@ class RuleStore:
         return RevisionPage(total=total, items=[RevisionSummary.model_validate(dict(row)) for row in rows])
 
     def list_rules(self, filters: RuleFilters) -> RulePage:
-        conditions = []
+        conditions = ["root.deleted_at IS NULL"]
         params: list[str | int] = []
         query = filters.q.strip()
         if query:
@@ -185,7 +229,7 @@ class RuleStore:
             day = filters.created_on.isoformat()
             conditions.append("substr(root.created_at, 1, 10) = ?")
             params.append(day)
-        where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+        where = " WHERE " + " AND ".join(conditions)
         today = datetime.now(UTC).date()
         first_day = today - timedelta(days=13)
         days = [first_day + timedelta(days=index) for index in range(14)]
@@ -193,13 +237,13 @@ class RuleStore:
             connection.execute("BEGIN")
             totals = {
                 state: count for state, count in connection.execute(
-                    f"SELECT rev.status, count(*) {CURRENT_REVISIONS} GROUP BY rev.status"
+                    f"SELECT rev.status, count(*) {CURRENT_REVISIONS} WHERE root.deleted_at IS NULL GROUP BY rev.status"
                 )
             }
             activity = dict(connection.execute(
                 """
                 SELECT substr(created_at, 1, 10), count(*) FROM rules
-                WHERE created_at >= ? AND created_at < ? GROUP BY substr(created_at, 1, 10)
+                WHERE deleted_at IS NULL AND created_at >= ? AND created_at < ? GROUP BY substr(created_at, 1, 10)
                 """,
                 (first_day.isoformat(), (today + timedelta(days=1)).isoformat()),
             ).fetchall())
@@ -300,4 +344,6 @@ def detail(connection: sqlite3.Connection, row: sqlite3.Row) -> RuleDetail:
         if parent is not None:
             derived_from = RuleDerivation(rule_id=parent["rule_id"], revision_id=parent["id"],
                                           revision_number=parent["number"])
-    return RuleDetail(**summary(row).model_dump(), yaml=row["yaml"], derived_from=derived_from)
+    return RuleDetail(
+        **summary(row).model_dump(), yaml=row["yaml"], derived_from=derived_from, deleted_at=row["deleted_at"],
+    )

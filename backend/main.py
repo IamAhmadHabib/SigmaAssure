@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 
 from .models import (
-    MAX_YAML_BYTES, PROFILE_VERSION, Check, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage,
+    MAX_YAML_BYTES, PROFILE_VERSION, Check, DeleteRulesInput, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage,
     RuleDetail, RuleFilters, RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
 from .rule_review import RulePreview, RuleReview, preview_rule
@@ -63,6 +63,10 @@ async def read_duplicate(request: Request) -> DuplicateInput:
     return await read_payload(request, DuplicateInput)
 
 
+async def read_delete_rules(request: Request) -> DeleteRulesInput:
+    return await read_payload(request, DeleteRulesInput)
+
+
 async def read_star(request: Request) -> StarState:
     return await read_payload(request, StarState)
 
@@ -84,6 +88,7 @@ Input = Annotated[RuleInput, Depends(read_rule)]
 AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
 CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
+RemoveInput = Annotated[DeleteRulesInput, Depends(read_delete_rules)]
 StarInput = Annotated[StarState, Depends(read_star)]
 RevisionNumber = Annotated[int, PathParam(ge=1, le=2_147_483_647)]
 
@@ -118,7 +123,7 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
 
     @app.post(
         "/api/rules", status_code=201, openapi_extra=json_body(RuleInput),
-        responses={200: {"description": "This source has already been imported"}},
+        responses={200: {"description": "This source is already imported or was restored after deletion"}},
     )
     def import_rule(payload: Input, response: Response) -> RuleWrite:
         result = store.import_rule(payload, validate_rule(payload.yaml))
@@ -141,6 +146,14 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.get("/api/rules/{rule_id}")
     def get_rule(rule_id: UUID) -> RuleDetail:
         return store.lookup(str(rule_id))
+
+    @app.post(
+        "/api/rules/delete", status_code=204, openapi_extra=json_body(DeleteRulesInput),
+        responses={404: {"description": "A selected rule was not found"}, 409: {"description": "Newer revision saved"}},
+    )
+    def delete_rules(payload: RemoveInput) -> Response:
+        store.delete_rules({str(rule_id): str(revision_id) for rule_id, revision_id in payload.base_revisions.items()})
+        return Response(status_code=204)
 
     @app.put("/api/rules/{rule_id}/star", openapi_extra=json_body(StarState))
     def star_rule(rule_id: UUID, payload: StarInput) -> StarState:

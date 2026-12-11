@@ -23,3 +23,5 @@ tags:
 Open design selections include lab transport, matcher mapping, replay schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
 
 The Light default and Dark palette are complete under ADR-013, with browser verification in [[Test Cases]].
+
+Use [[Feature Map and Manual Test Guide]] to distinguish the current baseline module coverage from the pending experiment, evaluation and local drafting work.

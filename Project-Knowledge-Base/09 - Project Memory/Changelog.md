@@ -9,6 +9,11 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Library selection controls and test guide
+
+- Added confirmed deletion beside Export for checked Library rows. Version 4 keeps read-only history, clears stars during removal and restores an exact deleted import on reimport.
+- Changed selected stars to yellow in both themes and recorded the module coverage and user checks in [[Feature Map and Manual Test Guide]] and ADR-015.
+
 ## 2026-12-11 · Field mapping and ATT&CK tag review
 
 - Added Sysmon Process Create field coverage, selector provenance and casing hints to draft and saved-revision validation.
