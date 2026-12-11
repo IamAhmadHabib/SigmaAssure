@@ -1,0 +1,32 @@
+---
+status: current
+last-updated: 2026-12-11
+tags:
+  - sigmaassure
+  - requirements
+  - traceability
+---
+
+# Functional Requirements
+
+The formal baseline is SRS §4.1–4.12 with 60 functional requirements. The approved team extension is in §4.13 and has seven stable identifiers. Stated requirements describe intended behavior. See [[Current Project State]] for implementation status and [[Test Cases]] for evidence.
+
+| ID | Requirement | Modules | Use case | Test |
+| --- | --- | --- | --- | --- |
+| FR-EX.01 | Author and version rules. Create, import, edit and duplicate local Sigma rules in a syntax-highlighted YAML editor. Preserve imported source provenance, store immutable revisions and show a side-by-side YAML diff. A duplicate receives a distinct identity and links its source when identified. | M01, M10–M11 | UC-14 | VT-22 |
+| FR-EX.02 | Validate rule structure and metadata. Report YAML and Sigma specification errors, supported-profile eligibility, field mapping diagnostics and metadata checks independently. Render supported selectors and Boolean conditions as a read-only view. Support optional ATT&CK technique tagging against a pinned catalog. Review semantic relevance manually. | M01, M02, M11 | UC-14 | VT-23 |
+| FR-EX.03 | Run and review rule tests. Create, label and manage saved positive and negative cases with fixed expected outcomes. Run them against a selected revision using pinned Chainsaw inputs and show each result and evidence reference. A test-backed Validated badge requires a loaded rule, completed matching and a passing positive and negative case set with no unresolved required cases. Persist Draft, Reviewed and Archived as local workflow states. | M09–M11 | UC-14 | VT-24 |
+| FR-EX.04 | Draft rules using a local model. Provide a draft action that supplies the analyst brief, selected normalized event fields, supported field and modifier definitions, and two or three reviewed examples to a local Ollama adapter. Validate a bounded structured JSON response and render editable Sigma YAML. Report missing evidence or unavailable inference. Preserve manual authoring and normal validation for generated drafts. | M01, M10–M11 | UC-14 | VT-25 |
+| FR-EX.05 | Compare rule library coverage. Evaluate current and proposed library snapshots against the same independently labeled recordings with identical matcher, mapping and configuration. Report newly covered and lost cases, existing overlap, changes in unintended alerts, rule IDs and event links. Report unresolved comparisons and their counts. | M01, M09–M12 | UC-15 | VT-26 |
+| FR-EX.06 | Compare field mappings. Replay identical saved EVTX against two pinned Chainsaw mappings while holding rules and matcher fixed. Show source field availability, mapping changes, affected rules, verified detection changes and unresolved rules. Record all input versions and evidence. | M04, M09–M12 | UC-16 | VT-27 |
+| FR-EX.07 | Compare telemetry configurations. Compare two pinned Sysmon configurations using attributable recordings from repeated approved benign reference activity under the same guest build, rule library and matcher configuration. Show observed raw field differences and tested detection changes. Mark missing run evidence or uncontrolled configuration differences inconclusive. | M04, M09–M12 | UC-16 | VT-28 |
+
+## Shared rules of interpretation
+
+- BR-18 links review and test evidence to the exact rule revision. An edit receives a fresh revision and test status.
+- BR-19 treats model output and imported values as data. The application validates and the analyst reviews the resulting rule.
+- BR-20 requires the same recordings and evaluation settings for a library comparison.
+- BR-21 requires one intended input change for telemetry comparisons. Raw availability, mapping availability and measured detections are independent observations.
+- A passing Studio replay does not populate the live benchmark. A skipped rule or missing evidence produces an inconclusive outcome where that input is required. For an existing comparison-set hit, record the rule and event. Negative library conclusions require enough loaded rule coverage to establish absence.
+
+Read [[Module Overview]], [[Use Cases]], [[Non-Functional Requirements]] and [[Rule Engineering Studio]] before changing these contracts.

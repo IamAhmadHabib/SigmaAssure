@@ -1,0 +1,24 @@
+---
+status: current
+last-updated: 2026-12-11
+tags:
+  - sigmaassure
+  - project-memory
+  - changelog
+---
+
+# Changelog
+
+## 2026-12-11 · Private GitHub publication workflow
+
+- **Development workflow.** Added automatic GitHub publication after each verified change in `AGENTS.md`, [[Development Setup]] and [[Documentation Governance]].
+- **Validation.** Hosted CI checks the published vault without the institutional Word originals. The default local validator still checks all Word links and reconciles the extension IDs against the local SRS.
+
+## 2026-12-11 · Scope v1.1, SRS v1.3 and knowledge base baseline
+
+- **Scope §§3, 6–8, 10–14.** Added extension objectives, requirements and design boundaries for the Studio, local drafting, same-event library replay, and mapping/Sysmon comparison. Added responsibilities, proposed UI and activities within the existing 24-week plan.
+- **SRS §§1–6, Appendices A, D and E.** Added three use cases, seven traceable functional requirements, four quality requirements, new events and business rules, component data flows, revised interfaces, evidence entities and seven acceptance checks.
+- **Both.** Reconciled module ownership to the newer SRS as a working allocation. Preserved the original files as well as baseline identifiers, original benchmark thresholds and embedded baseline figures. Added the review status to the versions in circulation.
+- **Knowledge.** Established linked requirements, design, decisions, risks, testing, state, progress and handover. Added cross-agent entry points, documentation tooling and CI configuration.
+
+See [[Project Scope]], [[Architecture Decision Records]], [[Meeting Notes]] and [[Progress Log]]. Record future changes with their date, requirement or decision IDs, affected sources and actual verification.

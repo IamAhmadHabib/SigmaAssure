@@ -1,0 +1,90 @@
+---
+status: current
+last-updated: 2026-12-11
+tags:
+  - sigmaassure
+  - index
+  - navigation
+---
+
+# Knowledge Base Map
+
+[[Home]] is the entry point. Read [[Current Project State]], [[Pending Tasks]] and [[Session Handover]] before opening component notes. Obsidian builds backlinks and its graph from these links and the relevant links between notes.
+
+## Project root
+
+- Current Word requirements and prior versions under **Baseline-Documents** are linked from [[Project Scope]].
+- Root **AGENTS.md**, **CLAUDE.md**, **GEMINI.md** and **.cursor/rules/sigmaassure.mdc** provide agent entry points. [[Documentation Governance]] explains their workflow.
+- **scripts/** contains the validator and its tests. **.github/workflows/knowledge-base.yml** configures hosted checks. [[Development Setup]] records the local commands.
+
+## Index
+
+- [[Documentation Governance]]
+- [[Home]]
+- [[Project Context]]
+
+## Project Definition
+
+- [[Objectives]]
+- [[Project Overview]]
+- [[Project Scope]]
+
+## Requirements
+
+- [[Functional Requirements]]
+- [[Non-Functional Requirements]]
+- [[Use Cases]]
+
+## Architecture
+
+- [[API Architecture]]
+- [[Backend Architecture]]
+- [[Database Design]]
+- [[Frontend Architecture]]
+- [[System Architecture]]
+- [[Technology Stack]]
+
+## Modules
+
+- [[AI Integration]]
+- [[Change Assessment]]
+- [[Module Overview]]
+- [[Rule Engineering Studio]]
+
+## Security
+
+- [[Access Control]]
+- [[Security Architecture]]
+- [[Threat Model]]
+
+## Development
+
+- [[Coding Standards]]
+- [[Development Setup]]
+- [[Implementation Roadmap]]
+- [[Risk Assessment]]
+
+## Testing
+
+- [[Test Cases]]
+- [[Testing Strategy]]
+
+## Decisions
+
+- [[Architecture Decision Records]]
+- [[Decision Index]]
+
+## Project Memory
+
+- [[Changelog]]
+- [[Current Project State]]
+- [[Known Issues]]
+- [[Meeting Notes]]
+- [[Pending Tasks]]
+- [[Progress Log]]
+- [[Session Handover]]
+
+## Research
+
+- [[References]]
+- [[Research Notes]]

@@ -1,0 +1,53 @@
+---
+status: current
+last-updated: 2026-12-11
+tags:
+  - sigmaassure
+  - development
+---
+
+# Development Setup
+
+## Documentation workspace
+
+Open **Project-Knowledge-Base** as an Obsidian vault and start at [[Home]]. Run the validator from the project root with Python 3.11 or newer.
+
+```powershell
+python scripts/validate_knowledge_base.py
+python -B -m unittest discover -s scripts -p 'test_*.py'
+```
+
+The validator uses the standard library. It checks frontmatter, WikiLinks, local Markdown links, navigation reachability and supplemental SRS identifiers. In a Git working copy, run the validator in staged mode to include source-versus-documentation warnings.
+
+```powershell
+python scripts/validate_knowledge_base.py --staged
+```
+
+The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main` as its initial branch. The four institutional originals listed in [[Project Scope]] contain student identifiers and stay in the local workspace. Git ignores these files, local agent tooling and personal Obsidian settings. In a checkout without the Word originals, run the same vault and test checks used by GitHub Actions:
+
+```powershell
+python scripts/validate_knowledge_base.py --allow-missing-local-documents
+python -B -m unittest discover -s scripts -p 'test_*.py'
+```
+
+This mode allows only the four known local Word paths to be absent. It reports when the SRS identifier comparison is skipped. In a workspace with the originals, use the full validator.
+
+## Publish after each verified change
+
+1. Update the affected Obsidian notes as part of the task. Review the staged diff for task scope, credentials and sensitive project material.
+2. Run the relevant tests and the staged knowledge-base validator. Review the results before committing the change and its notes together. Apply this step to documentation-only work too.
+3. Fetch the configured remote, check for new commits and preserve remote history. Push through the repository's branch rules. If the target branch requires a pull request, push the working branch and open the required pull request.
+4. Confirm the pushed commit on GitHub and check the knowledge-base workflow. Record any failed check, pending review or sync blocker in [[Session Handover]] and the task report.
+
+Complete these steps as part of each verified development or documentation task without a separate reminder. The GitHub workflow validates the published checkout on pushes and pull requests.
+
+The workspace has no application scaffold or dependency lockfile. Write exact setup and startup commands here after the first verified run.
+
+## Planned application prerequisites
+
+- Install a tested Python 3.11+ patch release and a supported Node version once the project selects and pins them.
+- Establish a local workspace for SQLite and lab artifacts. Record exact package pins, guest build, hypervisor, Sysmon source and Chainsaw hashes.
+- Run the first benign Windows capture separately from inference. Record repeatable capture/import instructions after verifying them.
+- Keep Ollama optional. Measure the chosen 3B or 7B model locally using the same draft fixtures. [[AI Integration]] owns settings and model selection.
+
+Use [[Coding Standards]], [[Testing Strategy]] and [[Current Project State]] when onboarding.

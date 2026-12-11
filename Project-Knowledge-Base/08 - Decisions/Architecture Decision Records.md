@@ -1,0 +1,34 @@
+---
+status: current
+last-updated: 2026-12-11
+tags:
+  - sigmaassure
+  - decisions
+  - architecture
+---
+
+# Architecture Decision Records
+
+## ADR-001 Project extension and boundaries
+
+**2026-12-11 · Team-approved.** Include the Sigma Rule Engineering Studio, rule library impact, and telemetry/mapping change analysis. Keep 12 existing modules. Shared replay and evidence interfaces make the extension feasible. Preserve the original benchmark and externally documented scope status. Review after supervisor/committee feedback. See [[Project Scope]] and [[Module Overview]].
+
+## ADR-002 Model integration
+
+**2026-12-11 · Team-approved direction.** Use an optional local inference adapter and reviewed examples in the prompt. Require typed output and independent evidence-based checks. Quantized 3B and 7B Qwen models are candidates. Select a digest and resource limits after the CPU pilot. Revisit training if held-out evidence shows a persistent, measurable problem. See [[AI Integration]].
+
+## ADR-003 Evidence and comparison identities
+
+**2026-12-11 · Team-approved direction.** Store immutable revisions, frozen labeled test sets and pinned replay inputs so comparisons can identify the changed variable and retain review lineage. Storing model and replay provenance also supports reproducibility. Physical schemas and routes remain proposed. See [[Database Design]] and [[Change Assessment]].
+
+## ADR-004 Module responsibility reconciliation
+
+**2026-12-11 · Working assumption.** Adopt the newer SRS allocation where Scope v1.0 disagreed. M03 and M08 go to Zurriat, M11 to Ahmad and M12 to Junaid. Each member still owns four modules. Confirm with the supervisor and team before workload commitments. See [[Module Overview]] and [[Meeting Notes]].
+
+## ADR-005 Persistent project knowledge
+
+**2026-12-11 · Adopted for documentation.** Use Markdown files with YAML properties and unique Obsidian note names. Root AGENTS.md defines maintenance across agents. Keep a local validator and use CI for pull requests and pushes once the repository is connected. Revise governance only with a recorded reason and a corresponding changelog entry. See [[Documentation Governance]] and [[Decision Index]].
+
+## Recording a change
+
+Assign a new stable ADR identifier. Record date, status, context, the decision, decision maker or approval source, consequences, evidence and revisit criteria. If superseding a previous decision, keep the original text and link the new entry from both records.

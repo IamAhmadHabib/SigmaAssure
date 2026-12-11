@@ -1,0 +1,17 @@
+# Local tooling and editor state
+/.agent/
+.obsidian/
+
+# Institutional originals contain student identifiers
+/SigmaAssure Final Scope.docx
+/SigmaAssure Final SRS.docx
+/Baseline-Documents/*.docx
+
+# Local secrets and generated files
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
