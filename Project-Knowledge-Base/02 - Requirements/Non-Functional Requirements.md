@@ -19,3 +19,5 @@ SRS §5 defines reliability, usability, performance, security, isolation, reprod
 | EXT-Q04 | Interpretability and comparability | Show observed findings, analysis limits and excluded or unresolved items explicitly. Record the single varied input for each comparison and the labeled-case denominators. | Inject an unloaded rule or a second changed input and confirm the report exposes the unresolved status. |
 
 Record operating conditions and measured time and memory before setting numerical acceptance budgets. Keep labels readable as text and retain determinate and unresolved counts. See [[Testing Strategy]], [[Security Architecture]] and [[Technology Stack]].
+
+The instructor fixture replay exposes source and case-set fingerprints for EXT-Q01 and reports explicit case verdicts and missing-field reasons for EXT-Q04. The Studio checks that both runs used the same labeled inputs and evaluator before displaying a revision comparison. Persisted evidence and controlled matcher verification remain open. See [[Rule Engineering Studio]] and [[Test Cases]].

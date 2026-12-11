@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in-progress
 last-updated: 2026-12-11
 tags:
   - sigmaassure
@@ -40,3 +40,9 @@ The Chrome import run verified these sources. The SigmaHQ commit was `97a340da81
 | [Whoami.EXE Execution Anomaly](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml) | YAML and Sigma passed | Outside profile for its null-valued selector |
 
 These checks cover the import, edit, and versioning parts of VT-22 and the YAML/Sigma/profile portions of VT-23. Rule duplication, formal condition view, ATT&CK validation and VT-24 matcher-backed cases remain open.
+
+## Instructor demo verification
+
+**2026-12-11 · VT-24 fixture rehearsal.** [Replay integration tests](../../backend/tests/test_replay_demo.py) ran with evaluator `fixture-replay-v1` on [lab-inventory-v1](../../fixtures/replay/lab-inventory-v1.json), SHA-256 `678fa509964bcb25430fb8b4983572a0aab720558afef739f81c549bfa49ec27`. Revision 1 matched both events and passed one of two cases. Revision 2 matched Downloads and left Program Files quiet, passing two of two. The tests also verified old saved revision identity, explicit missing-revision errors, missing-field and outside-profile inconclusive outcomes, and library activity counting a rule once across revisions. Full VT-24 still requires pinned Chainsaw and recorded artifacts.
+
+The backend suite passed all 20 tests and the frontend production build passed. Chrome verified the empty library, sample validation and import, a chart legend driving the table filter, both replay verdicts, stale results clearing after changing revision, source diff and event inspection, saved Studio reload, and an inconclusive replay. Dated test-library records produced four UTC activity buckets with the expected counts. Both workspaces fit at 320, 390, 768 and 1440 px. The session captured desktop and mobile screenshots as `rule-library.png`, `rule-studio.png`, `rule-library-mobile.png` and `rule-studio-mobile.png` in its local Playwright output.

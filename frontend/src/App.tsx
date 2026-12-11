@@ -1,34 +1,37 @@
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, CircleAlert,
-  CircleHelp, CodeXml, Database, FileCode2, FilePlus2, Files, FileUp, Fingerprint, GitCompareArrows, Layers3,
+  ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, CircleAlert,
+  CircleHelp, Database, FileCode2, FilePlus2, FileUp, Fingerprint, FlaskConical, GitCompareArrows,
   LoaderCircle, Pencil, Search, ShieldCheck, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import type { Outcome, RuleDetail, RulePage, RuleSummary } from './api'
+import { LibraryOverview } from './LibraryOverview'
 import { RuleHistory } from './RuleHistory'
 import type { EditorMode } from './RuleEditorDialog'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
 
 const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
+const RuleStudio = lazy(() => import('./RuleStudio'))
 const PAGE_SIZE = 15
-const metadata = [
-  { name: 'Rules in library', key: 'total', icon: Files, shade: 'violet' },
-  { name: 'Profile ready', key: 'eligible', icon: ShieldCheck, shade: 'green' },
-  { name: 'Outside profile', key: 'excluded', icon: Layers3, shade: 'sand' },
-  { name: 'Invalid', key: 'invalid', icon: CircleAlert, shade: 'rose' },
-] as const
 const filters = [
   { key: 'all', label: 'All rules' }, { key: 'eligible', label: 'Profile ready' },
   { key: 'excluded', label: 'Outside profile' }, { key: 'invalid', label: 'Invalid' },
 ] as const
 type Filter = Outcome | 'all'
 type DialogMode = EditorMode | { kind: 'compare'; rule: RuleDetail; before: number }
+type StudioRoute = { ruleId?: string }
 
 const formatter = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
+function currentStudioRoute(): StudioRoute | null {
+  const route = /^#studio(?:\/([a-f0-9-]{36}))?$/i.exec(window.location.hash)
+  return route ? { ruleId: route[1] } : null
+}
+
 export function App() {
+  const main = useRef<HTMLElement>(null)
   const search = useRef<HTMLInputElement>(null)
   const inspector = useRef<HTMLElement>(null)
   const bannerTimer = useRef<number | undefined>(undefined)
@@ -45,6 +48,8 @@ export function App() {
   const [inspectorTab, setInspectorTab] = useState<'validation' | 'source' | 'history'>('validation')
   const [dialogMode, setDialogMode] = useState<DialogMode | null>(null)
   const [announcement, setAnnouncement] = useState('')
+  const [studio, setStudio] = useState(currentStudioRoute)
+  const [profileOpen, setProfileOpen] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -74,14 +79,31 @@ export function App() {
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !dialogMode) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !dialogMode && !studio) {
         event.preventDefault()
         search.current?.focus()
       }
     }
     window.addEventListener('keydown', focusSearch)
     return () => window.removeEventListener('keydown', focusSearch)
-  }, [dialogMode])
+  }, [dialogMode, studio])
+
+  useEffect(() => {
+    function navigate() {
+      setStudio(currentStudioRoute())
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  useEffect(() => {
+    document.title = `SigmaAssure · ${studio ? 'Rule Studio' : 'Rule Library'}`
+  }, [studio])
+
+  useEffect(() => {
+    if (profileOpen && !studio && !selected) focusInspector()
+  }, [profileOpen, selected, studio])
 
   useEffect(() => () => window.clearTimeout(bannerTimer.current), [])
 
@@ -91,21 +113,28 @@ export function App() {
   }
 
   function inspect(rule: RuleSummary) {
+    setProfileOpen(false)
     if (selected !== rule.id) {
       setDetail(undefined)
       setDetailError('')
       setInspectorTab('validation')
       setSelected(rule.id)
     }
-    if (window.matchMedia('(max-width: 1080px)').matches) {
-      inspector.current?.scrollIntoView({ block: 'nearest' })
+    if (window.matchMedia('(max-width: 1040px)').matches) {
+      window.requestAnimationFrame(() => inspector.current?.scrollIntoView({ block: 'nearest' }))
     }
   }
 
-  function openProfile() {
-    setSelected(undefined)
+  function focusInspector() {
     inspector.current?.scrollIntoView({ block: 'nearest' })
     inspector.current?.focus({ preventScroll: true })
+  }
+
+  function openProfile() {
+    if (studio) window.location.hash = 'library'
+    setSelected(undefined)
+    setProfileOpen(true)
+    if (profileOpen && !studio) focusInspector()
   }
 
   function onSaved(rule: RuleDetail, created: boolean) {
@@ -114,6 +143,7 @@ export function App() {
     setQuery('')
     changeFilter('all')
     setSelected(rule.id)
+    setProfileOpen(false)
     setDetail(rule)
     setDetailError('')
     setInspectorTab(kind === 'edit' ? 'history' : 'validation')
@@ -125,44 +155,46 @@ export function App() {
     bannerTimer.current = window.setTimeout(() => setAnnouncement(''), 4800)
   }
 
-  const records = page?.items ?? []
+  const records = failure ? [] : page?.items ?? []
   const counts = page?.counts
   const showEmpty = !loading && !failure && !records.length
   const detailShown = detail?.id === selected ? detail : undefined
+  const showInspector = !!selected || profileOpen
 
   return <div className="app-shell">
-    <a href="#main" className="skip-link">Skip to rule library</a>
+    <a href="#main" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className="sidebar" aria-label="Workspace navigation">
-      <a className="brand" href="/" aria-label="SigmaAssure home">
+      <a className="brand" href="#library" aria-label="SigmaAssure home">
         <span className="brand-mark"><span>Σ</span></span>
         <span className="brand-label">SigmaAssure<small>Detection engineering</small></span>
       </a>
       <div className="side-body">
         <div className="nav-caption">Workspace</div>
         <nav>
-          <a href="#library" className="nav-item current" aria-current="page"><Database size={17} /> Rule library</a>
-          <button type="button" className="nav-item" onClick={() => setDialogMode({ kind: 'import' })}><FileUp size={17} /> Import a rule</button>
-          <button type="button" className="nav-item" onClick={openProfile}><Fingerprint size={17} /> Validation profile</button>
+          <a href="#library" className="nav-item" aria-current={!studio ? 'page' : undefined}><Database size={16} /> Rule Library</a>
+          <a href="#studio" className="nav-item" aria-current={studio ? 'page' : undefined}><FlaskConical size={16} /> Rule Studio</a>
+          <button type="button" className="nav-item" onClick={openProfile}><Fingerprint size={16} /> Validation profile</button>
         </nav>
       </div>
       <div className="side-footer">
-        <a href="/docs" target="_blank" rel="noreferrer" className="nav-item"><BookOpen size={17} /> API reference <ArrowUpRight size={13} className="end-icon" /></a>
         <div className="host-note"><i /> Local workspace</div>
       </div>
     </aside>
 
-    <main id="main" className="workspace">
+    <main id="main" ref={main} tabIndex={-1} className="workspace">
       <header className="topbar">
-        <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>Rule library</strong></div>
+        <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14}/><strong>{studio ? 'Rule Studio' : 'Rule Library'}</strong></div>
         <a href="/docs" target="_blank" rel="noreferrer" className="help-link"><CircleHelp size={16} /><span>API docs</span><ArrowUpRight size={12} /></a>
       </header>
 
-      <div className="content">
-        <section className="intro" aria-labelledby="library-title">
+      {studio ? <Suspense fallback={<p className="content" role="status">Loading Rule Studio…</p>}>
+        <RuleStudio key={studio.ruleId ?? 'demo'} ruleId={studio.ruleId} revisionRefresh={refresh}
+          onEdit={rule => setDialogMode({ kind: 'edit', rule })} />
+      </Suspense> : <div className="content">
+        <section className="workspace-title library-title" aria-labelledby="library-title">
           <div>
-            <div className="section-icon"><Database size={23} strokeWidth={1.8}/></div>
-            <h1 id="library-title">Rule library</h1>
-            <p>Create and import Sigma rules, validate their YAML, and trace every saved revision.</p>
+            <h1 id="library-title">Rule Library</h1>
+            <p>Browse Sigma rules and check the latest saved validation results.</p>
           </div>
           <div className="intro-actions">
             <button type="button" className="button secondary intro-action" onClick={() => setDialogMode({ kind: 'import' })}>
@@ -174,23 +206,16 @@ export function App() {
           </div>
         </section>
 
-        <section className="overview" aria-label="Library status">
-          {metadata.map(({ key, name, icon: Icon, shade }) => <div className="metric" key={key}>
-            <span className={'metric-icon ' + shade}><Icon size={17} strokeWidth={1.9} /></span>
-            <div><div className="metric-label">{name}</div><div className="metric-value">{counts?.[key] ?? '—'}</div></div>
-          </div>)}
-        </section>
+        <LibraryOverview page={failure ? undefined : page} filter={filter} onFilter={changeFilter} failed={!!failure} />
 
-        <div className="workbench" id="library">
-          <section className="panel collection" aria-labelledby="rules-heading">
-            <div className="panel-heading">
-              <h2 id="rules-heading">Rules</h2>
-              <span className="counter" aria-label={page ? page.matches + ' matching rules' : undefined}>{page?.matches ?? '—'}</span>
-            </div>
+        <div className={'workbench' + (showInspector ? ' with-inspector' : '')}>
+          <section className="panel collection" aria-label="Saved rules">
             <div className="collection-toolbar">
               <div className="segmented" role="group" aria-label="Filter by outcome">
                 {filters.map(item => <button key={item.key} type="button" aria-pressed={filter === item.key}
-                  onClick={() => changeFilter(item.key)}>{item.label}</button>)}
+                  onClick={() => changeFilter(item.key)}>{item.label}
+                  {counts && <span>{counts[item.key === 'all' ? 'total' : item.key]}</span>}
+                </button>)}
               </div>
               <label className="search">
                 <Search size={15} /><span className="sr-only">Search rules</span>
@@ -201,8 +226,9 @@ export function App() {
               </label>
             </div>
             <div className="table-wrap" aria-busy={loading}>
-              <table>
-                <thead><tr><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Updated</th></tr></thead>
+              <table className="library-table">
+                <thead><tr><th scope="col">Rule</th><th scope="col">Validation</th>
+                  <th scope="col" className="revision-column">Revision</th><th scope="col" className="updated-column">Updated</th></tr></thead>
                 <tbody>
                   {records.map(rule => <tr key={rule.id} className={selected === rule.id ? 'selected' : ''}
                     onClick={() => inspect(rule)}>
@@ -213,7 +239,8 @@ export function App() {
                       </button>
                     </td>
                     <td><OutcomeBadge status={rule.validation.status} /></td>
-                    <td className="date">{formatter.format(new Date(rule.revision.saved_at))}</td>
+                    <td className="revision-column"><span className="table-revision">Rev {rule.revision.number}</span></td>
+                    <td className="updated-column date">{formatter.format(new Date(rule.revision.saved_at))}</td>
                   </tr>)}
                 </tbody>
               </table>
@@ -224,15 +251,12 @@ export function App() {
                 <Search size={23} /><h3>No matching rules</h3><p>Try a different search or clear the outcome filter.</p>
                 <button type="button" className="button secondary" onClick={() => { setQuery(''); changeFilter('all') }}>Clear filters</button>
               </div> : <div className="empty-state">
-                <div className="file-art" aria-hidden="true">
-                  <div className="art-sheet rear"/><div className="art-sheet front"><CodeXml size={30} strokeWidth={1.55}/></div>
-                  <div className="art-check"><Check size={15} strokeWidth={2.5}/></div>
-                </div>
-                <h3>Bring in your first rule</h3>
-                <p>Start writing a detection or bring in a Sigma YAML file.</p>
+                <span className="empty-mark" aria-hidden="true"><Database size={22} strokeWidth={1.6} /></span>
+                <h3>No rules yet</h3>
+                <p>Import an existing rule or try the bundled training example.</p>
                 <div className="empty-actions">
-                  <button type="button" className="button secondary" onClick={() => setDialogMode({ kind: 'create' })}><FilePlus2 size={15}/> Create a rule</button>
-                  <button type="button" className="button text" onClick={() => setDialogMode({ kind: 'sample' })}>Try a sample <ArrowRight size={14}/></button>
+                  <button type="button" className="button secondary" onClick={() => setDialogMode({ kind: 'sample' })}><FileCode2 size={15}/> Try a sample</button>
+                  <a href="#studio" className="button text">Open instructor demo <ArrowRight size={14}/></a>
                 </div>
               </div>)}
             </div>
@@ -248,7 +272,7 @@ export function App() {
             </div>
           </section>
 
-          <aside className="panel inspector" ref={inspector} tabIndex={-1}
+          {showInspector && <aside className="panel inspector" ref={inspector} tabIndex={-1}
             aria-label={selected ? 'Rule details' : 'Validation profile'}>
             {selected ? <>
               <header className="panel-heading detail-heading">
@@ -264,6 +288,7 @@ export function App() {
                   </div>
                   <p>{detailShown.filename}</p>
                   <div className="inspector-actions">
+                    <a className="button primary" href={'#studio/' + detailShown.id}><FlaskConical size={14} /> Open in Studio</a>
                     <button type="button" className="button secondary" onClick={() => setDialogMode({ kind: 'edit', rule: detailShown })}>
                       <Pencil size={14}/> Edit YAML
                     </button>
@@ -304,6 +329,8 @@ export function App() {
               <div className="profile-banner">
                 <span className="profile-icon"><ShieldCheck size={22} strokeWidth={1.75}/></span>
                 <div><div className="eyebrow">Active profile</div><h2>Validation profile</h2></div>
+                <button className="icon-button profile-close" type="button" aria-label="Close validation profile"
+                  onClick={() => setProfileOpen(false)}><X size={17} /></button>
               </div>
               <div className="inspector-main profile-main">
                 <div className="profile-scope"><span className="profile-dot" />Windows process creation</div>
@@ -311,9 +338,9 @@ export function App() {
                 <div className="profile-note"><CircleHelp size={16}/><span>Profile readiness covers rule structure. Detection behavior is measured separately on event logs.</span></div>
               </div>
             </>}
-          </aside>
+          </aside>}
         </div>
-      </div>
+      </div>}
     </main>
 
     {announcement && <div role="status" className="toast"><span><Check size={17}/></span>{announcement}

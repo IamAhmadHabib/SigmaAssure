@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Library redesign and instructor demo
+
+- Replaced the oversized library summary with live validation and activity charts, an updated rule table, and a contextual inspector. Added the Studio fixture replay, charted revision comparison and event evidence view. See ADR-009, [[Frontend Architecture]] and [[Rule Engineering Studio]].
+- Verified 20 backend tests, the frontend production build and Chrome flows at 1440 px and 390 px. The broad demo revision passed one of two cases, and the narrower revision passed both against the same case set. Missing fields yielded an inconclusive result. See [[Test Cases]].
+
 ## 2026-12-11 · Studio authoring and source comparison
 
 - Implemented YAML editing, preview-gated saves, immutable revision history and side-by-side comparison. Applied the existing SigmaAssure design, and split editor and comparison code from the initial library bundle.

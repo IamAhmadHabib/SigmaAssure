@@ -20,3 +20,7 @@ The [FastAPI entry point](../../backend/main.py) handles bounded JSON requests, 
 ## Implemented Studio writes
 
 Authoring and editing use the same validation pipeline as import. A save reruns YAML and Sigma checks and records the profile verdict on the resulting immutable revision. Import retains diagnostic records for invalid material. The store protects the current base with a SQLite write transaction and returns an explicit conflict for stale changes. See [[API Architecture]] and [[Database Design]].
+
+## Implemented fixture replay
+
+[Fixture replay](../../backend/replay.py) loads a fixed local case set and a bundled or stored rule revision. It rechecks eligibility, interprets the parsed pySigma Boolean tree on named recorded string fields and returns per-case observations. Comparisons support literal strings with optional boundary wildcards and a limit of 32 evaluated checks per case. Unsupported expressions, absent fields and preparation errors leave the case inconclusive. Dataset and bundled source hashes use UTF-8 text with LF line endings. Stored revisions keep their original UTF-8 fingerprints. The evaluator only reads fixture data and returns results in the response. See [[API Architecture]], [[Rule Engineering Studio]] and [[Test Cases]].

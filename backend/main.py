@@ -14,6 +14,7 @@ from .models import (
     MAX_YAML_BYTES, PROFILE_VERSION, Check, NewRuleInput, Outcome, RevisionInput, RevisionPage,
     RuleDetail, RuleInput, RulePage, RuleWrite, Validation,
 )
+from .replay import DEMO_RULES, ReplayDemo, ReplayRun, demo_revision, demo_setup, fixture_dataset, replay, saved_revision_source
 from .store import RevisionConflict, RuleNotFound, RuleStore
 from .validation import validate_rule
 
@@ -98,6 +99,16 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     def health() -> dict[str, str]:
         return {"status": "ok", "profile": PROFILE_VERSION}
 
+    @app.get("/api/replay/demo")
+    def get_replay_demo() -> ReplayDemo:
+        return demo_setup()
+
+    @app.post("/api/replay/demo/{number}")
+    def run_replay_demo(number: Annotated[int, PathParam(ge=1)]) -> ReplayRun:
+        if number not in DEMO_RULES:
+            raise HTTPException(status_code=404, detail="That demo revision was not found.")
+        return replay(demo_revision(number), fixture_dataset())
+
     @app.post("/api/rules/validate", openapi_extra=json_body(RuleInput))
     def preview_rule(payload: Input) -> Validation:
         return validate_rule(payload.yaml)
@@ -144,6 +155,11 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.get("/api/rules/{rule_id}/revisions/{number}")
     def get_revision(rule_id: UUID, number: Annotated[int, PathParam(ge=1, le=2_147_483_647)]) -> RuleDetail:
         return store.revision(str(rule_id), number)
+
+    @app.post("/api/rules/{rule_id}/revisions/{number}/replay")
+    def replay_revision(rule_id: UUID, number: Annotated[int, PathParam(ge=1, le=2_147_483_647)]) -> ReplayRun:
+        saved = store.revision(str(rule_id), number)
+        return replay(saved_revision_source(saved), fixture_dataset())
 
     @app.post(
         "/api/rules/{rule_id}/revisions", status_code=201, openapi_extra=json_body(RevisionInput),

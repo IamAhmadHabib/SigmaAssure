@@ -41,6 +41,12 @@ Assign a new stable ADR identifier. Record date, status, context, the decision, 
 
 **2026-12-11 · Implemented.** Use the GitHub-hosted Attio design study for restrained type, surfaces and controls. Define SigmaAssure's indigo/slate palette and workspace layout in the [local design specification](../../.stitch/DESIGN.md). Use design tokens, a contextual inspector, responsive panels and local fonts so later project areas build from accessible, tested defaults. See [[Frontend Architecture]].
 
+ADR-009 updates the navigation, summary and table layout using this visual foundation.
+
 ## ADR-008 Linear Studio revisions and save validation
 
 **2026-12-11 · Implemented.** A stable local UUID refers to one rule. Saving appends an immutable numbered revision. The original filename/hash deduplicates imports independently of later edits. A save supplies its base UUID, rechecks YAML and Sigma, and commits against the current revision under a write lock. Profile exclusion remains visible on any Sigma-valid draft. Studio preview applies to the exact filename and source and does not persist. CodeMirror supplies YAML highlighting and a local read-only diff. See [[Database Design]], [[API Architecture]] and [[Frontend Architecture]].
+
+## ADR-009 Library charts and instructor fixture replay
+
+**2026-12-11 · Implemented at the user's request for the instructor demo.** Apply Linear's compact navigation and control hierarchy to the original visual language from ADR-007. Drive the dashboard charts from library records and preserve the existing table and editor flows. Use Panther's progression from configured inputs to run summary and evidence inspection. Replay both bundled revisions or a chosen saved revision against a fixed synthetic case set, with versioned evaluator identity, input fingerprints and per-case verdicts. Keep fixture reports read-only. Revisit the execution and persistence contract when the pinned Chainsaw and controlled guest pipeline is ready. See [[Frontend Architecture]], [[Rule Engineering Studio]] and [[Test Cases]].

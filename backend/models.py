@@ -1,3 +1,4 @@
+from datetime import date
 from enum import StrEnum
 from uuid import UUID
 
@@ -124,7 +125,13 @@ class Counts(BaseModel):
     invalid: int
 
 
+class RuleActivityDay(BaseModel):
+    date: date
+    count: int
+
+
 class RulePage(BaseModel):
     items: list[RuleSummary]
     counts: Counts
     matches: int
+    activity: list[RuleActivityDay]

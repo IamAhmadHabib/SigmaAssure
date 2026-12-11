@@ -1,13 +1,13 @@
 import hashlib
 import sqlite3
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
 from .models import (
     Counts, NewRuleInput, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
-    RuleDetail, RuleInput, RulePage, RuleSummary, RuleWrite, Validation,
+    RuleActivityDay, RuleDetail, RuleInput, RulePage, RuleSummary, RuleWrite, Validation,
 )
 
 MIGRATION_DIR = Path(__file__).with_name("migrations")
@@ -149,6 +149,9 @@ class RuleStore:
             conditions.append("rev.status = ?")
             params.append(status.value)
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+        today = datetime.now(UTC).date()
+        first_day = today - timedelta(days=13)
+        days = [first_day + timedelta(days=index) for index in range(14)]
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN")
             totals = {
@@ -156,6 +159,13 @@ class RuleStore:
                     f"SELECT rev.status, count(*) {CURRENT_REVISIONS} GROUP BY rev.status"
                 )
             }
+            activity = dict(connection.execute(
+                """
+                SELECT substr(created_at, 1, 10), count(*) FROM rules
+                WHERE created_at >= ? AND created_at < ? GROUP BY substr(created_at, 1, 10)
+                """,
+                (first_day.isoformat(), (today + timedelta(days=1)).isoformat()),
+            ).fetchall())
             matches = connection.execute(f"SELECT count(*) {CURRENT_REVISIONS}{where}", params).fetchone()[0]
             rows = connection.execute(
                 f"""
@@ -165,7 +175,10 @@ class RuleStore:
                 [*params, limit, offset],
             ).fetchall()
         counts = Counts(total=sum(totals.values()), **{value.value: totals.get(value.value, 0) for value in Outcome})
-        return RulePage(items=[summary(row) for row in rows], counts=counts, matches=matches)
+        return RulePage(
+            items=[summary(row) for row in rows], counts=counts, matches=matches,
+            activity=[RuleActivityDay(date=day, count=activity.get(day.isoformat(), 0)) for day in days],
+        )
 
 
 def apply_migration(connection: sqlite3.Connection, path: Path) -> None:

@@ -22,3 +22,11 @@ The Rule Library delivers the import and validation slice of UC-14. A user can p
 ## Authoring and revision comparison
 
 Create a rule from **New rule**, or select an imported or authored rule and choose **Edit YAML**. **Validate** evaluates the current draft without saving. A successful YAML and Sigma check enables saving the exact draft. Profile eligibility remains an independent result. **History** contains each saved revision. **Compare revisions** selects any two saved revision numbers and displays the original and changed YAML side by side. Imports can still retain malformed sources for diagnosis and later repair. See [[API Architecture]], [[Database Design]] and [[Test Cases]].
+
+## Instructor demo
+
+1. Open **Rule Studio** from the sidebar. The built-in case set loads without importing a rule. It contains [two synthetic Sysmon-shaped process events](../../fixtures/replay/lab-inventory-v1.json).
+2. Choose revision 1 and run replay. The [broad revision](../../fixtures/rules/lab-inventory-all-launches.yml) matches the Downloads and Program Files launches, so the Program Files case fails. Choose revision 2 and run the [narrower rule](../../fixtures/rules/lab-inventory-downloads.yml). It matches Downloads and leaves the Program Files case quiet.
+3. Choose **Compare revisions** to run both revisions against the same inputs, inspect the YAML diff and compare the case outcome bars. Click **Program Files launch** to show its event and the image field checks. **Inputs and fingerprints** gives the identifiers needed to repeat the run.
+
+From a Library record, **Open in Studio** replays its selected immutable revision on the same fixed case set. The saved rule comparison replays the selected and preceding revision. Fixture results are calculated on demand and stay scoped to the visible inputs. Full Chainsaw execution, editable case sets, persisted replay evidence and the formal Validated gate remain pending for FR-EX.03 and VT-24. See [[Test Cases]] and [[Backend Architecture]].

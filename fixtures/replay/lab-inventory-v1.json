@@ -1,0 +1,40 @@
+{
+  "id": "lab-inventory-v1",
+  "title": "Lab Inventory process creation",
+  "cases": [
+    {
+      "id": "downloads",
+      "title": "Downloads launch",
+      "expected": "match",
+      "event": {
+        "record_id": "demo-1042",
+        "timestamp": "2026-12-11T09:00:12Z",
+        "provider": "Microsoft-Windows-Sysmon",
+        "event_id": 1,
+        "fields": {
+          "Image": "C:\\Users\\Analyst\\Downloads\\LabInventory.exe",
+          "CommandLine": "\"C:\\Users\\Analyst\\Downloads\\LabInventory.exe\" --inventory",
+          "ParentImage": "C:\\Windows\\explorer.exe",
+          "Computer": "SIGMA-LAB-DEMO"
+        }
+      }
+    },
+    {
+      "id": "program-files",
+      "title": "Program Files launch",
+      "expected": "no_match",
+      "event": {
+        "record_id": "demo-1043",
+        "timestamp": "2026-12-11T09:00:16Z",
+        "provider": "Microsoft-Windows-Sysmon",
+        "event_id": 1,
+        "fields": {
+          "Image": "C:\\Program Files\\Lab Inventory\\LabInventory.exe",
+          "CommandLine": "\"C:\\Program Files\\Lab Inventory\\LabInventory.exe\" --inventory",
+          "ParentImage": "C:\\Windows\\explorer.exe",
+          "Computer": "SIGMA-LAB-DEMO"
+        }
+      }
+    }
+  ]
+}

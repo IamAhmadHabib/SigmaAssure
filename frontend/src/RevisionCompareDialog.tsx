@@ -89,7 +89,7 @@ function RevisionChoice({ label, value, max, onChange, selected }: {
   </div>
 }
 
-function RevisionDiff({ before, after }: { before: string; after: string }) {
+export function RevisionDiff({ before, after }: { before: string; after: string }) {
   const mount = useRef<HTMLDivElement>(null)
   const left = normalizeYaml(before)
   const right = normalizeYaml(after)

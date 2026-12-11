@@ -18,5 +18,6 @@ tags:
 | ADR-006 | Start with immutable local imports and staged validation | Implemented |
 | ADR-007 | Use the Attio reference with original SigmaAssure tokens | Implemented |
 | ADR-008 | Use linear revision history and validate Studio saves | Implemented |
+| ADR-009 | Add library charts and a fixed-input instructor replay workflow | Implemented for the instructor demo |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

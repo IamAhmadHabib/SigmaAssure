@@ -1,0 +1,13 @@
+title: Lab Inventory From Downloads
+id: 8c94360f-96bf-4cc6-8123-bd380ee2b92c
+status: experimental
+description: Baseline policy for the Lab Inventory training demo.
+author: SigmaAssure team
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  executable:
+    Image|endswith: '\LabInventory.exe'
+  condition: executable
+level: low

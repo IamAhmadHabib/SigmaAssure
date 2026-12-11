@@ -9,6 +9,16 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Instructor replay demo
+
+**Current implementation.** The Rule Library shows validation breakdown and 14-day activity charts next to the redesigned rule table. The Studio replays two built-in revisions or saved rule revisions against the same fixed synthetic case set. It shows per-case verdicts and evidence, source differences and replay outcome bars.
+
+**How to demonstrate.** Open **Rule Studio** and select **Compare revisions**. Revision 1 passes one of two cases and revision 2 passes both. Select **Program Files launch** to inspect the recorded fixture fields and the changed match. See [[Rule Engineering Studio]] and [[Development Setup]].
+
+**Verified.** All 20 backend integration tests, the frontend build, the vault validator and ten vault tests passed. Chrome verified the Library filter, both demo verdicts, evidence inspection, saved-rules replay and the inconclusive case at 1440 px, with the two workspaces also fitting at 390 px. See [[Test Cases]] for inputs and artifact names.
+
+**Decision and next work.** ADR-009 records the demo boundary and the visual design. Continue with pinned Chainsaw, the benign guest baseline and persisted case/test evidence for full VT-24. Keep the demo case and its assertions as a separate fixture rehearsal. See [[Pending Tasks]] and [[Architecture Decision Records]].
+
 ## 2026-12-11 · Studio editing milestone
 
 **Current implementation.** **New rule** and **Edit YAML** open the shared authoring dialog. **Validate** enables saving when YAML and Sigma checks pass. Imports retain screening outcomes even when a source needs repair. **History** and **Compare revisions** expose immutable saved versions.

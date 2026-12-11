@@ -22,7 +22,7 @@ function lineEnding(source: string) {
 export function YamlEditor({ value, disabled, onChange, labelledBy }: {
   value: string
   disabled: boolean
-  onChange: (source: string) => void
+  onChange?: (source: string) => void
   labelledBy: string
 }) {
   const parent = useRef<HTMLDivElement>(null)
@@ -53,10 +53,10 @@ export function YamlEditor({ value, disabled, onChange, labelledBy }: {
           spellcheck: 'false',
           autocapitalize: 'off',
         }),
-        permissions.current.of([EditorState.readOnly.of(initial.current.disabled), EditorView.editable.of(!initial.current.disabled)]),
+        permissions.current.of(editorPermissions(initial.current.disabled)),
         EditorView.updateListener.of(update => {
           if (update.docChanged && !update.transactions.some(transaction => transaction.annotation(externalUpdate))) {
-            callback.current(update.state.doc.toString().replaceAll('\n', ending.current))
+            callback.current?.(update.state.doc.toString().replaceAll('\n', ending.current))
           }
         }),
       ],
@@ -79,9 +79,14 @@ export function YamlEditor({ value, disabled, onChange, labelledBy }: {
 
   useEffect(() => {
     editor.current?.dispatch({
-      effects: permissions.current.reconfigure([EditorState.readOnly.of(disabled), EditorView.editable.of(!disabled)]),
+      effects: permissions.current.reconfigure(editorPermissions(disabled)),
     })
   }, [disabled])
 
   return <div ref={parent} className="yaml-editor" />
+}
+
+function editorPermissions(readonly: boolean) {
+  return [EditorState.readOnly.of(readonly), EditorView.editable.of(!readonly),
+    EditorView.contentAttributes.of(readonly ? { tabindex: '0', 'aria-readonly': 'true' } : {})]
 }

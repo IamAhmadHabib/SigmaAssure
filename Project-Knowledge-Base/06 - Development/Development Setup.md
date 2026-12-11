@@ -57,6 +57,8 @@ backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --
 
 Open [Rule Library](http://127.0.0.1:8000/). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
 
+Open the [instructor demo](http://127.0.0.1:8000/#studio) to run or compare the two bundled revisions. The demo is ready even with an empty local library. Follow [[Rule Engineering Studio]] for the walkthrough and expected results.
+
 Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
 
 ## Planned application prerequisites

@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Rule Library and instructor replay
+
+- Redesigned the Library shell, added an interactive validation breakdown and 14 days of rule creation activity, and made the inspector contextual.
+- Added the Rule Studio replay workspace and fixed synthetic dataset. Added expected and observed case results, evidence inspection, YAML diffs and replay outcome charts.
+- Recorded the implementation and fixture boundary in ADR-009, [[API Architecture]] and [[Rule Engineering Studio]].
+
 ## 2026-12-11 · Rule Engineering Studio
 
 - Added create and edit flows with syntax highlighting and validation before saving.

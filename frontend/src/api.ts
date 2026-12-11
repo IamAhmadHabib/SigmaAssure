@@ -46,7 +46,7 @@ export interface RuleSummary {
 
 export type RuleDetail = RuleSummary & { yaml: string }
 export type Counts = Record<Outcome | 'total', number>
-export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number }
+export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number; activity: { date: string; count: number }[] }
 type RevisionPage = { items: RevisionSummary[]; total: number }
 type RuleInput = { filename: string; yaml: string }
 type RuleWrite = { created: boolean; rule: RuleDetail }
@@ -57,7 +57,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response
   try {
     response = await fetch('/api' + path, options)
