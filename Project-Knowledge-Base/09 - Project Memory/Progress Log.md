@@ -13,6 +13,7 @@ tags:
 
 - Implemented the intake/evidence foundation and responsive Rule Library. The demo uses a clearly identified synthetic intake rule.
 - Verified nine backend integration tests and the production frontend build. The Chrome smoke test passed preview, file upload, duplicate retry, malformed YAML paste, outcome filtering, search and persistence after reload. The 390 px viewport had no horizontal overflow, and Chrome recorded zero errors.
+- Published the [rule import milestone](https://github.com/IamAhmadHabib/SigmaAssure/commit/582f71c8bd58b1adb37615a7d1d1db18b701fd0a) to private main and verified its [hosted knowledge-base check](https://github.com/IamAhmadHabib/SigmaAssure/actions/runs/48768231900).
 - See [[Test Cases]], [[Frontend Architecture]] and [[Session Handover]] for how to continue.
 
 ## 2026-12-11

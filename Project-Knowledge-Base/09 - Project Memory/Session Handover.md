@@ -21,6 +21,8 @@ tags:
 
 **Verification.** Nine backend integration tests passed. React type checking and the Vite production build passed. Chrome verified a valid preview and import, upload retry, malformed paste diagnostics, search, filters, and reload persistence on a separate browser-test database. No application errors or 390 px horizontal overflow were observed. See [[Test Cases]] and [[Progress Log]].
 
+**Published.** [Implementation commit](https://github.com/IamAhmadHabib/SigmaAssure/commit/582f71c8bd58b1adb37615a7d1d1db18b701fd0a) is on private main. The [hosted knowledge-base check](https://github.com/IamAhmadHabib/SigmaAssure/actions/runs/48768231900) passed. A separate Vite development check also verified the localhost API proxy.
+
 **Next step.** Continue the guest baseline and define stable rule lineage alongside the Studio editor. Keep the independent validation stages and restore the current working state with [[Current Project State]].
 
 ## 2026-12-11
