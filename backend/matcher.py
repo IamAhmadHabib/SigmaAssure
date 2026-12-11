@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore
 
 from .models import Check, MatcherAssessment, MatcherAvailability, MatcherLoadState, MatcherProfile
-from .store import MatcherTarget, RuleStore, now
+from .store import RevisionSource, RuleStore, now
 
 ROOT = Path(__file__).resolve().parents[1]
 PINNED_VERSION = "2.16.5"
@@ -60,7 +60,7 @@ class PinnedMatcher:
         return MatcherAvailability(profile=self.profile, available=True)
 
     def assess(self, store: RuleStore, revision_ids: list[str]) -> list[MatcherAssessment]:
-        targets = store.matcher_targets(revision_ids)
+        targets = store.revision_sources_by_id(revision_ids)
         available = self.availability()
         if not available.available:
             raise MatcherUnavailable(available.reason)
@@ -75,7 +75,7 @@ class PinnedMatcher:
             recorded = store.matcher_assessments(revision_ids, fingerprint)
         return [recorded[revision_id] for revision_id in revision_ids]
 
-    def check(self, target: MatcherTarget) -> MatcherAssessment:
+    def check(self, target: RevisionSource) -> MatcherAssessment:
         def result(
             state: MatcherLoadState, code: str, message: str, *,
             loaded_rules: int | None = None, probe_matches: int | None = None,

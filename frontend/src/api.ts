@@ -188,6 +188,47 @@ export type MatcherAssessment = {
 }
 type MatcherReport = { profile: MatcherProfile; items: MatcherAssessment[] }
 export type RevisionMatcherStatus = { matcher: MatcherAvailability; assessment: MatcherAssessment | null }
+export type FormalRelation = 'equivalent' | 'left_contains_right' | 'right_contains_left' | 'overlap' | 'disjoint'
+  | 'left_empty' | 'right_empty' | 'both_empty' | 'unknown' | 'unsupported'
+export type FormalRegion = 'left' | 'right' | 'shared' | 'left_only' | 'right_only'
+export type FormalQuery = {
+  region: FormalRegion
+  status: 'sat' | 'unsat' | 'unknown' | 'timeout'
+  elapsed_ms: number
+  witness: { fields: Record<string, string>; absent_fields: string[] } | null
+  reason: string | null
+}
+export type FormalRuleRef = {
+  rule_id: string
+  revision_id: string
+  revision_number: number
+  title: string
+  sha256: string
+  static_profile: string
+}
+export type FormalComparison = {
+  id: string
+  recorded_at: string
+  profile: {
+    id: string
+    solver_version: string
+    product: string
+    category: string
+    field_type: string
+    fields: string[]
+    max_length: number
+    max_predicates: number
+    alphabet: string
+    case_policy: string
+    presence_policy: string
+  }
+  left: FormalRuleRef
+  right: FormalRuleRef
+  relation: FormalRelation
+  queries: FormalQuery[]
+  issues: { side: 'left' | 'right'; code: string; message: string }[]
+  budget_ms: number
+}
 export type LogicNode = { kind: 'and' | 'or' | 'not' | 'selector' | 'quantifier'; label: string; children: LogicNode[] }
 export type RuleLogic = {
   condition: string | null
@@ -263,6 +304,8 @@ export const api = {
     request<CorpusVerification>('/rules/corpus-snapshots/' + encodeURIComponent(snapshot) + '/verify', json({ files })),
   matcherAvailability: (signal: AbortSignal) => request<MatcherAvailability>('/rules/matcher', { signal }),
   matcherLoad: (revision_ids: string[]) => request<MatcherReport>('/rules/matcher-load', json({ revision_ids })),
+  compareRuleLogic: (left_revision_id: string, right_revision_id: string) =>
+    request<FormalComparison>('/rules/formal-comparisons', json({ left_revision_id, right_revision_id })),
   createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', json(input)),
   reviseRule: (id: string, input: RuleInput & { base_revision_id: string }) =>
     request<RuleWrite>('/rules/' + id + '/revisions', json(input)),

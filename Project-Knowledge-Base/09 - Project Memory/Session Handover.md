@@ -9,6 +9,16 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · M02 offline milestone
+
+**Current implementation.** M01 and M02 are complete for their published domains. Open any saved rule and choose **Conditions → Compare rule logic** to compare it with another saved revision. The result shows exact source identities, the relationship, individual and regional queries, and abstract witnesses or reasons for unresolved results. Schema 9 stores the evidence by comparison UUID. See ADR-023, [[API Architecture]] and [[Frontend Architecture]].
+
+**Changed paths.** [Typed predicate translation](../../backend/formal_ir.py), [Z3 engine](../../backend/formal_solver.py), [schema 9](../../backend/migrations/009_formal_comparisons.sql), [comparison dialog](../../frontend/src/FormalCompareDialog.tsx) and [semantic fixtures](../../backend/tests/test_formal_relationships.py).
+
+**Verified.** All 36 semantic fixtures resolved with the independent evaluator, and 48 backend tests passed. Chrome verified historical revision selection, each main relationship, empty and unsupported states, timeout evidence, and export and retrieval. The M01 evidence regression passed. Backups and table fingerprints verified the schema 9 migration on ports 8000 and 8766. Both regular previews passed the read-only Chrome check. See [[Test Cases]].
+
+**Status.** The user's 20% overall milestone has been reached without running a VM. The baseline estimate is 22.5%, and the conservative baseline-plus-extensions estimate is 20.1%. Pending experiments and supervision decisions are in [[Pending Tasks]].
+
 ## 2026-12-11 · M01 completion and M02 handoff
 
 **Current implementation.** All five M01 requirements are implemented. Use **Import folder → Corpus identity** to pick the pinned SigmaHQ snapshot, then **Verify and import**. After import, **Check matcher load** checks the exact saved sources with Chainsaw. **Validation** shows the result for an individual revision. See ADR-022, [[API Architecture]] and [[Feature Map and Manual Test Guide]].

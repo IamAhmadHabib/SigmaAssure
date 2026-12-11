@@ -32,5 +32,6 @@ tags:
 | ADR-020 | Admit Base64 substring and field-reference selectors under a versioned static profile | Implemented for Windows process-creation v4. |
 | ADR-021 | Refresh both workspace themes and derive Library facets from immutable revisions | Implemented and verified in Chrome. |
 | ADR-022 | Verify a pinned SigmaHQ snapshot and measure exact-revision Chainsaw loads | Implemented and tested for all five M01 requirements. |
+| ADR-023 | Compare saved revisions under a bounded offline string domain | Implemented and tested for all five M02 requirements. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

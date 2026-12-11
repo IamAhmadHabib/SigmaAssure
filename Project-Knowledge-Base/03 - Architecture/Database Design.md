@@ -63,3 +63,7 @@ Full-library deletion uses the existing rule-level timestamps and retains source
 [Migration 008](../../backend/migrations/008_corpus_evidence.sql) adds `verified_corpus_sources` and `matcher_assessments`. Verified sources reference the existing provenance key and store the trusted manifest SHA-256 and verification time. A reported commit can receive proof later after a successful pinned import of the exact bytes. Add this proof inside the import transaction and preserve the original observation.
 
 Matcher assessments are keyed by revision UUID and probe fingerprint. Store the source hash, pinned inputs, UTC check time, outcome and applicable diagnostics. Save results after checking without holding a write lock while a matcher process runs. Retain terminal results and allow transient errors to be retried. The additional tables keep the original source, metadata and validation records available across the migration. See [[API Architecture]] and ADR-022 in [[Architecture Decision Records]].
+
+## Implemented schema version 9
+
+[Migration 009](../../backend/migrations/009_formal_comparisons.sql) adds append-only formal comparisons by UUID. Each comparison references both exact saved revisions. Its evidence contains source hashes, profile and solver version, the query budget, outcomes and confirmed witnesses. The engine solves before writing the record, leaving stored evidence tied to the source revisions if either rule later receives an edit or is soft deleted. See [[API Architecture]] and ADR-023 in [[Architecture Decision Records]].

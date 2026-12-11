@@ -28,6 +28,8 @@ In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** 
 
 Use **Validation** on a saved revision to inspect independent Sigma and Chainsaw results. Run **Check matcher load** there if the revision has no result. **Field mapping and ATT&CK** checks declared fields against Sysmon Process Create and tags against the bundled Enterprise ATT&CK catalog. [Studio walkthrough](<Project-Knowledge-Base/04 - Modules/Rule Engineering Studio.md>)
 
+In **Conditions**, choose **Compare rule logic** to select a second saved rule and revision. Z3 compares their match sets within the published process-creation domain. The result includes individual, shared and exclusive queries with abstract witnesses where available. **Download evidence** saves the result, and the local API can retrieve it by comparison ID. [Offline comparison walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#offline-rule-comparison>)
+
 Select rules using the Library checkboxes. **Delete … selected** appears beside Export. In the unfiltered Library, selecting the page lets you expand the selection to all active rules and confirm one deletion. The remove icon beside a saved view deletes its browser-local filter preset. [Module progress and manual test guide](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md>)
 
 ## Test and develop

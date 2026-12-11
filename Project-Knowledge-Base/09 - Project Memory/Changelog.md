@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Offline rule relationships
+
+- Added the scoped typed IR and bounded Z3 comparison engine for saved process-creation rules.
+- Added **Compare rule logic** in Studio Conditions and schema 9 persistence for revision-pinned relationship evidence.
+- Verified all five M02 requirements on 36 independent semantic fixtures and the Chrome workflow. See ADR-023 and [[Test Cases]].
+
 ## 2026-12-11 · Pinned corpus and matcher inventory
 
 - Added exact manifest verification for SigmaHQ's pinned process-creation folder and schema 8 evidence tables.

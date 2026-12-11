@@ -15,6 +15,7 @@ import { attackTagLabel, downloadFile, libraryHref, studioHref } from './workspa
 import { useLibraryPage } from './useLibraryPage'
 
 const ReadOnlyYaml = lazy(() => import('./YamlEditor').then(module => ({ default: module.YamlEditor })))
+const FormalCompareDialog = lazy(() => import('./FormalCompareDialog'))
 const tabs = [
   { id: 'source', label: 'YAML', icon: CodeXml },
   { id: 'validation', label: 'Validation', icon: ShieldCheck },
@@ -131,6 +132,7 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('source')
   const [copying, setCopying] = useState(false)
   const [copyError, setCopyError] = useState('')
+  const [formalCompare, setFormalCompare] = useState(false)
   const duplicateKey = useRef<string | undefined>(undefined)
   const duplicatePending = useRef(false)
   const mounted = useRef(false)
@@ -226,7 +228,7 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
           <RevisionMatcherLoad rule={rule} />
           <SavedRuleReview rule={rule} />
         </div>}
-        {tab === 'logic' && <div className="panel"><LogicPanel rule={rule} /></div>}
+        {tab === 'logic' && <div className="panel"><LogicPanel rule={rule} onFormalCompare={() => setFormalCompare(true)} /></div>}
         {tab === 'history' && <div className="panel studio-tab-body"><h2>Saved revisions</h2>
           <p className="muted">Badges show validation at the time of each save.</p>
           <RuleHistory rule={latest} onCompare={before => onCompare(latest, before)} openRevision={studioHref} />
@@ -265,10 +267,13 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
         {rule.origin === 'imported' && rule.revision.number === 1 && <CorpusSources ruleId={rule.id} revision={1} />}
       </section>
     </div>
+    {formalCompare && <Suspense fallback={null}>
+      <FormalCompareDialog left={rule} onClose={() => setFormalCompare(false)} />
+    </Suspense>}
   </div>
 }
 
-function LogicPanel({ rule }: { rule: RuleDetail }) {
+function LogicPanel({ rule, onFormalCompare }: { rule: RuleDetail; onFormalCompare: () => void }) {
   const [logic, setLogic] = useState<RuleLogic>()
   const [problem, setProblem] = useState('')
   const [retry, setRetry] = useState(0)
@@ -291,7 +296,12 @@ function LogicPanel({ rule }: { rule: RuleDetail }) {
   }
 
   return <div className="studio-tab-body logic-panel">
-    <h2>Detection condition</h2>
+    <header className="condition-toolbar">
+      <h2>Detection condition</h2>
+      <button className="button secondary small-button" type="button" onClick={onFormalCompare}>
+        <GitCompareArrows size={15} aria-hidden="true" /> Compare rule logic
+      </button>
+    </header>
     {problem ? <><p className="alert" role="alert">{problem}</p>
       <button type="button" className="button secondary small-button" onClick={() => setRetry(value => value + 1)}>Retry</button></>
       : !logic ? <p role="status" className="muted">Reading the saved condition…</p> : <>

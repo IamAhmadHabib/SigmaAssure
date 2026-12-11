@@ -253,6 +253,7 @@ a.tag-chip:hover { color: var(--accent-ink); border-color: var(--accent-line); }
 .condition-keyword { color: var(--ink); font-weight: 750; }
 .condition-number { color: var(--code-number); }
 .logic-panel { gap: 13px; }
+.condition-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .logic-graph { min-width: 0; overflow: auto; padding: 10px 5px; }
 .logic-node { border: 1px solid var(--accent-line); font-size: 11px; text-align: left; }
 .logic-node.and, .logic-node.or { color: var(--accent-ink); font-weight: 700; }

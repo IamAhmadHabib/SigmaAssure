@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 
 from .corpus import import_corpus
 from .corpus_snapshot import SnapshotCommitMismatch, SnapshotNotFound, pinned_snapshot, verify_snapshot
+from .formal_solver import FormalComparison, FormalComparisonInput, FormalProfile, compare_revisions
 from .matcher import MatcherUnavailable, PinnedMatcher
 from .models import (
     CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSnapshotInfo,
@@ -70,6 +71,10 @@ async def read_matcher_load(request: Request) -> MatcherLoadInput:
     return await read_payload(request, MatcherLoadInput, 4096)
 
 
+async def read_formal_comparison(request: Request) -> FormalComparisonInput:
+    return await read_payload(request, FormalComparisonInput, 4096)
+
+
 async def read_new_rule(request: Request) -> NewRuleInput:
     return await read_payload(request, NewRuleInput)
 
@@ -111,6 +116,7 @@ Input = Annotated[RuleInput, Depends(read_rule)]
 FolderInput = Annotated[CorpusInput, Depends(read_corpus)]
 SnapshotInput = Annotated[CorpusVerificationInput, Depends(read_snapshot_verification)]
 MatcherInput = Annotated[MatcherLoadInput, Depends(read_matcher_load)]
+FormalInput = Annotated[FormalComparisonInput, Depends(read_formal_comparison)]
 AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
 CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
@@ -193,6 +199,21 @@ def create_app(
         return MatcherLoadReport(
             profile=runner.profile, items=runner.assess(store, [str(revision_id) for revision_id in payload.revision_ids]),
         )
+
+    @app.get("/api/rules/formal-profile")
+    def formal_profile() -> FormalProfile:
+        return FormalProfile()
+
+    @app.post("/api/rules/formal-comparisons", status_code=201, openapi_extra=json_body(FormalComparisonInput))
+    def compare_rules(payload: FormalInput) -> FormalComparison:
+        left, right = store.revision_sources_by_id([str(payload.left_revision_id), str(payload.right_revision_id)])
+        result = compare_revisions(left, right, payload.budget_ms)
+        store.record_formal_comparison(str(result.id), left.revision_id, right.revision_id, result.model_dump_json())
+        return result
+
+    @app.get("/api/rules/formal-comparisons/{comparison_id}")
+    def saved_comparison(comparison_id: UUID) -> FormalComparison:
+        return FormalComparison.model_validate_json(store.formal_comparison(str(comparison_id)))
 
     @app.post(
         "/api/rules/create", status_code=201, openapi_extra=json_body(NewRuleInput),

@@ -19,16 +19,19 @@ MIGRATION_DIR = Path(__file__).with_name("migrations")
 MIGRATIONS = (
     "001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql",
     "004_rule_deletion.sql", "005_corpus_sources.sql", "006_rule_profile_validations.sql",
-    "007_rule_display_metadata.sql", "008_corpus_evidence.sql",
+    "007_rule_display_metadata.sql", "008_corpus_evidence.sql", "009_formal_comparisons.sql",
 )
 CorpusCandidate = tuple[str, RuleInput, Validation, CorpusMetadata]
 
 
-class MatcherTarget(NamedTuple):
+class RevisionSource(NamedTuple):
     revision_id: str
     yaml: str
     sha256: str
     validation: Validation
+    rule_id: str
+    number: int
+    filename: str
 
 
 PROFILE_STATUS = "coalesce(profile.status, rev.status)"
@@ -283,21 +286,23 @@ class RuleStore:
             for row in rows
         ])
 
-    def matcher_targets(self, revision_ids: list[str]) -> list[MatcherTarget]:
+    def revision_sources_by_id(self, revision_ids: list[str]) -> list[RevisionSource]:
         slots = ", ".join("?" for _ in revision_ids)
         with closing(self.connect()) as connection:
             rows = connection.execute(
                 f"""
-                SELECT rev.id, rev.yaml, rev.sha256, coalesce(profile.validation, rev.validation) AS validation
+                SELECT rev.id, rev.yaml, rev.sha256, rev.rule_id, rev.number, rev.filename,
+                    coalesce(profile.validation, rev.validation) AS validation
                 FROM rule_revisions AS rev {PROFILE_JOIN} WHERE rev.id IN ({slots})
                 """,
                 revision_ids,
             )
-            targets = {row["id"]: MatcherTarget(
+            targets = {row["id"]: RevisionSource(
                 row["id"], row["yaml"], row["sha256"], Validation.model_validate_json(row["validation"]),
+                row["rule_id"], row["number"], row["filename"],
             ) for row in rows}
         if any(revision_id not in targets for revision_id in revision_ids):
-            raise RuleNotFound("A requested matcher revision was not found.")
+            raise RuleNotFound("A requested rule revision was not found.")
         return [targets[revision_id] for revision_id in revision_ids]
 
     def matcher_assessments(self, revision_ids: list[str], fingerprint: str) -> dict[str, MatcherAssessment]:
@@ -323,6 +328,23 @@ class RuleStore:
                 """,
                 [(result.revision_id, result.profile.fingerprint, result.model_dump_json()) for result in results],
             )
+
+    def record_formal_comparison(
+        self, comparison_id: str, left_revision_id: str, right_revision_id: str, evidence: str,
+    ) -> None:
+        with closing(self.connect()) as connection, connection:
+            connection.execute(
+                """INSERT INTO formal_comparisons (id, left_revision_id, right_revision_id, evidence)
+                   VALUES (?, ?, ?, ?)""",
+                (comparison_id, left_revision_id, right_revision_id, evidence),
+            )
+
+    def formal_comparison(self, comparison_id: str) -> str:
+        with closing(self.connect()) as connection:
+            row = connection.execute("SELECT evidence FROM formal_comparisons WHERE id = ?", (comparison_id,)).fetchone()
+        if row is None:
+            raise RuleNotFound("That rule comparison was not found.")
+        return row["evidence"]
 
     def history(self, rule_id: str, limit: int, offset: int) -> RevisionPage:
         with closing(self.connect()) as connection, connection:

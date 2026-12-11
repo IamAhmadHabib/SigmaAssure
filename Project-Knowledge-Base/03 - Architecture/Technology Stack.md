@@ -12,8 +12,8 @@ tags:
 | Technology | Planned use |
 | --- | --- |
 | Python 3.11+, FastAPI, Pydantic | Host orchestration, request validation, structured LLM response |
-| pySigma and Z3 | Parse/profile checks and finite-budget formal relationships |
-| Chainsaw | Rule replay on pinned Windows event log inputs and mappings |
+| pySigma 2.4.0 and Z3 4.15.4 | Parse/profile checks and offline finite-budget relationships over the shared process-creation string domain |
+| Chainsaw 2.16.5 | Verified M01 load inventory on a pinned JSON mapping and synthetic fixture. Captured-event replay is planned under M09. |
 | Windows guest and Sysmon | Capture controlled process creation events. Hypervisor, guest build and transport remain open. |
 | SQLite | Evidence metadata, rule revisions and test records |
 | React | Local dashboard and Studio. Editor library remains open. |

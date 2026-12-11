@@ -57,7 +57,9 @@ backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --
 
 Open the local [Overview](http://127.0.0.1:8000/) or go directly to [Rule Library](http://127.0.0.1:8000/#library) and [Rule Studio](http://127.0.0.1:8000/#studio). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
 
-Existing SQLite workspaces migrate to schema 8 on startup. The additional tables store corpus verification and matcher load evidence. Stars are stored with rule records. Saved views and the Light or Dark preference are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
+Existing SQLite workspaces migrate to schema 9 on startup. The additional tables store corpus verification, matcher load evidence and formal comparisons. Stars are stored with rule records. Saved views and the Light or Dark preference are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
+
+Install the pinned backend requirements before starting M02. `z3-solver==4.15.4.0` provides the local Z3 4.15.4 engine. The comparison workflow and semantic fixture tests run on the host against saved rule text. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
 
 For M01 matcher verification on Windows x64, run `backend/.venv/Scripts/python -B -m scripts.install_pinned_matcher`. The setup command verifies the official release ZIP and the executable before installing it under the ignored `data/tools/chainsaw` directory. Use `--archive <zip-path>` to install from the exact saved release asset. The host can select that exact binary from another path using `SIGMAASSURE_CHAINSAW`. Normal API requests use local files and the shipped synthetic probe. See [[API Architecture]] and [[Test Cases]].
 

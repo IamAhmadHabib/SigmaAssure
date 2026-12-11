@@ -9,6 +9,12 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · M02 offline milestone
+
+- Implemented the typed process-creation predicate and Z3 relationship engine. Added saved comparison evidence, empty and uncertainty states, and independently checked abstract witnesses.
+- Passed all 36 semantic fixtures, the Chrome comparison workflow and all 48 backend tests. See ADR-023 and [[Test Cases]].
+- Reached 22.5% of baseline requirements and a conservative 20.1% across all listed functional requirements by the agreed coverage method. See [[Current Project State]].
+
 ## 2026-12-11 · M01 completion
 
 - Verified the pinned SigmaHQ folder against a manifest of 1,193 Git-checked SHA-256 values. Preserved each existing rule and original revision during reimport.

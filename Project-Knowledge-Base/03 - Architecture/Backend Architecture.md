@@ -9,6 +9,10 @@ tags:
 
 # Backend Architecture
 
+## M02 formal comparison
+
+[Predicate translation](../../backend/formal_ir.py) consumes pySigma's postprocessed condition, giving named selectors, list quantifiers, wildcard values and Boolean groups shared parsing semantics. [Z3 encoding](../../backend/formal_solver.py) uses separate contexts for each comparison. Each declared optional field has a presence bit and a bounded string. An independent evaluator checks every SAT model before recording it. Raw regex and out-of-domain values produce structured unsupported outcomes. The API persists each completed comparison with exact revision identifiers, source hashes, the profile, the solver version and the query budget. See [[API Architecture]], [[Database Design]] and ADR-023 in [[Architecture Decision Records]].
+
 Keep route handlers small. The rule service owns intake/profile checks and snapshots. The draft adapter accepts structured context and has a timeout. The formal evidence service design uses supplied immutable inputs and retained matching evidence. The comparison service validates input equivalence before combining outcomes. The repository owns SQLite transactions and safe artifact resolution. Cross-module schemas define the boundary.
 
 A case with positive runtime evidence can be recorded with its actual matching rule IDs. A failed load or absent evidence prevents claims that depend on proving no match. Compare duplicates at the labeled case level and present per-event evidence underneath. Use explicit outcomes rather than inferred booleans. Source directories are proposed in [[System Architecture]]. Related implementation contracts are in [[API Architecture]], [[Database Design]], [[Change Assessment]] and [[Security Architecture]].

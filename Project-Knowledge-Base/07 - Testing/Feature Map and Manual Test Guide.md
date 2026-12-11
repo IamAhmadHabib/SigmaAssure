@@ -18,7 +18,7 @@ The progress counts use the five baseline functional requirements for each modul
 | Module | Progress against five baseline requirements | What you can test |
 | --- | --- | --- |
 | **M01 · Rule Corpus Loader and Eligibility Checker** | **5 implemented.** Pinned source verification, pySigma parsing, static profile screening, revision lookup and Chainsaw load inventory, and structured export. | Run [bulk import from SigmaHQ](#bulk-import-from-sigmahq) and [single-file imports and validation](#imports-and-validation). |
-| **M02 · Sigma IR and Formal Relationship Engine** | **1 partial, 4 pending.** FR-02.1 has a typed read-only tree for supported rules. Z3 relations, models and evaluator agreement are pending. | Open **Conditions** and check the operator and selector tree using [rule authoring and history](#rule-authoring-and-history). |
+| **M02 · Sigma IR and Formal Relationship Engine** | **5 implemented.** Typed predicates, Z3 classifications, empty and unresolved states, checked abstract witnesses, and independent evaluator agreement across 36 fixtures. | Run the [offline rule comparison](#offline-rule-comparison). |
 | **M03 · Windows Lab and Execution Controller** | **5 pending.** The product has no guest controller or reset and run records. | No current UI test. Acceptance needs a controlled benign run with recorded guest setup, cleanup and cancellation. |
 | **M04 · Sysmon Telemetry and Run Attribution** | **5 pending.** Studio field review uses a static Sysmon reference under FR-EX.02. Event capture, attribution and EVTX storage are pending. | Check the reference paths in [field mapping and ATT&CK](#field-mapping-and-attck). Actual telemetry and attribution require recorded guest data. |
 | **M05 · Procedure Manifests and Behavioral Oracle Framework** | **5 pending.** Managed manifests and independent behavior checks remain planned. | No current UI test. Acceptance needs labeled benign examples with verified, missing and stale observations. |
@@ -64,6 +64,12 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 1. In **Validation** on a saved sample rule, check **Field mapping**. Both original selectors refer to one distinct `Image` field. The report lists the selector names, Sysmon Event ID 1 and the corresponding XML path.
 2. Edit a disposable rule, adding `LocalInventoryField: sample` inside one selector. It should show **Unmapped** in the draft's **Field mapping and ATT&CK** disclosure. Use `image` with lowercase casing to see the `Image` hint. The mapping review describes the field schema. A guest capture is required to establish actual field availability.
 3. Add the top-level line `tags: [attack.t1082, attack.t9999]`, then validate. **ATT&CK tags** should show an **Active** technique and an **Unknown ID** against **Enterprise 20.1**. Remove the unknown tag, validate again and check that its warning disappears from the draft. Saving a new revision preserves the prior revision's original source.
+
+## Offline rule comparison
+
+1. Open a saved process-creation rule in Studio. Under **Conditions**, select **Compare rule logic** and choose a second rule by title, filename or Sigma ID. Set the right revision number to compare against a historical version.
+2. Compare an exact image-name rule with a suffix rule that covers it. Expect containment. Open **Both rules** and the exclusive results to see the checked abstract event fields. The individual queries also show whether either predicate is empty.
+3. Compare a profile-ready rule containing raw Sigma regex and check the explicit **Unsupported** reason for the formal domain. Download the evidence and retrieve it from **GET /api/rules/formal-comparisons/{comparison_id}**. The ID, pinned revisions and query results should match the exported JSON. See [[Test Cases]].
 
 ## Library, charts and navigation
 

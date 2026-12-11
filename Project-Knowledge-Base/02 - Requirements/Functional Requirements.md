@@ -48,3 +48,7 @@ The active M01 profile is `windows-process-creation-v4`. It adds the exact `base
 ## Workspace presentation
 
 FR-11.1 and FR-11.4 include the source-backed Overview and saved-revision facets in Library. FR-EX.01 includes the annotated source diff and collapsed unchanged context. FR-EX.02 displays independent checks and declared field mapping in Validation, with an interactive named-selector tree in Conditions. These views extend the runnable workspace coverage. Track the experiment and report requirements separately in [[Feature Map and Manual Test Guide]]. See [[Frontend Architecture]] and [[Test Cases]].
+
+## M02 offline relationships
+
+FR-02.1 translates the pySigma-expanded Boolean condition and supported field predicates into typed nodes. FR-02.2 encodes case-insensitive strings, wildcard and list semantics, presence, and same-event field references in Z3 under a published process-creation domain. FR-02.3 checks both rules for satisfiability before testing the shared and exclusive regions. FR-02.4 records region outcomes and abstract models or the explicit unsupported, unknown or timeout reason. FR-02.5 uses independent finite-domain evaluation and witness checks. The 36 semantic fixtures met the module acceptance criterion. See ADR-023, [[Test Cases]] and [[API Architecture]].

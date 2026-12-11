@@ -14,7 +14,6 @@ tags:
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. Link reset, effect and EVTX evidence, and confirm the matcher work with the team. |
 | P1 | Freeze event, rule-revision, case and matcher snapshot contracts | M01/M09/M10/M11. Validate positive and negative fixtures. |
-| P1 | Implement M02 offline relationships | Translate eligible rules into typed predicates and classify shared and exclusive regions with Z3. Check the results against a finite evaluator and at least 30 semantic fixtures. The user chose this next because it needs no VM. |
 | P1 | Verify additional matcher semantics for controlled captures | M09. Verify matching of admitted selectors against pinned benign EVTX and a recorded mapping. M01 already measured parser acceptance on the synthetic probe and reports the three Chainsaw modifier limitations. See [[Test Cases]]. |
 | P1 | Verify the pinned field map on the controlled benign Windows baseline | M11 with M04/M09. Record observed field availability separately from the static check delivered for VT-23. |
 | P1 | Reconcile FR-EX.03 and VT-24 after the product replay removal | Team and supervisor. Record any approved formal scope change before restoring a replay workflow in the product. |
@@ -25,5 +24,7 @@ tags:
 Open design selections include lab transport, matcher mapping, replay schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
 
 The reference-led Light and Dark workspace is complete under ADR-021, with browser verification in [[Test Cases]].
+
+M01 and M02 completed the requested offline milestone. Controlled guest evidence, captured-event matching and benchmark evaluation remain tracked in the rows above. See [[Current Project State]] and [[Progress Log]].
 
 Use [[Feature Map and Manual Test Guide]] to distinguish the current baseline module coverage from the pending experiment, evaluation and local drafting work.
