@@ -32,6 +32,8 @@ python -B -m unittest discover -s scripts -p 'test_*.py'
 
 This mode allows only the four known local Word paths to be absent. It reports when the SRS identifier comparison is skipped. In a workspace with the originals, use the full validator.
 
+The [first hosted check](https://github.com/IamAhmadHabib/SigmaAssure/actions/runs/48766242856) passed on 2026-12-11 for `acc560e`. Local verification of the same commit checked 40 notes with zero errors or warnings and passed all ten unit tests.
+
 ## Publish after each verified change
 
 1. Update the affected Obsidian notes as part of the task. Review the staged diff for task scope, credentials and sensitive project material.
@@ -41,7 +43,7 @@ This mode allows only the four known local Word paths to be absent. It reports w
 
 Complete these steps as part of each verified development or documentation task without a separate reminder. The GitHub workflow validates the published checkout on pushes and pull requests.
 
-The workspace has no application scaffold or dependency lockfile. Write exact setup and startup commands here after the first verified run.
+The initial published baseline contains the vault and its tooling. Write exact application setup and startup commands here after the first verified application run.
 
 ## Planned application prerequisites
 

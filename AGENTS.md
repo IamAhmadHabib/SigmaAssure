@@ -23,7 +23,7 @@ Update the owning technical notes and their last-updated dates. Update Current P
 
 ## GitHub updates
 
-After each verified change, including documentation-only work, automatically commit the scoped changes and affected vault notes together and publish them to the configured private GitHub repository. Follow the branch and verification steps in [Development Setup](<Project-Knowledge-Base/06 - Development/Development Setup.md>). Keep unrelated edits, credentials, lab evidence with sensitive data and institutional originals local. Report the pushed commit and any verification or sync blocker in the handover.
+After each verified change, including documentation-only work, automatically commit the scoped changes and affected vault notes together and publish them to the configured private GitHub repository. Follow the branch and verification steps in [Development Setup](<Project-Knowledge-Base/06 - Development/Development Setup.md>). Keep unrelated edits, credentials, lab evidence with sensitive data and institutional originals local. Record verification evidence and any sync blocker in the handover. Include the verified remote commit in the task report.
 
 ## Definition of Done
 
