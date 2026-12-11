@@ -15,5 +15,7 @@ tags:
 | ADR-003 | Version rules, inputs and observations independently | Team-approved design direction. Physical schema pending. |
 | ADR-004 | Reconcile module ownership to SRS v1.2 for working documents | Working allocation. Confirmation pending. |
 | ADR-005 | Use linked project notes and lightweight repository verification | Adopted for this workspace |
+| ADR-006 | Start with immutable local imports and staged validation | Implemented |
+| ADR-007 | Use the Attio reference with original SigmaAssure tokens | Implemented |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

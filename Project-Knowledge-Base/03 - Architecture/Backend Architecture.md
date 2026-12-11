@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in-progress
 last-updated: 2026-12-11
 tags:
   - sigmaassure
@@ -12,3 +12,7 @@ tags:
 Keep route handlers small. The rule service owns intake/profile checks and snapshots. The draft adapter accepts structured context and has a timeout. The replay service only evaluates supplied immutable inputs and stores raw matching evidence. The comparison service validates input equivalence before combining outcomes. The repository owns SQLite transactions and safe artifact resolution. Cross-module schemas define the boundary.
 
 A case with positive runtime evidence can be recorded with its actual matching rule IDs. A failed load or absent evidence prevents claims that depend on proving no match. Compare duplicates at the labeled case level and present per-event evidence underneath. Use explicit outcomes rather than inferred booleans. Source directories are proposed in [[System Architecture]]. Related implementation contracts are in [[API Architecture]], [[Database Design]], [[Change Assessment]] and [[Security Architecture]].
+
+## Implemented rule intake
+
+The [FastAPI entry point](../../backend/main.py) handles bounded JSON requests, health and library lookups. [Validation](../../backend/validation.py) parses YAML with local structural limits, invokes pySigma for a single detection, and applies the initial Windows process-creation subset. The [SQLite store](../../backend/store.py) saves immutable results and calculates library counts independently of search filters. The FastAPI app also serves a built Vite bundle on the same loopback origin.

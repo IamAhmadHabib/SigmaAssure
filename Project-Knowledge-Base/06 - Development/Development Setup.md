@@ -43,11 +43,24 @@ The [first hosted check](https://github.com/IamAhmadHabib/SigmaAssure/actions/ru
 
 Complete these steps as part of each verified development or documentation task without a separate reminder. The GitHub workflow validates the published checkout on pushes and pull requests.
 
-The initial published baseline contains the vault and its tooling. Write exact application setup and startup commands here after the first verified application run.
+## Run the application
+
+Use Python 3.13 and Node 22 for the verified Windows setup. Start from the repository root.
+
+```powershell
+python -m venv backend/.venv
+backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [Rule Library](http://127.0.0.1:8000/). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
+
+Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
 
 ## Planned application prerequisites
 
-- Install a tested Python 3.11+ patch release and a supported Node version once the project selects and pins them.
 - Establish a local workspace for SQLite and lab artifacts. Record exact package pins, guest build, hypervisor, Sysmon source and Chainsaw hashes.
 - Run the first benign Windows capture separately from inference. Record repeatable capture/import instructions after verifying them.
 - Keep Ollama optional. Measure the chosen 3B or 7B model locally using the same draft fixtures. [[AI Integration]] owns settings and model selection.

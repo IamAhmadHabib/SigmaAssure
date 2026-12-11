@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · First application slice
+
+- Added FastAPI, React, versioned SQLite initialization, pinned dependencies and reproducible local startup.
+- Added one-rule file and paste intake, validation preview, persistent import diagnostics, search and source inspection.
+- Adopted the GitHub-hosted Attio reference for a distinct SigmaAssure design system. See [[Frontend Architecture]] and ADR-006/ADR-007 in [[Architecture Decision Records]].
+
 ## 2026-12-11 · Private GitHub publication workflow
 
 - **Development workflow.** Added automatic GitHub publication after each verified change in `AGENTS.md`, [[Development Setup]] and [[Documentation Governance]].

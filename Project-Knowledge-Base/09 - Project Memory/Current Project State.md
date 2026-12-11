@@ -9,16 +9,16 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-11.** The project has a requirements baseline and a working documentation system. The application remains in planning. No app code, verified live baseline, measured model inference, or frozen benchmark output was present in the workspace reviewed for this revision.
+**As of 2026-12-11.** The first app slice builds and imports individual local Sigma YAML files. Rule authoring, matcher and guest experiments, model inference and the frozen benchmark are pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |
 | Scope and SRS | Updated. Original baseline archived. Team extension approved, institutional approval pending. | [[Changelog]] and [[Project Scope]] |
-| Studio, library impact, telemetry comparison | Planned | [[Functional Requirements]] and [[Architecture Decision Records]] |
-| App source and tests | Pending scaffolding | [[System Architecture]] and [[Pending Tasks]] |
+| Studio, library impact, telemetry comparison | Studio intake implemented. Editor, revision history, replay and comparisons planned. | [[Functional Requirements]] and [[Architecture Decision Records]] |
+| App source and tests | FastAPI and React scaffolding and rule import implemented | [[Development Setup]], [[API Architecture]], and [[Test Cases]] |
 | Knowledge base and validator | Implemented locally | [[Documentation Governance]] and [[Progress Log]] |
 | GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |
 | Original live and formal experiments | Pending pilot | [[Testing Strategy]] |
 | Hardware and local model | Proposal 8 GB baseline and one 16 GB-class workstation observed. Actual inference and VM measurements pending. | [[AI Integration]] |
 
-Start a resumed session at [[Session Handover]]. When application code lands, list actual entry points and the first verified setup/test commands here.
+Start a resumed session at [[Session Handover]]. The app entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] for setup, build and test commands.

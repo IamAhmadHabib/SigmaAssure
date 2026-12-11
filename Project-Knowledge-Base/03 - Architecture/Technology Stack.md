@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in-progress
 last-updated: 2026-12-11
 tags:
   - sigmaassure
@@ -21,3 +21,7 @@ tags:
 | Python standard library, GitHub Actions | Workspace documentation checks |
 
 Pin validated application dependencies with the first implementation commit. Document installation and reproduction in [[Development Setup]]. Limits and selection criteria are in [[AI Integration]], [[Risk Assessment]] and [[References]].
+
+## Verified import toolchain
+
+This slice was built on Python 3.13.3 with [frozen Python dependencies](../../backend/requirements.txt), including FastAPI 0.167.0 and pySigma 2.4.0. React 19.3.1 and Vite 7.3.8 built on Node 22.15.0 with the committed [npm lockfile](../../frontend/package-lock.json). Lucide supplies functional icons and Inter Variable is bundled locally.

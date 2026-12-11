@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in-progress
 last-updated: 2026-12-11
 tags:
   - sigmaassure
@@ -23,3 +23,7 @@ SQLite stores structured evidence and artifact pointers. Binary EVTX stays in an
 | Artifact | Hash, relative storage key, type, source and integrity/availability status. |
 
 Enable foreign keys and unique lineage constraints in the actual migration. Make revision creation and evidence references transactional. Use content hashes to detect changed artifacts and preserve partial runs on interruptions. Apply shared snapshot fingerprints to comparison checks. Exact table names, deduplication and migration library are open. See [[Backend Architecture]], [[Testing Strategy]] and [[Decision Index]].
+
+## Implemented schema version 1
+
+The [initial migration](../../backend/migrations/001_initial.sql) creates a single rules table of immutable import snapshots. It stores internal UUID, filename, source YAML, source SHA-256, UTC import time, title, outcome and validation JSON. The filename/hash unique key makes subset retries idempotent. The source and validation insert is transactional. Changing a source creates another snapshot. Mutable rule lifecycle and lineage use future migrations.

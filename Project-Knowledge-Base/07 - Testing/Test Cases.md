@@ -22,3 +22,7 @@ Baseline tests VT-01–VT-21 are listed in SRS Appendix D. The extension fixture
 | VT-28 | Paired benign recordings from two Sysmon configurations | Report observed field differences and resolved rule changes. Mixed inputs or missing attributable events yield an inconclusive comparison. |
 
 Prioritize an end-to-end harmless file or process fixture, negative gates for missing telemetry and skipped rules, and read-only replay before expanding the benchmark. Do not count these proposed examples as results. See [[Testing Strategy]], [[Functional Requirements]] and [[Change Assessment]].
+
+## First rule import checks
+
+[API integration tests](../../backend/tests/test_rule_import.py) exercise the import parts of VT-22 and VT-23. Verified cases include non-persistent preview, exact-content retries, changed snapshots, persistent source, malformed YAML, unresolved selector names, explicit exclusions, invalid filenames and upload limits. VT-22 still requires the full editing and version workflow. VT-23 still requires ATT&CK and visual condition tests.

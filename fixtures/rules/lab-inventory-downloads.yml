@@ -1,0 +1,15 @@
+title: Lab Inventory From Downloads
+id: 8c94360f-96bf-4cc6-8123-bd380ee2b92c
+status: experimental
+description: Detects a training inventory utility launched from a Downloads folder.
+author: SigmaAssure team
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  executable:
+    Image|endswith: '\LabInventory.exe'
+  downloads:
+    Image|contains: '\Downloads\'
+  condition: executable and downloads
+level: low

@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+PyYAML
+pySigma==2.4.0
+httpx2

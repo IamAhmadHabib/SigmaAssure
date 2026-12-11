@@ -30,3 +30,7 @@ The formal baseline is SRS §4.1–4.12 with 60 functional requirements. The app
 - A passing Studio replay does not populate the live benchmark. A skipped rule or missing evidence produces an inconclusive outcome where that input is required. For an existing comparison-set hit, record the rule and event. Negative library conclusions require enough loaded rule coverage to establish absence.
 
 Read [[Module Overview]], [[Use Cases]], [[Non-Functional Requirements]] and [[Rule Engineering Studio]] before changing these contracts.
+
+## First implementation slice
+
+FR-EX.01 and FR-EX.02 are in progress. Single-file upload and pasted YAML use immutable SQLite import records. The library and API preserve filename, UTF-8 source, SHA-256, timestamp and diagnostics. The rule check pipeline reports YAML, pySigma and initial Windows profile results independently. Validation-only requests leave the library unchanged. The initial profile accepts named-field selectors with string values, one condition string and one of contains, startswith or endswith per field. Rule authoring, branching revision history, formal condition visualization, mapping checks and ATT&CK validation remain pending. See [[API Architecture]], [[Test Cases]] and [[Rule Engineering Studio]].

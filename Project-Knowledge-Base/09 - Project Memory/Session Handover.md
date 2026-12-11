@@ -9,6 +9,20 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Rule import milestone
+
+**Current implementation.** The FastAPI and React application validates and imports one local Sigma rule at a time. SQLite retains filename, original YAML, SHA-256, timestamps and three validation outcomes. Search, outcome filters and the source inspector are working.
+
+**Completed.** Added application and lockfiles, SQLite migration, health/validation/import/library APIs, responsive frontend and the Attio-derived design guidance. The main entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] to run it.
+
+**Under development and pending.** Finish the Studio revision and authoring workflow, mapping and condition diagnostics, reviewed replay and the controlled benign guest baseline. No live matcher or local inference result is recorded. See [[Pending Tasks]] and [[Known Issues]].
+
+**Recent decisions.** ADR-006 establishes immutable import snapshots and separate check outcomes. ADR-007 establishes the SigmaAssure visual language using the GitHub-hosted Attio reference. See [[Architecture Decision Records]].
+
+**Verification.** Nine backend integration tests passed. React type checking and the Vite production build passed. Chrome verified a valid preview and import, upload retry, malformed paste diagnostics, search, filters, and reload persistence on a separate browser-test database. No application errors or 390 px horizontal overflow were observed. See [[Test Cases]] and [[Progress Log]].
+
+**Next step.** Continue the guest baseline and define stable rule lineage alongside the Studio editor. Keep the independent validation stages and restore the current working state with [[Current Project State]].
+
 ## 2026-12-11
 
 **Current status.** Requirements and documentation baseline prepared. The application is planned. No active implementation session or measured app/LLM test is recorded.

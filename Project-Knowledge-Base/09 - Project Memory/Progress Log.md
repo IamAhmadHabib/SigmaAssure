@@ -9,6 +9,12 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Rule import implementation
+
+- Implemented the intake/evidence foundation and responsive Rule Library. The demo uses a clearly identified synthetic intake rule.
+- Verified nine backend integration tests and the production frontend build. The Chrome smoke test passed preview, file upload, duplicate retry, malformed YAML paste, outcome filtering, search and persistence after reload. The 390 px viewport had no horizontal overflow, and Chrome recorded zero errors.
+- See [[Test Cases]], [[Frontend Architecture]] and [[Session Handover]] for how to continue.
+
 ## 2026-12-11
 
 - Published the baseline to the private GitHub repository and documented automatic publication of verified changes and Obsidian updates. Kept the four institutional Word originals local. Full local validation passed for 40 notes with zero errors and warnings, all ten validator tests passed, and GitHub Actions passed on `acc560e`. See [[Development Setup]].

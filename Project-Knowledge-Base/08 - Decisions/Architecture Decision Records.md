@@ -32,3 +32,11 @@ tags:
 ## Recording a change
 
 Assign a new stable ADR identifier. Record date, status, context, the decision, decision maker or approval source, consequences, evidence and revisit criteria. If superseding a previous decision, keep the original text and link the new entry from both records.
+
+## ADR-006 Local rule intake and snapshot identity
+
+**2026-12-11 · Implemented.** SQLite stores immutable file imports before introducing first-class rule revision entities. An exact filename and source hash retries the same record. Diagnostics preserve three different checks without using matcher language for syntax/profile results. pySigma 2.4.0 and a small local Windows profile implement the first check path. Revisit schema and profile breadth with the Studio revision model and Chainsaw mapping work. See [[Database Design]] and [[Test Cases]].
+
+## ADR-007 SigmaAssure visual language
+
+**2026-12-11 · Implemented.** Use the GitHub-hosted Attio design study for restrained type, surfaces and controls. Define SigmaAssure's indigo/slate palette and workspace layout in the [local design specification](../../.stitch/DESIGN.md). Use design tokens, a contextual inspector, responsive panels and local fonts so later project areas build from accessible, tested defaults. See [[Frontend Architecture]].

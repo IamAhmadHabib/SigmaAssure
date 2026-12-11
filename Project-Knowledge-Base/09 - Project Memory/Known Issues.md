@@ -11,8 +11,8 @@ tags:
 
 | ID | State | Issue and exit evidence |
 | --- | --- | --- |
-| KI-01 | Open | No application scaffold or verified guest. Record build, reset evidence and a successful benign baseline. |
-| KI-02 | Open | Hypervisor, guest transfer method, matcher/mapping and package pins remain undecided. Capture compatibility checks before freezing them. |
+| KI-01 | Open | No verified guest, matcher mapping or live acceptance baseline. Record guest build, reset evidence and a successfully detected benign baseline. |
+| KI-02 | Open | Hypervisor, guest transfer method, matcher and mapping remain undecided. Capture compatibility checks before freezing them. |
 | KI-03 | Open | 8 GB host feasibility, available disk, model peak memory and latency require measurement. |
 | KI-04 | Open | Selection bias and benign-case relevance require a curated labeling and exclusion ledger before evaluation. |
 | KI-05 | Open | Module ownership conflicts reconciled to newer SRS. Record team and supervisor confirmation. |

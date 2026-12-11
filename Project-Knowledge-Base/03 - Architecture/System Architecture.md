@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in-progress
 last-updated: 2026-12-11
 tags:
   - sigmaassure
@@ -29,3 +29,7 @@ The directories below are proposed until source scaffolding exists. Record actua
 - Documentation validator under **scripts/** and GitHub workflow under **.github/workflows/**.
 
 See [[Backend Architecture]], [[Frontend Architecture]], [[Database Design]], [[API Architecture]], [[Module Overview]] and [[Security Architecture]].
+
+## Paths established in the first slice
+
+Application code is in [backend](../../backend/main.py) and [frontend](../../frontend/src/main.tsx). The first benign example lives in [fixtures/rules](../../fixtures/rules/lab-inventory-downloads.yml). The SQLite migration and store are linked from [[Database Design]]. The packaged build runs on a single loopback origin. See [[Development Setup]] for commands.
