@@ -9,6 +9,16 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · M01 completion and M02 handoff
+
+**Current implementation.** All five M01 requirements are implemented. Use **Import folder → Corpus identity** to pick the pinned SigmaHQ snapshot, then **Verify and import**. After import, **Check matcher load** checks the exact saved sources with Chainsaw. **Validation** shows the result for an individual revision. See ADR-022, [[API Architecture]] and [[Feature Map and Manual Test Guide]].
+
+**Changed paths.** [Trusted manifest](../../backend/reference/sigmahq-windows-process-creation.json), [manifest verification](../../backend/corpus_snapshot.py), [matcher runner](../../backend/matcher.py), [migration 008](../../backend/migrations/008_corpus_evidence.sql), [folder dialog](../../frontend/src/FolderImportDialog.tsx) and [Studio matcher panel](../../frontend/src/MatcherLoad.tsx).
+
+**Verified.** Chrome 153 verified 1,193 pinned sources and kept every SHA-256 and original revision ID. Chainsaw loaded 1,105 and recorded 88 skips with precise lint diagnostics. Mixed fixtures and mismatch checks passed, along with 43 backend tests and the production build. Backed up previews on ports 8000 and 8766 and verified that schema 8 preserved all rule, revision, provenance, display metadata and profile-assessment fingerprints. See [[Test Cases]].
+
+**Next.** The user asked to continue offline without intervention until the overall FYP reaches at least 20%. The post-M01 estimate is 15%. Proceed with M02's shared domain, typed predicates, Z3 results and independent fixtures. Keep the captured-event experiments separate. See [[Current Project State]] and [[Pending Tasks]].
+
 ## 2026-12-11 · Reference-led workspace and module status
 
 **Current implementation.** Overview has 7-, 14- and 30-day activity, coverage and severity charts. Library has combined metadata filters and numbered pages. Studio shows wide YAML with Properties and a Windows platform logo. Validation and Conditions open in their own tabs. Comparison can collapse unchanged context. See ADR-021, [[Frontend Architecture]] and [[Rule Engineering Studio]].

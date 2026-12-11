@@ -29,8 +29,13 @@ export function CorpusSources({ ruleId, revision }: { ruleId: string; revision: 
       {result.total ? <ul>
         {result.items.map(source => <li key={JSON.stringify([source.path, source.reported_commit])}>
           <strong>{source.path}</strong>
-          <span>Reported commit</span>
+          <span className={source.verified_manifest_sha256 ? 'verified-source' : undefined}>
+            {source.verified_manifest_sha256 ? 'Verified SigmaHQ commit' : 'Reported commit'}
+          </span>
           {source.reported_commit ? <code>{source.reported_commit}</code> : <span>Unspecified</span>}
+          {source.verified_manifest_sha256 && <span title={source.verified_manifest_sha256}>
+            Manifest · <code>{source.verified_manifest_sha256.slice(0, 16)}</code>
+          </span>}
           {source.metadata.rule_status && <span>Sigma status · {source.metadata.rule_status}</span>}
           {Object.keys(source.metadata.logsource).length > 0 && <span>Log source · {Object.entries(source.metadata.logsource)
             .map(([key, value]) => key + '=' + value).join(', ')}</span>}

@@ -128,13 +128,66 @@ export type CorpusOutcome = {
   diagnostics: Diagnostic[]
   metadata: CorpusMetadata | null
   sha256: string | null
+  verified_manifest_sha256: string | null
   rule_id: string | null
   revision_id: string | null
   disposition: 'imported' | 'existing' | 'restored' | 'skipped'
 }
-type CorpusReport = { profile_version: string; reported_commit: string | null; items: CorpusOutcome[] }
-export type CorpusSource = { path: string; reported_commit: string | null; recorded_at: string; metadata: CorpusMetadata }
+export type CorpusSnapshot = {
+  id: string
+  name: string
+  repository: string
+  commit: string
+  subtree: string
+  git_tree: string
+  file_count: number
+  manifest_sha256: string
+}
+export type CorpusVerification = {
+  snapshot: CorpusSnapshot
+  verified: boolean
+  matching_files: number
+  missing: string[]
+  unexpected: string[]
+  changed: { path: string; expected_sha256: string; actual_sha256: string }[]
+}
+type CorpusReport = {
+  profile_version: string
+  reported_commit: string | null
+  snapshot: CorpusSnapshot | null
+  items: CorpusOutcome[]
+}
+export type CorpusSource = {
+  path: string
+  reported_commit: string | null
+  recorded_at: string
+  metadata: CorpusMetadata
+  verified_manifest_sha256: string | null
+  verified_at: string | null
+}
 type CorpusSourcePage = { items: CorpusSource[]; total: number }
+export type MatcherLoadState = 'loaded' | 'skipped' | 'error'
+export type MatcherProfile = {
+  version: string
+  fingerprint: string
+  binary_sha256: string
+  mapping_sha256: string
+  fixture_sha256: string
+}
+export type MatcherAvailability = { profile: MatcherProfile; available: boolean; reason: string | null }
+export type MatcherAssessment = {
+  revision_id: string
+  source_sha256: string
+  profile: MatcherProfile
+  checked_at: string
+  state: MatcherLoadState
+  code: string
+  message: string
+  loaded_rules: number | null
+  probe_matches: number | null
+}
+type MatcherReport = { profile: MatcherProfile; items: MatcherAssessment[] }
+export type RevisionMatcherStatus = { matcher: MatcherAvailability; assessment: MatcherAssessment | null }
 export type LogicNode = { kind: 'and' | 'or' | 'not' | 'selector' | 'quantifier'; label: string; children: LogicNode[] }
 export type RuleLogic = {
   condition: string | null
@@ -203,8 +256,13 @@ export const api = {
   star: (id: string, starred: boolean) => request<{ starred: boolean }>('/rules/' + id + '/star', json({ starred }, 'PUT')),
   validate: (input: RuleInput) => request<Validation>('/rules/validate', json(input)),
   importRule: (input: RuleInput) => request<RuleWrite>('/rules', json(input)),
-  importFolderBatch: (files: Record<string, string>, reported_commit: string | null) =>
-    request<CorpusReport>('/rules/import-folder', json({ files, reported_commit })),
+  importFolderBatch: (files: Record<string, string>, reported_commit: string | null, snapshot_id?: string) =>
+    request<CorpusReport>('/rules/import-folder', json({ files, reported_commit, snapshot_id })),
+  corpusSnapshots: (signal: AbortSignal) => request<CorpusSnapshot[]>('/rules/corpus-snapshots', { signal }),
+  verifyCorpus: (snapshot: string, files: Record<string, string>) =>
+    request<CorpusVerification>('/rules/corpus-snapshots/' + encodeURIComponent(snapshot) + '/verify', json({ files })),
+  matcherAvailability: (signal: AbortSignal) => request<MatcherAvailability>('/rules/matcher', { signal }),
+  matcherLoad: (revision_ids: string[]) => request<MatcherReport>('/rules/matcher-load', json({ revision_ids })),
   createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', json(input)),
   reviseRule: (id: string, input: RuleInput & { base_revision_id: string }) =>
     request<RuleWrite>('/rules/' + id + '/revisions', json(input)),
@@ -220,6 +278,8 @@ export const api = {
     request<RuleLogic>('/rules/' + id + '/revisions/' + number + '/logic', { signal }),
   review: (id: string, number: number, signal: AbortSignal) =>
     request<RuleReview>('/rules/' + id + '/revisions/' + number + '/review', { signal }),
+  revisionMatcherLoad: (id: string, number: number, signal: AbortSignal) =>
+    request<RevisionMatcherStatus>('/rules/' + id + '/revisions/' + number + '/matcher-load', { signal }),
   duplicate: (id: string, number: number, requestId: string) =>
     request<RuleWrite>('/rules/' + id + '/revisions/' + number + '/duplicate', json({ request_id: requestId })),
 }

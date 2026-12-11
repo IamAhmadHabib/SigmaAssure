@@ -4,6 +4,21 @@
 .folder-dialog-header .dialog-header { position: static; }
 .folder-footer-actions { margin-left: auto; }
 .folder-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.folder-identity { display: grid; gap: 10px; min-width: 0; }
+.folder-identity select, .folder-matcher-results select {
+  min-width: 0;
+  min-height: 31px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.folder-meta { color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.folder-mismatch { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.folder-mismatch ul { display: grid; gap: 7px; padding-left: 16px; }
+.folder-mismatch code { display: block; margin-top: 3px; font-size: 10px; }
 .folder-picker { min-width: 0; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 12px; background: var(--canvas); }
 .folder-picker .button { flex: 0 0 auto; }
 .folder-picker > div { min-width: 0; overflow-wrap: anywhere; }
@@ -26,6 +41,19 @@
 .folder-counts button[aria-pressed=true] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
 .folder-counts button:hover { border-color: var(--accent-ink); }
 .folder-counts strong { color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.folder-matcher {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.folder-matcher-results, .folder-matcher-results ul { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.folder-matcher-results ul { flex: 1; min-width: min(164px, 100%); padding: 0; list-style: none; font-size: 12px; color: var(--muted); }
+.folder-matcher-results strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.folder-matcher-results select { max-width: 100%; }
 .folder-search { width: 100%; }
 .folder-results { border: 1px solid var(--line); border-radius: 8px; }
 .folder-results ul { list-style: none; padding: 0; margin: 0; }
@@ -41,10 +69,12 @@
 .folder-result-detail details { overflow-wrap: anywhere; }
 .folder-result-detail details li { margin: 5px 0 0 12px; list-style: disc; }
 .folder-result .outcome { justify-self: end; }
+.folder-result-states { justify-content: flex-end; gap: 4px; }
 
 @media (max-width: 630px) {
   .folder-inputs { grid-template-columns: 1fr; gap: 10px; }
 }
 @media (max-width: 420px) {
   .folder-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .folder-result-states { flex-direction: column; align-items: flex-end; }
 }

@@ -1,0 +1,38 @@
+name: SigmaAssure Sysmon Process Create JSON probe
+kind: json
+rules: sigma
+groups:
+  - name: Sysmon Process Create
+    timestamp: Event.System.TimeCreated
+    filter:
+      Provider: Microsoft-Windows-Sysmon
+      int(EventID): 1
+    fields:
+      - {from: Provider, to: Event.System.Provider}
+      - {from: EventID, to: Event.System.EventID}
+      - {from: EventRecordID, to: Event.System.EventRecordID}
+      - {from: Channel, to: Event.System.Channel}
+      - {from: Computer, to: Event.System.Computer}
+      - {from: RuleName, to: Event.EventData.RuleName}
+      - {from: UtcTime, to: Event.EventData.UtcTime}
+      - {from: ProcessGuid, to: Event.EventData.ProcessGuid}
+      - {from: ProcessId, to: Event.EventData.ProcessId}
+      - {from: Image, to: Event.EventData.Image}
+      - {from: FileVersion, to: Event.EventData.FileVersion}
+      - {from: Description, to: Event.EventData.Description}
+      - {from: Product, to: Event.EventData.Product}
+      - {from: Company, to: Event.EventData.Company}
+      - {from: OriginalFileName, to: Event.EventData.OriginalFileName}
+      - {from: CommandLine, to: Event.EventData.CommandLine}
+      - {from: CurrentDirectory, to: Event.EventData.CurrentDirectory}
+      - {from: User, to: Event.EventData.User}
+      - {from: LogonGuid, to: Event.EventData.LogonGuid}
+      - {from: LogonId, to: Event.EventData.LogonId}
+      - {from: TerminalSessionId, to: Event.EventData.TerminalSessionId}
+      - {from: IntegrityLevel, to: Event.EventData.IntegrityLevel}
+      - {from: Hashes, to: Event.EventData.Hashes}
+      - {from: ParentProcessGuid, to: Event.EventData.ParentProcessGuid}
+      - {from: ParentProcessId, to: Event.EventData.ParentProcessId}
+      - {from: ParentImage, to: Event.EventData.ParentImage}
+      - {from: ParentCommandLine, to: Event.EventData.ParentCommandLine}
+      - {from: ParentUser, to: Event.EventData.ParentUser}

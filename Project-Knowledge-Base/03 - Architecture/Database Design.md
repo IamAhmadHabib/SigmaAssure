@@ -57,3 +57,9 @@ Full-library deletion uses the existing rule-level timestamps and retains source
 ## Implemented schema version 7
 
 [Migration 007](../../backend/migrations/007_rule_display_metadata.sql) adds one derived display record per revision UUID. It stores normalized platform, Sigma status and declared ATT&CK tags for Library facets and Studio properties. Startup backfills legacy revisions from recorded corpus metadata where available and otherwise uses bounded parsing of the exact saved YAML. New revision writes save their display metadata in the same transaction. The migration preserves the original rule and revision records, source hashes, provenance and versioned validation assessments. See ADR-021 in [[Architecture Decision Records]] and [[API Architecture]].
+
+## Implemented schema version 8
+
+[Migration 008](../../backend/migrations/008_corpus_evidence.sql) adds `verified_corpus_sources` and `matcher_assessments`. Verified sources reference the existing provenance key and store the trusted manifest SHA-256 and verification time. A reported commit can receive proof later after a successful pinned import of the exact bytes. Add this proof inside the import transaction and preserve the original observation.
+
+Matcher assessments are keyed by revision UUID and probe fingerprint. Store the source hash, pinned inputs, UTC check time, outcome and applicable diagnostics. Save results after checking without holding a write lock while a matcher process runs. Retain terminal results and allow transient errors to be retried. The additional tables keep the original source, metadata and validation records available across the migration. See [[API Architecture]] and ADR-022 in [[Architecture Decision Records]].

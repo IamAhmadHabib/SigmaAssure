@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'rea
 import { api } from './api'
 import type { LogicNode, RuleDetail, RuleLogic, RuleSummary } from './api'
 import { CorpusSources } from './CorpusSources'
+import { RevisionMatcherLoad } from './MatcherLoad'
 import { RuleHistory } from './RuleHistory'
 import { RULE_PAGE_SIZE, RulePageControls, RuleTable } from './RuleLibrary'
 import { SavedRuleReview } from './RuleReview'
@@ -222,6 +223,7 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
             <summary>Validation at save · {rule.saved_validation.profile_version}</summary>
             <ValidationStages result={rule.saved_validation} /><Diagnostics result={rule.saved_validation} />
           </details>}
+          <RevisionMatcherLoad rule={rule} />
           <SavedRuleReview rule={rule} />
         </div>}
         {tab === 'logic' && <div className="panel"><LogicPanel rule={rule} /></div>}

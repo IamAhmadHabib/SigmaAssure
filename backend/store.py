@@ -3,12 +3,12 @@ import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 from uuid import uuid4
 
 from .models import (
     PROFILE_VERSION, CorpusMetadata, CorpusOutcome, CorpusSource, CorpusSourcePage, Counts, LibraryDeletionSnapshot, NewRuleInput,
-    Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
+    MatcherAssessment, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
     RuleActivityDay, RuleDerivation, RuleDetail, RuleDisplayMetadata, RuleFacets, RuleFilters, RuleInput,
     RuleLevel, RuleOrigin, RulePage, RuleSort, RuleSummary, RuleWrite, Validation,
 )
@@ -19,9 +19,18 @@ MIGRATION_DIR = Path(__file__).with_name("migrations")
 MIGRATIONS = (
     "001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql",
     "004_rule_deletion.sql", "005_corpus_sources.sql", "006_rule_profile_validations.sql",
-    "007_rule_display_metadata.sql",
+    "007_rule_display_metadata.sql", "008_corpus_evidence.sql",
 )
 CorpusCandidate = tuple[str, RuleInput, Validation, CorpusMetadata]
+
+
+class MatcherTarget(NamedTuple):
+    revision_id: str
+    yaml: str
+    sha256: str
+    validation: Validation
+
+
 PROFILE_STATUS = "coalesce(profile.status, rev.status)"
 SEVERITY = "json_extract(rev.validation, '$.level')"
 PLATFORM = "json_extract(display.data, '$.platform')"
@@ -95,7 +104,9 @@ class RuleStore:
                 rule=require_current(connection, rule_id),
             )
 
-    def import_corpus(self, candidates: list[CorpusCandidate], commit: str | None) -> list[CorpusOutcome]:
+    def import_corpus(
+        self, candidates: list[CorpusCandidate], commit: str | None, manifest_sha256: str | None = None,
+    ) -> list[CorpusOutcome]:
         outcomes = []
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -114,9 +125,20 @@ class RuleStore:
                     """,
                     (revision_id, path, commit or "", recorded_at, metadata.model_dump_json()),
                 )
+                if manifest_sha256:
+                    connection.execute(
+                        """
+                        INSERT INTO verified_corpus_sources
+                            (revision_id, path, reported_commit, manifest_sha256, verified_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT (revision_id, path, reported_commit) DO NOTHING
+                        """,
+                        (revision_id, path, commit, manifest_sha256, recorded_at),
+                    )
                 outcomes.append(CorpusOutcome(
                     path=path, status=validation.status, title=validation.title, diagnostics=validation.diagnostics,
                     metadata=metadata, sha256=digest, rule_id=rule_id, revision_id=revision_id, disposition=disposition,
+                    verified_manifest_sha256=manifest_sha256,
                 ))
         return outcomes
 
@@ -242,8 +264,13 @@ class RuleStore:
             ).fetchone()[0]
             rows = connection.execute(
                 """
-                SELECT path, reported_commit, recorded_at, metadata FROM corpus_sources
-                WHERE revision_id = ? ORDER BY recorded_at DESC, path, reported_commit LIMIT ? OFFSET ?
+                SELECT source.path, source.reported_commit, source.recorded_at, source.metadata,
+                    proof.manifest_sha256, proof.verified_at
+                FROM corpus_sources AS source LEFT JOIN verified_corpus_sources AS proof
+                    USING (revision_id, path, reported_commit)
+                WHERE source.revision_id = ?
+                ORDER BY proof.verified_at IS NOT NULL DESC, source.recorded_at DESC, source.path, source.reported_commit
+                LIMIT ? OFFSET ?
                 """,
                 (revision.revision.id, limit, offset),
             ).fetchall()
@@ -251,9 +278,51 @@ class RuleStore:
             CorpusSource(
                 path=row["path"], reported_commit=row["reported_commit"] or None, recorded_at=row["recorded_at"],
                 metadata=CorpusMetadata.model_validate_json(row["metadata"]),
+                verified_manifest_sha256=row["manifest_sha256"], verified_at=row["verified_at"],
             )
             for row in rows
         ])
+
+    def matcher_targets(self, revision_ids: list[str]) -> list[MatcherTarget]:
+        slots = ", ".join("?" for _ in revision_ids)
+        with closing(self.connect()) as connection:
+            rows = connection.execute(
+                f"""
+                SELECT rev.id, rev.yaml, rev.sha256, coalesce(profile.validation, rev.validation) AS validation
+                FROM rule_revisions AS rev {PROFILE_JOIN} WHERE rev.id IN ({slots})
+                """,
+                revision_ids,
+            )
+            targets = {row["id"]: MatcherTarget(
+                row["id"], row["yaml"], row["sha256"], Validation.model_validate_json(row["validation"]),
+            ) for row in rows}
+        if any(revision_id not in targets for revision_id in revision_ids):
+            raise RuleNotFound("A requested matcher revision was not found.")
+        return [targets[revision_id] for revision_id in revision_ids]
+
+    def matcher_assessments(self, revision_ids: list[str], fingerprint: str) -> dict[str, MatcherAssessment]:
+        slots = ", ".join("?" for _ in revision_ids)
+        with closing(self.connect()) as connection:
+            return {
+                row["revision_id"]: MatcherAssessment.model_validate_json(row["data"])
+                for row in connection.execute(
+                    f"""SELECT revision_id, data FROM matcher_assessments
+                        WHERE matcher_fingerprint = ? AND revision_id IN ({slots})""",
+                    (fingerprint, *revision_ids),
+                )
+            }
+
+    def record_matcher_assessments(self, results: list[MatcherAssessment]) -> None:
+        with closing(self.connect()) as connection, connection:
+            connection.executemany(
+                """
+                INSERT INTO matcher_assessments (revision_id, matcher_fingerprint, data)
+                VALUES (?, ?, ?)
+                ON CONFLICT (revision_id, matcher_fingerprint) DO UPDATE SET data = excluded.data
+                  WHERE json_extract(matcher_assessments.data, '$.state') = 'error'
+                """,
+                [(result.revision_id, result.profile.fingerprint, result.model_dump_json()) for result in results],
+            )
 
     def history(self, rule_id: str, limit: int, offset: int) -> RevisionPage:
         with closing(self.connect()) as connection, connection:

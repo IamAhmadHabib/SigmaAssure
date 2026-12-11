@@ -9,6 +9,12 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · M01 completion
+
+- Verified the pinned SigmaHQ folder against a manifest of 1,193 Git-checked SHA-256 values. Preserved each existing rule and original revision during reimport.
+- Measured 1,105 successful Chainsaw loads and 88 explicit parser skips. Tested preflight rejection, mixed statuses, matcher diagnostics, pause and resume, and report export in Chrome 153. See [[Test Cases]].
+- Completed the five M01 requirements. The baseline requirement-count estimate reached 15%. The user chose M02 as the next offline implementation slice. See [[Pending Tasks]].
+
 ## 2026-12-11 · Light and Dark workspace
 
 - Updated Overview, Library and Studio using the team references. Added day-range activity charts, saved metadata facets, numbered pages, a clickable condition tree and annotated revision comparison.

@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Pinned corpus and matcher inventory
+
+- Added exact manifest verification for SigmaHQ's pinned process-creation folder and schema 8 evidence tables.
+- Added exact-revision Chainsaw load checks with pinned binary, mapping and fixture. Exposed separate static and matcher results and exported structured reasons.
+- Verified all five M01 requirements against the official corpus and benign fixtures. See ADR-022 and [[Test Cases]].
+
 ## 2026-12-11 · Workspace redesign
 
 - Refreshed Overview, Rule Library, Rule Studio and the revision diff in Light and Dark.

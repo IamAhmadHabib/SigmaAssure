@@ -236,6 +236,19 @@ a.tag-chip:hover { color: var(--accent-ink); border-color: var(--accent-line); }
 .property-tags h3 { margin-bottom: 8px; }
 .property-tags .tag-chip { color: var(--quantifier-ink); border-color: var(--quantifier-line); background: var(--quantifier-soft); }
 .corpus-sources { padding-top: 11px; font-size: 12px; }
+.verified-source { color: var(--ready-ink); font-weight: 640; }
+.revision-matcher {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--subtle);
+  font-size: 12px;
+}
+.revision-matcher header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.revision-matcher h3 { color: var(--ink); font-size: 13px; }
+.revision-matcher small, .revision-matcher code { color: var(--muted); }
 .condition-expression { display: block; padding: 9px 10px; color: var(--subtle); background: var(--raised); border-color: var(--line); }
 .condition-keyword { color: var(--ink); font-weight: 750; }
 .condition-number { color: var(--code-number); }

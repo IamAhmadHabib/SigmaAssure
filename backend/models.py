@@ -1,6 +1,6 @@
 from datetime import date
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 MAX_YAML_BYTES = 64 * 1024
 CORPUS_BATCH_SIZE = 24
 PROFILE_VERSION = "windows-process-creation-v4"
+SHA256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
 class Outcome(StrEnum):
@@ -206,6 +207,38 @@ class CorpusInput(BaseModel):
         description="Folder-relative YAML paths mapped to their UTF-8 source text.",
     )
     reported_commit: str | None = Field(default=None, pattern=r"^[0-9a-fA-F]{40}$")
+    snapshot_id: str | None = Field(default=None, min_length=1, max_length=80)
+
+
+class CorpusSnapshotInfo(BaseModel):
+    id: str
+    name: str
+    repository: str
+    commit: str
+    subtree: str
+    git_tree: str
+    file_count: int
+    manifest_sha256: SHA256
+
+
+class CorpusVerificationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    files: dict[Annotated[str, Field(min_length=1, max_length=1024)], SHA256] = Field(max_length=3000)
+
+
+class CorpusHashMismatch(BaseModel):
+    path: str
+    expected_sha256: SHA256
+    actual_sha256: SHA256
+
+
+class CorpusVerification(BaseModel):
+    snapshot: CorpusSnapshotInfo
+    verified: bool
+    matching_files: int
+    missing: list[str]
+    unexpected: list[str]
+    changed: list[CorpusHashMismatch]
 
 
 class CorpusMetadata(BaseModel):
@@ -222,6 +255,7 @@ class CorpusOutcome(BaseModel):
     diagnostics: list[Diagnostic] = Field(default_factory=list)
     metadata: CorpusMetadata | None = None
     sha256: str | None = None
+    verified_manifest_sha256: SHA256 | None = None
     rule_id: str | None = None
     revision_id: str | None = None
     disposition: Literal["imported", "existing", "restored", "skipped"] = "skipped"
@@ -230,6 +264,7 @@ class CorpusOutcome(BaseModel):
 class CorpusReport(BaseModel):
     profile_version: str = PROFILE_VERSION
     reported_commit: str | None
+    snapshot: CorpusSnapshotInfo | None = None
     items: list[CorpusOutcome]
 
 
@@ -238,6 +273,62 @@ class CorpusSource(BaseModel):
     reported_commit: str | None
     recorded_at: str
     metadata: CorpusMetadata
+    verified_manifest_sha256: SHA256 | None = None
+    verified_at: str | None = None
+
+
+class MatcherLoadState(StrEnum):
+    LOADED = "loaded"
+    SKIPPED = "skipped"
+    ERROR = "error"
+
+
+class MatcherProfile(BaseModel):
+    version: str
+    fingerprint: SHA256
+    binary_sha256: SHA256
+    mapping_sha256: SHA256
+    fixture_sha256: SHA256
+
+
+class MatcherAvailability(BaseModel):
+    profile: MatcherProfile
+    available: bool
+    reason: str | None = None
+
+
+class MatcherLoadInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision_ids: list[UUID] = Field(min_length=1, max_length=CORPUS_BATCH_SIZE)
+
+    @field_validator("revision_ids")
+    @classmethod
+    def unique_revisions(cls, ids: list[UUID]) -> list[UUID]:
+        if len(ids) != len(set(ids)):
+            raise ValueError("Provide each revision UUID at most once.")
+        return ids
+
+
+class MatcherAssessment(BaseModel):
+    revision_id: str
+    source_sha256: SHA256
+    profile: MatcherProfile
+    checked_at: str
+    state: MatcherLoadState
+    code: str
+    message: str
+    loaded_rules: int | None = None
+    probe_matches: int | None = None
+
+
+class MatcherLoadReport(BaseModel):
+    profile: MatcherProfile
+    items: list[MatcherAssessment]
+
+
+class RevisionMatcherStatus(BaseModel):
+    matcher: MatcherAvailability
+    assessment: MatcherAssessment | None
 
 
 class CorpusSourcePage(BaseModel):

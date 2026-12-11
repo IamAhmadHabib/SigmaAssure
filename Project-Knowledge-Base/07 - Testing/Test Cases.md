@@ -147,3 +147,21 @@ All 36 backend tests, the production build and 10 vault tests passed. The two pr
 The YAML pane showed the saved revision and Properties. The Windows logo rendered in both themes with a single accessible text label. Validation and condition data loaded when their dedicated tabs opened. Selecting a graph node focused its corresponding source selector. Overview, Library and Studio fit 390 and 768 px viewports. Desktop checks used 1,440 px. Chrome reported zero console or failed request errors. See [[Feature Map and Manual Test Guide]] and [[Frontend Architecture]].
 
 All 37 backend tests and the production frontend build passed. The [catalog metadata regression](../../backend/tests/test_rule_organization.py) covered latest-revision filters, preserved old revision metadata, global severity and the activity window. Schema 7 preserved the complete rule, revision, provenance and assessment fingerprints on both previews. Port 8000 produced five derived rows and port 8766 produced 3,171. Read-only Chrome checks on both ports showed five and 1,194 active rules respectively. Local screenshots include `live-overview-light.png`, `live-overview-dark.png`, `live-studio-light.png`, `windows-platform-dark.png` and `live-conditions-light.png`. See [[Database Design]] and [[Session Handover]].
+
+## M01 pinned-source and dynamic acceptance
+
+**2026-12-11 · FR-01.1–FR-01.5 and VT-01.** Chrome 153 verified and reimported all 1,193 files in the [pinned SigmaHQ subtree](https://github.com/SigmaHQ/sigma/tree/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation). Its manifest came from Git tree `aa3bf8f092ecdc284243df20580f3a0d887bf102` and hashes to `fc758805826d914646989e19f2ed32feb760602509c09d9beb22791a523c060c`. All files matched their v4 export source hash, rule UUID and original revision UUID. Chrome completed 50 import batches and 50 matcher batches with zero browser errors. Pause and resume worked in both stages.
+
+| Recorded result | Count |
+| --- | ---: |
+| Static profile passed | 1,193 |
+| Static profile outside or failed | 0 |
+| Chainsaw loaded | 1,105 |
+| Chainsaw parser skipped | 88 |
+| Matcher execution errors or unchecked | 0 |
+
+Chainsaw 2.16.5 returned these lint reasons for the skipped revisions. It reported unsupported `windash` for 82, unsupported regex flag `i` for five and unsupported `fieldref` for one. The [synthetic JSON fixture](../../fixtures/matcher/sysmon-process-create.json) and [mapping](../../fixtures/matcher/sysmon-process-create.yml) are pinned in the report. The exported evidence is `m01-sigmahq-verified-matcher-report.json` with SHA-256 `9aab948e3b732cf4bbebcf7e5cf650be8b9951eebd8962b0aa5da6aba7599aec`. This verifies source provenance and matcher load under the recorded probe profile.
+
+The changed selection returned one matching file, 1,191 missing files, one unexpected file and one mismatched hash. Chrome made no import writes for that selection. The six-file mixed fixture produced two static passes, two outside profile and two failures. Of five saved revisions, three loaded and two skipped. One statically excluded rule loaded, one revision loaded with zero fixture hits, and the malformed and Linux rules had different skip codes. The unreadable file kept its encoding diagnostic without a saved revision. Chrome verified Sigma ID lookup, persisted revision-specific results and Dark layout at 390 px. See [[Feature Map and Manual Test Guide]].
+
+The [corpus evidence tests](../../backend/tests/test_corpus_evidence.py) verify wrong commit and hash responses, independent static and dynamic results, matcher availability, timeout retry and retained revision identities. All 43 backend tests and the production build passed. See ADR-022 in [[Architecture Decision Records]].

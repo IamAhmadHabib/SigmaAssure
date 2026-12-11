@@ -11,9 +11,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 
 from .corpus import import_corpus
+from .corpus_snapshot import SnapshotCommitMismatch, SnapshotNotFound, pinned_snapshot, verify_snapshot
+from .matcher import MatcherUnavailable, PinnedMatcher
 from .models import (
-    CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSourcePage,
-    DeleteAllInput, DeleteRulesInput, DuplicateInput, LibraryDeletionSnapshot, NewRuleInput, RevisionInput, RevisionPage, RuleDetail, RuleFilters,
+    CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSnapshotInfo,
+    CorpusSourcePage, CorpusVerification, CorpusVerificationInput,
+    DeleteAllInput, DeleteRulesInput, DuplicateInput, LibraryDeletionSnapshot, MatcherAvailability, MatcherLoadInput,
+    MatcherLoadReport, NewRuleInput, RevisionInput, RevisionMatcherStatus, RevisionPage, RuleDetail, RuleFilters,
     RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
 from .rule_review import RulePreview, RuleReview, preview_rule
@@ -58,6 +62,14 @@ async def read_corpus(request: Request) -> CorpusInput:
     return await read_payload(request, CorpusInput, MAX_CORPUS_REQUEST_BYTES)
 
 
+async def read_snapshot_verification(request: Request) -> CorpusVerificationInput:
+    return await read_payload(request, CorpusVerificationInput, 1024 * 1024)
+
+
+async def read_matcher_load(request: Request) -> MatcherLoadInput:
+    return await read_payload(request, MatcherLoadInput, 4096)
+
+
 async def read_new_rule(request: Request) -> NewRuleInput:
     return await read_payload(request, NewRuleInput)
 
@@ -97,6 +109,8 @@ def validate_save(payload: RuleInput) -> Validation:
 
 Input = Annotated[RuleInput, Depends(read_rule)]
 FolderInput = Annotated[CorpusInput, Depends(read_corpus)]
+SnapshotInput = Annotated[CorpusVerificationInput, Depends(read_snapshot_verification)]
+MatcherInput = Annotated[MatcherLoadInput, Depends(read_matcher_load)]
 AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
 CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
@@ -106,9 +120,12 @@ StarInput = Annotated[StarState, Depends(read_star)]
 RevisionNumber = Annotated[int, PathParam(ge=1, le=2_147_483_647)]
 
 
-def create_app(database_path: Path | None = None, *, serve_frontend: bool = True) -> FastAPI:
+def create_app(
+    database_path: Path | None = None, *, serve_frontend: bool = True, matcher: PinnedMatcher | None = None,
+) -> FastAPI:
     path = database_path or Path(os.environ.get("SIGMAASSURE_DB", str(ROOT / "data" / "sigmaassure.db")))
     store = RuleStore(path)
+    runner = matcher or PinnedMatcher()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -124,6 +141,18 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.exception_handler(RevisionConflict)
     async def revision_conflict(_: Request, error: RevisionConflict) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, status_code=409)
+
+    @app.exception_handler(SnapshotNotFound)
+    async def snapshot_not_found(_: Request, error: SnapshotNotFound) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=404)
+
+    @app.exception_handler(SnapshotCommitMismatch)
+    async def snapshot_commit_conflict(_: Request, error: SnapshotCommitMismatch) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=409)
+
+    @app.exception_handler(MatcherUnavailable)
+    async def matcher_unavailable(_: Request, error: MatcherUnavailable) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=503)
 
     @app.get("/api/health")
     def health(response: Response) -> dict[str, str]:
@@ -146,6 +175,24 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.post("/api/rules/import-folder", openapi_extra=json_body(CorpusInput))
     def import_folder(payload: FolderInput) -> CorpusReport:
         return import_corpus(store, payload)
+
+    @app.get("/api/rules/corpus-snapshots")
+    def corpus_snapshots() -> list[CorpusSnapshotInfo]:
+        return [pinned_snapshot()[0]]
+
+    @app.post("/api/rules/corpus-snapshots/{snapshot_id}/verify", openapi_extra=json_body(CorpusVerificationInput))
+    def verify_corpus(snapshot_id: str, payload: SnapshotInput) -> CorpusVerification:
+        return verify_snapshot(snapshot_id, payload.files)
+
+    @app.get("/api/rules/matcher")
+    def matcher_status() -> MatcherAvailability:
+        return runner.availability()
+
+    @app.post("/api/rules/matcher-load", openapi_extra=json_body(MatcherLoadInput))
+    def check_matcher_load(payload: MatcherInput) -> MatcherLoadReport:
+        return MatcherLoadReport(
+            profile=runner.profile, items=runner.assess(store, [str(revision_id) for revision_id in payload.revision_ids]),
+        )
 
     @app.post(
         "/api/rules/create", status_code=201, openapi_extra=json_body(NewRuleInput),
@@ -201,6 +248,12 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.get("/api/rules/{rule_id}/revisions/{number}")
     def get_revision(rule_id: UUID, number: RevisionNumber) -> RuleDetail:
         return store.revision(str(rule_id), number)
+
+    @app.get("/api/rules/{rule_id}/revisions/{number}/matcher-load")
+    def revision_matcher_load(rule_id: UUID, number: RevisionNumber) -> RevisionMatcherStatus:
+        revision_id = store.revision(str(rule_id), number).revision.id
+        assessment = store.matcher_assessments([revision_id], runner.profile.fingerprint).get(revision_id)
+        return RevisionMatcherStatus(matcher=runner.availability(), assessment=assessment)
 
     @app.get("/api/rules/{rule_id}/revisions/{number}/sources")
     def revision_sources(

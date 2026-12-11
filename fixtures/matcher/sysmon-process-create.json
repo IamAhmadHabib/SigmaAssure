@@ -1,0 +1,40 @@
+[
+  {
+    "Event": {
+      "System": {
+        "Provider": "Microsoft-Windows-Sysmon",
+        "EventID": 1,
+        "EventRecordID": 1,
+        "TimeCreated": "2026-01-01T12:00:00.000Z",
+        "Channel": "Microsoft-Windows-Sysmon/Operational",
+        "Computer": "sigmaassure-fixture"
+      },
+      "EventData": {
+        "Image": "C:\\Users\\Lab\\Downloads\\LabInventory.exe",
+        "OriginalFileName": "LabInventory.exe",
+        "CommandLine": "LabInventory.exe",
+        "ParentImage": "C:\\Windows\\explorer.exe",
+        "User": "Lab"
+      }
+    }
+  },
+  {
+    "Event": {
+      "System": {
+        "Provider": "Microsoft-Windows-Sysmon",
+        "EventID": 1,
+        "EventRecordID": 2,
+        "TimeCreated": "2026-01-01T12:00:01.000Z",
+        "Channel": "Microsoft-Windows-Sysmon/Operational",
+        "Computer": "sigmaassure-fixture"
+      },
+      "EventData": {
+        "Image": "C:\\Program Files\\LabInventory\\LabInventory.exe",
+        "OriginalFileName": "LabInventory.exe",
+        "CommandLine": "LabInventory.exe",
+        "ParentImage": "C:\\Windows\\explorer.exe",
+        "User": "Lab"
+      }
+    }
+  }
+]
