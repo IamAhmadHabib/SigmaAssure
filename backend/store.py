@@ -3,16 +3,22 @@ import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from .models import (
-    Counts, NewRuleInput, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
+    CorpusMetadata, CorpusOutcome, CorpusSource, CorpusSourcePage, Counts, NewRuleInput,
+    Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
     RuleActivityDay, RuleDerivation, RuleDetail, RuleFilters, RuleInput, RuleOrigin, RulePage,
     RuleSort, RuleSummary, RuleWrite, Validation,
 )
 
 MIGRATION_DIR = Path(__file__).with_name("migrations")
-MIGRATIONS = ("001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql", "004_rule_deletion.sql")
+MIGRATIONS = (
+    "001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql",
+    "004_rule_deletion.sql", "005_corpus_sources.sql",
+)
+CorpusCandidate = tuple[str, RuleInput, Validation, CorpusMetadata]
 SUMMARY_COLUMNS = """
     root.id, root.created_at, root.import_filename, root.starred, root.source_revision_id, root.deleted_at,
     rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at, rev.validation
@@ -64,24 +70,36 @@ class RuleStore:
         digest = source_hash(payload)
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
-            existing = connection.execute(
-                "SELECT id, deleted_at FROM rules WHERE import_filename = ? AND import_sha256 = ?",
-                (payload.filename, digest),
-            ).fetchone()
-            if existing is not None:
-                restored = existing["deleted_at"] is not None
-                if restored:
-                    connection.execute("UPDATE rules SET deleted_at = NULL WHERE id = ?", (existing["id"],))
-                return RuleWrite(created=False, restored=restored, rule=require_current(connection, existing["id"]))
-
-            rule_id = str(uuid4())
-            created_at = now()
-            connection.execute(
-                "INSERT INTO rules (id, created_at, import_filename, import_sha256) VALUES (?, ?, ?, ?)",
-                (rule_id, created_at, payload.filename, digest),
+            rule_id, disposition = attach_import(connection, payload, validation, digest)
+            return RuleWrite(
+                created=disposition == "imported", restored=disposition == "restored",
+                rule=require_current(connection, rule_id),
             )
-            insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
-            return RuleWrite(created=True, rule=require_current(connection, rule_id))
+
+    def import_corpus(self, candidates: list[CorpusCandidate], commit: str | None) -> list[CorpusOutcome]:
+        outcomes = []
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            recorded_at = now()
+            for path, payload, validation, metadata in candidates:
+                digest = source_hash(payload)
+                rule_id, disposition = attach_import(connection, payload, validation, digest)
+                revision_id = connection.execute(
+                    "SELECT id FROM rule_revisions WHERE rule_id = ? AND number = 1", (rule_id,),
+                ).fetchone()["id"]
+                connection.execute(
+                    """
+                    INSERT INTO corpus_sources (revision_id, path, reported_commit, recorded_at, metadata)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(revision_id, path, reported_commit) DO NOTHING
+                    """,
+                    (revision_id, path, commit or "", recorded_at, metadata.model_dump_json()),
+                )
+                outcomes.append(CorpusOutcome(
+                    path=path, status=validation.status, title=validation.title, diagnostics=validation.diagnostics,
+                    metadata=metadata, sha256=digest, rule_id=rule_id, revision_id=revision_id, disposition=disposition,
+                ))
+        return outcomes
 
     def create_rule(
         self, payload: NewRuleInput, validation: Validation, source_revision_id: str | None = None,
@@ -183,6 +201,28 @@ class RuleStore:
         with closing(self.connect()) as connection:
             return saved_revision(connection, rule_id, number)
 
+    def corpus_sources(self, rule_id: str, number: int, limit: int, offset: int) -> CorpusSourcePage:
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN")
+            revision = saved_revision(connection, rule_id, number)
+            total = connection.execute(
+                "SELECT COUNT(*) FROM corpus_sources WHERE revision_id = ?", (revision.revision.id,),
+            ).fetchone()[0]
+            rows = connection.execute(
+                """
+                SELECT path, reported_commit, recorded_at, metadata FROM corpus_sources
+                WHERE revision_id = ? ORDER BY recorded_at DESC, path, reported_commit LIMIT ? OFFSET ?
+                """,
+                (revision.revision.id, limit, offset),
+            ).fetchall()
+        return CorpusSourcePage(total=total, items=[
+            CorpusSource(
+                path=row["path"], reported_commit=row["reported_commit"] or None, recorded_at=row["recorded_at"],
+                metadata=CorpusMetadata.model_validate_json(row["metadata"]),
+            )
+            for row in rows
+        ])
+
     def history(self, rule_id: str, limit: int, offset: int) -> RevisionPage:
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN")
@@ -282,6 +322,30 @@ def source_hash(payload: RuleInput) -> str:
 
 def now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def attach_import(
+    connection: sqlite3.Connection, payload: RuleInput, validation: Validation, digest: str,
+) -> tuple[str, Literal["imported", "existing", "restored"]]:
+    existing = connection.execute(
+        "SELECT id, deleted_at FROM rules WHERE import_filename = ? AND import_sha256 = ?",
+        (payload.filename, digest),
+    ).fetchone()
+    if existing is not None:
+        rule_id = existing["id"]
+        if existing["deleted_at"] is not None:
+            connection.execute("UPDATE rules SET deleted_at = NULL WHERE id = ?", (rule_id,))
+            return rule_id, "restored"
+        return rule_id, "existing"
+
+    rule_id = str(uuid4())
+    created_at = now()
+    connection.execute(
+        "INSERT INTO rules (id, created_at, import_filename, import_sha256) VALUES (?, ?, ?, ?)",
+        (rule_id, created_at, payload.filename, digest),
+    )
+    insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
+    return rule_id, "imported"
 
 
 def insert_revision(

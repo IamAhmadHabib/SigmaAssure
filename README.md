@@ -16,6 +16,8 @@ backend/.venv/Scripts/python -m uvicorn backend.main:app --host 127.0.0.1 --port
 
 Open the local [Overview](http://127.0.0.1:8000/) and choose **Rule Library** or **Rule Studio**. Press **Ctrl+K** (or **⌘K**) to find a rule or command. Choose **New rule** to write a rule, **Import** to bring in YAML, or **Open sample rule** to try the bundled training example.
 
+In the Library, choose **Import folder → Choose folder** to validate YAML rules from a local SigmaHQ rules directory and its subfolders. Enter the full commit from your checkout if you have it. The report shows **Passed**, **Outside profile** and **Failed**, with file diagnostics and links to the original revisions. **Download report** saves the results as JSON. The app records the commit you enter as reported provenance. [Folder import walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#bulk-import-from-sigmahq>)
+
 In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** creates a separately identified rule from the selected revision and links to its source. Use **History** to open an older revision and **Compare revisions** to see YAML changes. The API docs are at [the local reference](http://127.0.0.1:8000/docs).
 
 Use **Validation** on a saved revision, or expand **Field mapping and ATT&CK** after validating a draft. The review shows declared fields against Sysmon Process Create and checks technique tags against the bundled Enterprise ATT&CK release. [Studio walkthrough](<Project-Knowledge-Base/04 - Modules/Rule Engineering Studio.md>)

@@ -101,6 +101,26 @@ export type RuleDetail = RuleSummary & {
 export type Counts = Record<Outcome | 'total', number>
 export type ActivityDay = { date: string; count: number }
 export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number; activity: ActivityDay[] }
+export type CorpusMetadata = {
+  sigma_id: string | null
+  rule_status: string | null
+  logsource: Record<string, string>
+  tags: string[]
+}
+export type CorpusOutcome = {
+  path: string
+  status: Outcome
+  title: string | null
+  diagnostics: Diagnostic[]
+  metadata: CorpusMetadata | null
+  sha256: string | null
+  rule_id: string | null
+  revision_id: string | null
+  disposition: 'imported' | 'existing' | 'restored' | 'skipped'
+}
+type CorpusReport = { profile_version: string; reported_commit: string | null; items: CorpusOutcome[] }
+export type CorpusSource = { path: string; reported_commit: string | null; recorded_at: string; metadata: CorpusMetadata }
+type CorpusSourcePage = { items: CorpusSource[]; total: number }
 export type LogicNode = { kind: 'and' | 'or' | 'not' | 'selector' | 'quantifier'; label: string; children: LogicNode[] }
 export type RuleLogic = {
   condition: string | null
@@ -166,6 +186,8 @@ export const api = {
   star: (id: string, starred: boolean) => request<{ starred: boolean }>('/rules/' + id + '/star', json({ starred }, 'PUT')),
   validate: (input: RuleInput) => request<Validation>('/rules/validate', json(input)),
   importRule: (input: RuleInput) => request<RuleWrite>('/rules', json(input)),
+  importFolderBatch: (files: Record<string, string>, reported_commit: string | null) =>
+    request<CorpusReport>('/rules/import-folder', json({ files, reported_commit })),
   createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', json(input)),
   reviseRule: (id: string, input: RuleInput & { base_revision_id: string }) =>
     request<RuleWrite>('/rules/' + id + '/revisions', json(input)),
@@ -175,6 +197,8 @@ export const api = {
     }), { signal }),
   revision: (id: string, number: number, signal: AbortSignal) =>
     request<RuleDetail>('/rules/' + id + '/revisions/' + number, { signal }),
+  corpusSources: (id: string, number: number, offset: number, signal: AbortSignal) =>
+    request<CorpusSourcePage>('/rules/' + id + '/revisions/' + number + '/sources?limit=5&offset=' + offset, { signal }),
   logic: (id: string, number: number, signal: AbortSignal) =>
     request<RuleLogic>('/rules/' + id + '/revisions/' + number + '/logic', { signal }),
   review: (id: string, number: number, signal: AbortSignal) =>

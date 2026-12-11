@@ -165,7 +165,7 @@ class ExistingLibraryMigrationTests(unittest.TestCase):
             self.assertEqual(duplicate.json()["rule"]["id"], identifier)
 
         with sqlite3.connect(database) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 5)
             self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])
         connection.close()
 

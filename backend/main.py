@@ -10,9 +10,11 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 
+from .corpus import import_corpus
 from .models import (
-    MAX_YAML_BYTES, PROFILE_VERSION, Check, DeleteRulesInput, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage,
-    RuleDetail, RuleFilters, RuleInput, RulePage, RuleWrite, StarState, Validation,
+    CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSourcePage,
+    DeleteRulesInput, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage, RuleDetail, RuleFilters,
+    RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
 from .rule_review import RulePreview, RuleReview, preview_rule
 from .rule_source import RuleLogic, describe_logic, duplicate_input
@@ -21,6 +23,7 @@ from .validation import validate_rule
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_REQUEST_BYTES = MAX_YAML_BYTES * 6 + 4096
+MAX_CORPUS_REQUEST_BYTES = CORPUS_BATCH_SIZE * (MAX_YAML_BYTES * 6 + 8192)
 Payload = TypeVar("Payload", bound=BaseModel)
 
 
@@ -28,13 +31,13 @@ def json_body(model: type[BaseModel]) -> dict:
     return {"requestBody": {"required": True, "content": {"application/json": {"schema": model.model_json_schema()}}}}
 
 
-async def read_payload(request: Request, model: type[Payload]) -> Payload:
+async def read_payload(request: Request, model: type[Payload], limit: int = MAX_REQUEST_BYTES) -> Payload:
     content_type = request.headers.get("content-type", "").split(";", 1)[0].lower()
     if content_type != "application/json":
         raise HTTPException(status_code=415, detail="Send rule content as application/json.")
     buffer = bytearray()
     async for chunk in request.stream():
-        if len(buffer) + len(chunk) > MAX_REQUEST_BYTES:
+        if len(buffer) + len(chunk) > limit:
             raise HTTPException(status_code=413, detail="The rule upload exceeds the request limit.")
         buffer.extend(chunk)
     try:
@@ -49,6 +52,10 @@ async def read_payload(request: Request, model: type[Payload]) -> Payload:
 
 async def read_rule(request: Request) -> RuleInput:
     return await read_payload(request, RuleInput)
+
+
+async def read_corpus(request: Request) -> CorpusInput:
+    return await read_payload(request, CorpusInput, MAX_CORPUS_REQUEST_BYTES)
 
 
 async def read_new_rule(request: Request) -> NewRuleInput:
@@ -85,6 +92,7 @@ def validate_save(payload: RuleInput) -> Validation:
 
 
 Input = Annotated[RuleInput, Depends(read_rule)]
+FolderInput = Annotated[CorpusInput, Depends(read_corpus)]
 AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
 CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
@@ -130,6 +138,10 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
         response.status_code = 201 if result.created else 200
         return result
 
+    @app.post("/api/rules/import-folder", openapi_extra=json_body(CorpusInput))
+    def import_folder(payload: FolderInput) -> CorpusReport:
+        return import_corpus(store, payload)
+
     @app.post(
         "/api/rules/create", status_code=201, openapi_extra=json_body(NewRuleInput),
         responses={200: {"description": "Retry of an already saved new rule"}, 409: {"description": "Conflicting request identifier"}},
@@ -171,6 +183,14 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.get("/api/rules/{rule_id}/revisions/{number}")
     def get_revision(rule_id: UUID, number: RevisionNumber) -> RuleDetail:
         return store.revision(str(rule_id), number)
+
+    @app.get("/api/rules/{rule_id}/revisions/{number}/sources")
+    def revision_sources(
+        rule_id: UUID, number: RevisionNumber,
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+        offset: Annotated[int, Query(ge=0, le=2_147_483_647)] = 0,
+    ) -> CorpusSourcePage:
+        return store.corpus_sources(str(rule_id), number, limit, offset)
 
     @app.get("/api/rules/{rule_id}/revisions/{number}/logic")
     def revision_logic(rule_id: UUID, number: RevisionNumber) -> RuleLogic:

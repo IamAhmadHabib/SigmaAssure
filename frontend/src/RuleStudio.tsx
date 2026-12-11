@@ -5,6 +5,7 @@ import {
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { api } from './api'
 import type { LogicNode, RuleDetail, RuleLogic, RuleSummary } from './api'
+import { CorpusSources } from './CorpusSources'
 import { RuleHistory } from './RuleHistory'
 import { RuleTable } from './RuleLibrary'
 import { SavedRuleReview } from './RuleReview'
@@ -216,6 +217,7 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
           </button>
           <code title={rule.sha256}>{rule.sha256}</code>
         </div>
+        {rule.origin === 'imported' && rule.revision.number === 1 && <CorpusSources ruleId={rule.id} revision={1} />}
       </section>
     </div>
   </div>

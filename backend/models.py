@@ -1,10 +1,12 @@
 from datetime import date
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_YAML_BYTES = 64 * 1024
+CORPUS_BATCH_SIZE = 24
 PROFILE_VERSION = "windows-process-creation-v1"
 
 
@@ -173,6 +175,52 @@ class RuleWrite(BaseModel):
     created: bool
     rule: RuleDetail
     restored: bool = False
+
+
+class CorpusInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    files: dict[str, str] = Field(
+        min_length=1, max_length=CORPUS_BATCH_SIZE,
+        description="Folder-relative YAML paths mapped to their UTF-8 source text.",
+    )
+    reported_commit: str | None = Field(default=None, pattern=r"^[0-9a-fA-F]{40}$")
+
+
+class CorpusMetadata(BaseModel):
+    sigma_id: str | None = None
+    rule_status: str | None = None
+    logsource: dict[str, str] = Field(default_factory=dict)
+    tags: list[str] = Field(default_factory=list)
+
+
+class CorpusOutcome(BaseModel):
+    path: str
+    status: Outcome
+    title: str | None = None
+    diagnostics: list[Diagnostic] = Field(default_factory=list)
+    metadata: CorpusMetadata | None = None
+    sha256: str | None = None
+    rule_id: str | None = None
+    revision_id: str | None = None
+    disposition: Literal["imported", "existing", "restored", "skipped"] = "skipped"
+
+
+class CorpusReport(BaseModel):
+    profile_version: str = PROFILE_VERSION
+    reported_commit: str | None
+    items: list[CorpusOutcome]
+
+
+class CorpusSource(BaseModel):
+    path: str
+    reported_commit: str | None
+    recorded_at: str
+    metadata: CorpusMetadata
+
+
+class CorpusSourcePage(BaseModel):
+    items: list[CorpusSource]
+    total: int
 
 
 class Counts(BaseModel):

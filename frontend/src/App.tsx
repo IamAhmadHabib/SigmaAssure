@@ -1,5 +1,5 @@
 import {
-  ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Command, Database, FileCode2, FileUp, LayoutDashboard,
+  ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Command, Database, FileCode2, FileUp, FolderUp, LayoutDashboard,
   LoaderCircle, Moon, Plus, Search, Star, Sun, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
@@ -15,9 +15,10 @@ import { applyTheme, libraryHref, parseRoute, readViews, studioHref, writeViews 
 import type { Theme } from './workspace'
 
 const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
+const FolderImportDialog = lazy(() => import('./FolderImportDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const RuleStudio = lazy(() => import('./RuleStudio'))
-type Modal = EditorMode | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; rules: RuleSummary[] }
+type Modal = EditorMode | { kind: 'folder' } | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; rules: RuleSummary[] }
 
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const main = useRef<HTMLElement>(null)
@@ -160,6 +161,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     { label: 'Rule Studio', icon: FileCode2, action: () => go('#studio') },
     { label: 'Starred rules', icon: Star, action: () => go('#starred') },
     { label: 'Import rule', icon: FileUp, action: () => openModal({ kind: 'import' }) },
+    { label: 'Import SigmaHQ folder', icon: FolderUp, action: () => openModal({ kind: 'folder' }) },
     { label: 'New rule', icon: Plus, action: () => openModal({ kind: 'create' }) },
     { label: 'Open sample rule', icon: FileCode2, action: () => openModal({ kind: 'sample' }) },
     ...views.map(view => ({ label: view.name, detail: 'Saved view', icon: Bookmark, action: () => go(libraryHref({}, view.id)) })),
@@ -215,7 +217,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       {route.page === 'library' && <RuleLibrary key={hash} refresh={refresh} title={title} starredOnly={route.starred}
         initialQuery={savedView?.query ?? { ...route.query, starred: route.starred || route.query.starred }} savedView={savedView}
         onSaveView={saveView} onRemoveView={removeView} onNew={onNew} onImport={onImport} onSample={onSample}
-        onDelete={onDelete} {...stars} />}
+        onImportFolder={() => openModal({ kind: 'folder' })} onDelete={onDelete} {...stars} />}
       {route.page === 'studio' && <Suspense fallback={<p className="page status-line" role="status">Loading Rule Studio…</p>}>
         <RuleStudio key={hash} ruleId={route.ruleId} revision={route.revision} refresh={refresh} onNew={onNew} onImport={onImport}
           onSample={onSample} onEdit={rule => openModal({ kind: 'edit', rule })}
@@ -231,10 +233,12 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     {paletteOpen && <CommandPalette items={commands} onOpenRule={rule => go(studioHref(rule.id))} onClose={() => setPaletteOpen(false)} />}
     {modal?.kind === 'delete' && <RuleDeleteDialog rules={modal.rules} onClose={() => setModal(null)}
       onDeleted={onDeleted} onConflict={() => setRefresh(value => value + 1)} />}
-    {modal && modal.kind !== 'delete' && <Suspense fallback={<div className="toast" role="status"><LoaderCircle size={16} className="spin" /> Loading editor…</div>}>
-      {modal.kind === 'compare' ? <RevisionCompareDialog rule={modal.rule} initialBefore={modal.before} onClose={() => setModal(null)} />
-        : <RuleEditorDialog mode={modal} onClose={() => setModal(null)} onSaved={onSaved}
-          onConflict={() => setRefresh(value => value + 1)} />}
+    {modal && modal.kind !== 'delete' && <Suspense fallback={<div className="toast" role="status"><LoaderCircle size={16} className="spin" /> Loading {modal.kind === 'folder' ? 'folder import' : 'editor'}…</div>}>
+      {modal.kind === 'folder' && <FolderImportDialog onClose={() => setModal(null)}
+        onImported={() => setRefresh(value => value + 1)} />}
+      {modal.kind === 'compare' && <RevisionCompareDialog rule={modal.rule} initialBefore={modal.before} onClose={() => setModal(null)} />}
+      {modal.kind !== 'folder' && modal.kind !== 'compare' && <RuleEditorDialog mode={modal} onClose={() => setModal(null)}
+        onSaved={onSaved} onConflict={() => setRefresh(value => value + 1)} />}
     </Suspense>}
   </div>
 }

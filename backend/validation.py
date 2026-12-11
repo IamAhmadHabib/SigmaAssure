@@ -103,6 +103,8 @@ def parse_and_validate(source: str) -> tuple[object, Validation]:
         mark = getattr(exc, "problem_mark", None)
         problem = getattr(exc, "problem", None) or "Malformed YAML."
         return None, invalid_yaml("yaml_parse", problem, mark.line + 1 if mark else None)
+    except (ValueError, OverflowError):
+        return None, invalid_yaml("yaml_value", "A YAML scalar has an invalid value.", None)
     return rule_dict, validate_document(rule_dict)
 
 

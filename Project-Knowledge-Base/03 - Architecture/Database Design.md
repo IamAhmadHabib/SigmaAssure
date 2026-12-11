@@ -41,3 +41,7 @@ The [store](../../backend/store.py) acquires a write lock before reading the sch
 ## Implemented schema version 4
 
 [Migration 004](../../backend/migrations/004_rule_deletion.sql) adds a nullable UTC deletion timestamp to the rule record. Existing rules start active. A confirmed deletion verifies the current revision UUIDs of the entire selection and sets the timestamps and clears stars in one transaction. Lists and activity omit deleted rules. Saved YAML, hashes and derivations remain available through read-only links. An exact reimport clears the timestamp and reuses the same rule and revisions. See ADR-015 in [[Architecture Decision Records]].
+
+## Implemented schema version 5
+
+[Migration 005](../../backend/migrations/005_corpus_sources.sql) adds `corpus_sources` keyed by the original revision UUID, the folder-relative path and the reported commit. An omitted commit uses an empty key in SQLite and returns null from the API. The row keeps the first observed UTC timestamp and extracted metadata. The original revision supplies the exact UTF-8 YAML, SHA-256 and saved validation. Different paths or reported commits can point to the same revision. Retrying the same source adds no duplicate rule, revision or provenance row. Each batch saves accepted sources transactionally and uses the Library's existing restoration behavior. See ADR-016 in [[Architecture Decision Records]] and [[API Architecture]].

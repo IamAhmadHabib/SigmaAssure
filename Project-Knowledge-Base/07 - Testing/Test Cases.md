@@ -82,3 +82,18 @@ Chrome 153 uploaded the three rules listed in the earlier import checks into an 
 **2026-12-11 · ADR-015.** [Deletion integration tests](../../backend/tests/test_rule_deletion.py) verified atomic removal, idempotent retry, exclusion from active views and activity, retained source links, rejection of edits and new duplicates after removal, and restoration by exact reimport. A stale item blocks the entire selection. All 29 backend tests and the frontend production build passed.
 
 Chrome 153 used an isolated library to exercise imports, authoring, validation, conditions, revision diff and duplication, saved filters, JSON export, chart navigation and palette search. It checked that Delete and Export appear for checked rows, Cancel and Escape preserve the rule, and one or multiple selected rules can be deleted. It verified both yellow star styles, reload persistence, read-only source links and exact reimport at viewport widths from 320 to 1440 px. The run recorded zero browser or request failures. Both local previews also passed selection and Cancel checks on their existing libraries. Their verified backups and pre/post snapshots show that schema 4 retained five revisions at 8000 and seven at 8766. See [[Feature Map and Manual Test Guide]].
+
+## M01 SigmaHQ folder import
+
+**2026-12-11 · FR-01.1–01.5 and ADR-016.** The [corpus API regression tests](../../backend/tests/test_corpus_import.py) checked the 24-file limit, malformed batch rejection, path validation, independent YAML, Sigma and profile outcomes, metadata, BOM and CRLF byte preservation, pagination, restart persistence and idempotent retries after later edits. All 32 backend tests and the frontend production build passed.
+
+| Chrome 153 fixture | Passed | Outside profile | Failed |
+| --- | ---: | ---: | ---: |
+| Pinned SigmaHQ Windows process-creation directory | 698 | 495 | 0 |
+| Mixed local tree with nested YAML | 1 | 1 | 3 |
+
+The official input was the [Windows process-creation subtree](https://github.com/SigmaHQ/sigma/tree/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation) from commit `97a340da810a1dc0a0f937caf462c912a9923528`. The [upstream ZIP](https://codeload.github.com/SigmaHQ/sigma/zip/97a340da810a1dc0a0f937caf462c912a9923528) had SHA-256 `36b5765bc9a5199d5977144e7215286f80ccdddbe595e38343c684ad52ae48d2`. The Chrome run paused at 24 files and resumed to 1,193. It verified filters, search, 20-row pagination, expandable diagnostics, download, and revision 1 links. Every downloaded official source hash matched its original file.
+
+The mixed test used the bundled lab rule, its `file_event` variant, malformed YAML, invalid UTF-8 and an oversized file. The latter two were skipped and reported individually. One README was ignored. Retrying the mixed folder found the three saved sources and kept the isolated Library at 1,196 rules. The dialog fit 1440 px and 390 px. Browser runs recorded zero request and console failures. Use [[Feature Map and Manual Test Guide]] for reproduction.
+
+Both regular previews passed non-mutating Chrome checks on the new and single-file dialogs, with Light on 8000 and Dark on 8766. Verified local backups and SQLite checks confirmed that schema 5 preserved the five revisions on 8000 and seven on 8766. One rule-level star differed from the earlier 8000 backup and the running Library retained its current value. The upstream and mixed fixtures were written to the isolated QA database. See [[Database Design]].

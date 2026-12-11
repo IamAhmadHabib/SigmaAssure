@@ -1,5 +1,5 @@
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkPlus, ChevronRight, FileCode2, FileUp, ListFilter, Plus, Search, Star, Trash2, X,
+  ArrowDownToLine, ArrowLeft, ArrowRight, BookmarkPlus, ChevronRight, FileCode2, FileUp, FolderUp, ListFilter, Plus, Search, Star, Trash2, X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -67,7 +67,7 @@ export function RuleTable({ records, starOverrides, onStar, pendingStars, checke
 }
 
 export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedView, onSaveView, onRemoveView, onNew, onImport,
-  onSample, onDelete, ...stars }: {
+  onImportFolder, onSample, onDelete, ...stars }: {
   initialQuery: RuleQuery
   title: string
   starredOnly: boolean
@@ -77,6 +77,7 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
   onRemoveView: (id: string) => void
   onNew: () => void
   onImport: () => void
+  onImportFolder: () => void
   onSample: () => void
   onDelete: (rules: RuleSummary[]) => void
 } & StarActions) {
@@ -144,6 +145,7 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
           <X size={15} aria-hidden="true" /> Remove view
         </button>}
         <button type="button" className="button secondary" onClick={onImport}><FileUp size={15} aria-hidden="true" /> Import</button>
+        <button type="button" className="button secondary" onClick={onImportFolder}><FolderUp size={15} aria-hidden="true" /> Import folder</button>
         <button type="button" className="button primary" onClick={onNew}><Plus size={16} aria-hidden="true" /> New rule</button>
       </div>
     </section>

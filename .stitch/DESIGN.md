@@ -13,3 +13,5 @@ A slim rail leads to Overview, Rule Library, Rule Studio and saved views. Overvi
 In Studio validation, show field coverage as a labeled count and progress bar. Pair each field with its selector and XML path or an explicit unresolved status. Show ATT&CK tag labels and states alongside the catalog release. In the editor, keep those details behind a keyboard-accessible disclosure with an advisory count when there are findings.
 
 Fill selected stars yellow in both themes and expose their pressed state. Show the Delete action beside Export when Library rows are checked. The confirmation identifies each selected rule, displays its filename when it differs from the title and focuses Cancel first.
+
+Keep the folder importer in the Library. Use a labeled progress bar, four compact outcome filters with counts and a paged result list. Keep diagnostics collapsed until opened, and put Download report in the footer. Rows show their saved-source link and relative path. Stack the folder picker and the reported-commit field on narrow screens.

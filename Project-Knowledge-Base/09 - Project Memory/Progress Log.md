@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · M01 SigmaHQ folder intake
+
+- Implemented recursive local folder import with filterable per-file outcomes, report export and immutable revision provenance. Recorded ADR-016 and mapped the new behavior to FR-01.1–01.5.
+- Verified 1,193 official rules and a mixed fixture in Chrome 153. All 32 backend tests and the production build passed. Verified schema 5 on both running previews. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
+
 ## 2026-12-11 · Selection-based deletion and module walkthrough
 
 - Added a single Delete action beside Export when rules are checked. The API verifies the entire selection before removing it from active views, so a stale revision preserves the whole selection. Existing revision links keep their source and hashes. See ADR-015 and [[Database Design]].

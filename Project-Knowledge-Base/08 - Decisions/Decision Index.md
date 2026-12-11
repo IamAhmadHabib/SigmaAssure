@@ -25,5 +25,6 @@ tags:
 | ADR-013 | Start in Light and refresh both themes with cobalt | Implemented at the user's request. |
 | ADR-014 | Review declared fields and tags against pinned offline references | Implemented for the initial Sysmon mapping and Enterprise ATT&CK. |
 | ADR-015 | Delete from the active library and retain revision provenance | Implemented |
+| ADR-016 | Validate local SigmaHQ folder batches and attach source provenance to original revisions | Implemented. Checkout verification remains open. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

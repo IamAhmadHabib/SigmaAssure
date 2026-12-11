@@ -38,3 +38,7 @@ FR-EX.01 and FR-EX.02 are in progress. Single-file upload and pasted YAML use im
 FR-EX.02 now includes declared-field coverage against the pinned Sysmon Process Create schema and offline Enterprise ATT&CK technique-tag checks on exact draft or revision source. The reports advise the reviewer independently of profile eligibility and save validation. Checking fields against a guest capture and assessing technique relevance remain evidence and review tasks. See [[Test Cases]].
 
 The Studio also implements source duplication with parent revision provenance for FR-EX.01 and a read-only Boolean and selector view for the supported profile for FR-EX.02. The synthetic demo for FR-EX.03 was removed from the product under ADR-011. The approved requirement and historical evidence remain available for Scope and SRS reconciliation. See [[Rule Engineering Studio]] and [[Test Cases]].
+
+## M01 folder intake
+
+FR-01.1 supports recursive import of locally selected SigmaHQ YAML files, original bytes and hashes, rule metadata and a caller-reported commit. Independent checkout identity verification remains pending. FR-01.2 and FR-01.3 apply the common pySigma and eligibility pipeline to each file. FR-01.4 has Library lookup, original revision links and local eligibility records. Corpus inventory still needs integrated runtime load-state capture. FR-01.5 exports totals and original per-file classifications and diagnostic reasons as JSON. See ADR-016 in [[Architecture Decision Records]], the [[Feature Map and Manual Test Guide]] and [[Test Cases]].

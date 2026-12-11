@@ -264,6 +264,13 @@ input::placeholder { color: var(--muted); }
 .property-list a { color: var(--accent-ink); }
 .fingerprint { margin: 0 14px 12px; padding-top: 8px; display: grid; justify-items: start; gap: 4px; border-top: 1px solid var(--line); }
 .fingerprint code { font-size: 10px; color: var(--muted); overflow-wrap: anywhere; max-width: 100%; }
+.corpus-sources { margin: 0 14px 12px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.corpus-sources summary { cursor: pointer; color: var(--ink); font-weight: 640; }
+.corpus-sources ul { padding: 0; margin: 5px 0; list-style: none; }
+.corpus-sources li { display: grid; gap: 4px; padding: 7px 0; overflow-wrap: anywhere; }
+.corpus-sources li + li { border-top: 1px solid var(--line); }
+.corpus-sources strong, .corpus-sources code { color: var(--ink); }
+.corpus-sources p, .corpus-sources .actions { margin-top: 7px; }
 .condition-expression { color: var(--accent-ink); border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 6px; padding: 8px 10px; font-size: 12px; overflow-wrap: anywhere; }
 .logic-tree, .logic-tree ul { list-style: none; padding: 0; }
 .logic-tree ul { border-left: 1px solid var(--line); margin-left: 11px; padding-left: 9px; padding-top: 4px; }

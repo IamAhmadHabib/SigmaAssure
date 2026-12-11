@@ -16,6 +16,7 @@ tags:
 | Scope and SRS | Updated. Original baseline archived. Team extension approved, institutional approval pending. | [[Changelog]] and [[Project Scope]] |
 | Studio, library impact, telemetry comparison | Authoring, validation, saved revisions, duplication, visual conditions and static field and tag review implemented. Formal comparison plans require scope reconciliation after ADR-011. | [[Functional Requirements]] and [[Rule Engineering Studio]] |
 | App source and tests | FastAPI and React support Overview charts, filtered views, stars and the rule review workspace. | [[Development Setup]], [[API Architecture]] and [[Test Cases]] |
+| M01 corpus intake | Recursive local SigmaHQ import, per-file results, provenance and JSON report implemented. Checkout verification and matcher load inventory remain pending. | [[Functional Requirements]], [[Feature Map and Manual Test Guide]] and [[Test Cases]] |
 | Knowledge base and validator | Implemented locally | [[Documentation Governance]] and [[Progress Log]] |
 | GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |
 | Original live and formal experiments | Pending pilot | [[Testing Strategy]] |

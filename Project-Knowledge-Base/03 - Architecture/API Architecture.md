@@ -29,12 +29,14 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | GET /api/health | Loopback health query | Service state and profile identifier, with no-store caching policy |
 | POST /api/rules/validate | JSON filename and yaml | Per-stage validation and diagnostics, with advisory `review.mapping` and `review.attack`. No persistence. |
 | POST /api/rules | Same JSON input | 201 for a new import. 200 for an exact original filename/content retry, even after editing. A deleted import reuses its identity and returns `restored: true` on restoration. |
+| POST /api/rules/import-folder | JSON `files` maps 1–24 folder-relative YAML paths to UTF-8 text. Optional `reported_commit` is 40 hexadecimal characters. | 200 with `profile_version`, normalized `reported_commit` and ordered `items`. Items include validation status, diagnostics, metadata, SHA-256, rule and original revision UUIDs, and disposition. |
 | POST /api/rules/create | JSON filename and yaml, with optional request_id UUID | 201 for a new authored rule. An exact request retry returns 200. A reused key with different content returns 409. |
 | GET /api/rules | Optional q, status, level, origin, starred, needs_attention, created_on, sort, limit and offset | Latest-revision page for active rules, filtered match count, global validation totals and 14 UTC creation buckets |
 | GET /api/rules/{rule_id} | Internal UUID | Latest revision, raw YAML and deletion timestamp when present, or 404 |
 | POST /api/rules/delete | `base_revisions` object mapping each selected rule UUID to its current revision UUID | 204 for a confirmed selection, including an already-deleted rule. A stale selection returns 409 and an unknown ID returns 404. The entire write is atomic. |
 | GET /api/rules/{rule_id}/revisions | Optional limit and offset | Saved revision metadata, newest first, and total count |
 | GET /api/rules/{rule_id}/revisions/{number} | One-based saved revision number | Immutable source and validation snapshot, or 404 |
+| GET /api/rules/{rule_id}/revisions/{number}/sources | Saved revision number and optional limit and offset | Folder provenance ordered by recorded time and path. Includes relative path, reported commit, metadata and UTC timestamp. An existing revision without sources returns an empty page. Unknown revisions return 404. |
 | POST /api/rules/{rule_id}/revisions | JSON filename, yaml and base_revision_id | 201 for an appended revision, 200 for unchanged content or an exact retry, 409 for a stale base |
 | PUT /api/rules/{rule_id}/star | JSON starred Boolean | Idempotently sets the rule star, or returns 404 |
 | GET /api/rules/{rule_id}/revisions/{number}/logic | Saved revision number | Condition expression and typed tree with selectors for supported sources, or an unavailable reason |
@@ -42,6 +44,8 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | POST /api/rules/{rule_id}/revisions/{number}/duplicate | JSON request_id UUID | Creates an authored copy of the exact revision, or returns 200 for an exact retry. A reused key with different inputs returns 409. |
 
 Rule writes reject non-JSON bodies, invalid filenames and oversize inputs. A well-formed request can return an invalid or excluded rule result. The library preserves those diagnostics. The validation preview leaves the library unchanged. Read the server [entry point](../../backend/main.py) and [integration tests](../../backend/tests/test_rule_import.py).
+
+The folder endpoint bounds the JSON envelope and enforces the existing 64 KiB per YAML file. The server treats paths as metadata and validates each path and file before storage. A bad individual path or unaccepted file returns `invalid` and `skipped`. Readable invalid YAML retains its source and diagnostics. The other dispositions are `imported`, `existing` and `restored`. Each accepted batch commits in one transaction. The reported commit is supplied by the client. See [[Database Design]], [[Frontend Architecture]] and the [corpus integration tests](../../backend/tests/test_corpus_import.py).
 
 Studio authoring returns 422 with structured validation when the YAML or Sigma check fails. Sigma-valid rules outside the supported profile remain marked Outside profile. Imports retain their original filename/hash identity. The library reads the latest revision after a repeated import, and the original file remains available in revision 1. New saves and no-ops return the rule UUID, origin, revision UUID, revision number and saved timestamp.
 

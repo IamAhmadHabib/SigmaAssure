@@ -17,6 +17,8 @@ A case with positive runtime evidence can be recorded with its actual matching r
 
 The [FastAPI entry point](../../backend/main.py) handles bounded JSON requests, health and library lookups. [Validation](../../backend/validation.py) parses YAML with local structural limits, invokes pySigma for a single detection, and applies the initial Windows process-creation subset. The [SQLite store](../../backend/store.py) saves immutable results and calculates library counts independently of search filters. The FastAPI app also serves a built Vite bundle on the same loopback origin.
 
+[Corpus intake](../../backend/corpus.py) applies the same YAML, pySigma and profile checks to each uploaded source. It handles individual failures with structured diagnostics and extracts the reported Sigma ID, status, log source and tags from parsed YAML when available. Rules and folder provenance are committed together in bounded batches. The backend receives text and folder-relative labels, so opening the local directory occurs in the browser. See [[Database Design]] and [[API Architecture]].
+
 ## Implemented Studio writes
 
 Authoring and editing use the same validation pipeline as import. A save reruns YAML and Sigma checks and records the profile verdict on the resulting immutable revision. Import retains diagnostic records for invalid material. The store protects the current base with a SQLite write transaction and returns an explicit conflict for stale changes. See [[API Architecture]] and [[Database Design]].

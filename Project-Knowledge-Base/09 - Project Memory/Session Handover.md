@@ -9,6 +9,16 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · M01 SigmaHQ folder intake
+
+**Current implementation.** Open **Rule Library → Import folder** to validate nested YAML and inspect **Passed**, **Outside profile** and **Failed**. The live report can be filtered and downloaded before closing. Saved files link to original revision 1, where **Folder provenance** shows recorded source information. Optional commit input is caller-reported. See ADR-016, [[Functional Requirements]] and [[Feature Map and Manual Test Guide]].
+
+**Changed paths.** [Corpus intake](../../backend/corpus.py), [schema 5](../../backend/migrations/005_corpus_sources.sql), [rule API](../../backend/main.py), [folder dialog](../../frontend/src/FolderImportDialog.tsx) and [Studio provenance](../../frontend/src/CorpusSources.tsx). See [[API Architecture]], [[Database Design]] and [[Frontend Architecture]] for contracts and dependencies.
+
+**Verified.** All 32 backend tests and the production build passed. Chrome 153 imported 1,193 rules from the pinned SigmaHQ process-creation folder with 698 passed and 495 outside profile. A second folder showed one passed, one outside profile and three failed. Checked every exported upstream hash, pause and resume, duplicate handling and diagnostics. The existing previews on 8000 and 8766 were migrated with verified backups and tested in Chrome without uploading the corpus to them. See [[Test Cases]].
+
+**Pending.** M01 needs independent pinned-checkout verification and a matcher load-state inventory. Preserve the report JSON when sharing reproducible evidence. Runtime and benchmark work remain in [[Pending Tasks]].
+
 ## 2026-12-11 · Library selection and module test guide
 
 **Current implementation.** **Delete … selected** appears beside Export for checked Library rows. Confirmation lists the selected rules and submits their latest revision IDs atomically. Deleted rules leave all active views and retain their read-only lineage. Exact reimports restore the prior rule and revisions. Active stars fill yellow in both themes. See ADR-015, [[API Architecture]] and [[Database Design]].

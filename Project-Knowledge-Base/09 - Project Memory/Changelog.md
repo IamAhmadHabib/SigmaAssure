@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Bulk SigmaHQ folder import
+
+- Added recursive YAML import and filterable **Passed**, **Outside profile** and **Failed** results in the Rule Library, with diagnostics and JSON download.
+- Added bounded intake batches and SQLite schema 5 for paths, reported commits and Sigma metadata linked to the original revision. Existing filename and byte-hash identity remains in use.
+- Updated M01 traceability, the manual walkthrough and [[Architecture Decision Records]]. See [[Test Cases]] for validation evidence.
+
 ## 2026-12-11 · Library selection controls and test guide
 
 - Added confirmed deletion beside Export for checked Library rows. Version 4 keeps read-only history, clears stars during removal and restores an exact deleted import on reimport.

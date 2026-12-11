@@ -14,6 +14,7 @@ tags:
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. Link reset, effect and EVTX evidence, and confirm the matcher work with the team. |
 | P1 | Freeze event, rule-revision, case and matcher snapshot contracts | M01/M09/M10/M11. Validate positive and negative fixtures. |
+| P1 | Verify pinned corpus identity and complete rule load inventory | M01/M09/M10. Verify a checkout against a frozen manifest and join actual matcher load results to the saved corpus report. Local folder intake and JSON reporting are complete under ADR-016. |
 | P1 | Verify the pinned field map on the controlled benign Windows baseline | M11 with M04/M09. Record observed field availability separately from the static check delivered for VT-23. |
 | P1 | Reconcile FR-EX.03 and VT-24 after the product replay removal | Team and supervisor. Record any approved formal scope change before restoring a replay workflow in the product. |
 | P1 | Verify formal comparison plans and data dependencies with the team | M04/M09–M12. Preserve the recorded VT-26–VT-28 objectives and clarify the interfaces needed after ADR-011. |
