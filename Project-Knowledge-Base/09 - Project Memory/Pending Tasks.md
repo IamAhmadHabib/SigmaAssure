@@ -21,3 +21,5 @@ tags:
 | P2 | Freeze benchmark, run final comparisons and prepare independent reproduction package | All. Meet [[Objectives]] and publish measured outcomes. |
 
 Open design selections include lab transport, matcher mapping, replay schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
+
+The Light default and Dark palette are complete under ADR-013, with browser verification in [[Test Cases]].

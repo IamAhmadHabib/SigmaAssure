@@ -68,3 +68,9 @@ Store stars on rule records and pin each copied rule to its exact source revisio
 ## ADR-012 Neutral navigation and two slate-blue themes
 
 **2026-12-11 · Implemented at the user's request.** Replace the decorative red stripe in active navigation with a neutral fill and stronger text. Use muted slate blue for the product accent, focus, charts and YAML additions. Use muted red for errors and YAML removals. Offer light and dark themes in the header. Keep dark as the default and store the chosen theme in the current browser. This decision updates the visual portion of ADR-011. See the [design specification](../../.stitch/DESIGN.md), [[Frontend Architecture]] and [[Test Cases]].
+
+ADR-013 updates the initial theme and palette.
+
+## ADR-013 Light default and cobalt palette
+
+**2026-12-11 · Implemented at the user's request.** Start in Light when the browser has no valid saved preference. Persist an explicit Light or Dark choice in the current browser and apply it before rendering the app. Use cobalt for primary actions and chart highlights in both themes. In Dark, use the requested #090909 sidebar and #111114 dashboard background. See [[Frontend Architecture]] and [[Test Cases]].

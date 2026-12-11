@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Light default and cobalt workspace
+
+- Verified Light as the first-visit theme and both saved choices across reloads. Checked the requested Dark sidebar and canvas, charts, keyboard focus and mobile layout on both local previews. See ADR-013 and [[Test Cases]].
+
 ## 2026-12-11 · Navigation and appearance refinement
 
 - Removed the navigation stripe, adopted slate-blue accents, and added light and dark themes with a browser-local preference. Recorded ADR-012 and verified both previews in Chrome. See [[Test Cases]].

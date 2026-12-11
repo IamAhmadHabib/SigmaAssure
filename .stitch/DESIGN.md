@@ -1,11 +1,11 @@
 # SigmaAssure design system
 
-The workspace has dark graphite and light slate themes with readable type and a muted slate-blue accent. [Linear’s refresh](https://linear.app/now/behind-the-latest-design-refresh) informs the compact controls and understated navigation. The SigmaAssure mark, rules workflow and data layout define its visual identity.
+The workspace pairs cool light surfaces and charcoal dark surfaces with a cobalt accent. Compact controls and understated navigation take cues from [Linear’s refresh](https://linear.app/now/behind-the-latest-design-refresh).
 
 ## Palette and layout
 
-Dark mode uses canvas #15171a, panel #1d2024 and text #f1f3f6. Light mode uses canvas #f6f8fa, panel #ffffff and text #202b3a. Primary actions use #405b78 with white text in both. The active navigation row uses a neutral fill and stronger text. The focus ring uses the theme's slate foreground. Use Inter for the interface and monospace for YAML, IDs and evidence fingerprints. Status labels and icons distinguish every outcome. Muted red identifies errors and removed lines. Additions use slate blue.
+Light uses canvas #f7f9fd, sidebar #edf2fa and white panels. Dark uses canvas #111114, sidebar #090909 and panel #18181c. Primary actions use white text on #2854d1 in Light and #365fc9 in Dark. Profile-ready coverage, selected activity, focus and YAML additions use blues tuned for each theme. The active navigation row uses a neutral fill and stronger text. Muted red identifies errors and removed lines, with status labels and icons to distinguish outcomes. Use Inter for the interface and monospace for YAML, IDs and evidence fingerprints.
 
-The header switches between themes. Default to dark and apply the browser's saved preference when the app opens. Use shared theme tokens across native inputs, charts, dialogs, YAML syntax and revision diffs.
+The header switches between themes. Light is the starting theme when a browser has no valid saved choice. Apply the browser's saved preference before rendering the workspace. Use shared theme tokens across native inputs, charts, dialogs, YAML syntax and revision diffs.
 
 A slim rail leads to Overview, Rule Library, Rule Studio and saved views. Overview holds source-backed metrics, 7- and 14-day activity, validation coverage and recently updated rules. The Library uses compact filters and a dense rule table. The Studio gives YAML, validation, conditions and history the primary space, with a secondary properties panel. Narrow screens move navigation to the top and stack content. Visible focus, keyboard controls and text chart labels are part of the interaction design.

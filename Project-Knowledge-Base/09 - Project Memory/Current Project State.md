@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-11.** SigmaAssure uses a slate-blue workspace with light and dark themes, Overview, a filterable Rule Library and the authoring and review Studio. The active page uses a neutral navigation highlight. Rules support persistent stars, immutable versions, source-linked duplication and a condition view. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
+**As of 2026-12-11.** SigmaAssure opens in Light for a new browser, offers a Dark switch in the header and remembers the user's choice. Cobalt accents lead primary actions and charts. The active page uses a neutral navigation highlight. The workspace has Overview, a filterable Rule Library and an authoring and review Studio. Rules support persistent stars, immutable versions, source-linked duplication and a condition view. The synthetic replay feature was retired by user request. Formal scope reconciliation, guest experiments, model inference and benchmark work are pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |

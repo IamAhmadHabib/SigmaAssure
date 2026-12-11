@@ -1,65 +1,67 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: 'Inter Variable', Inter, sans-serif;
   color: var(--ink);
   background: var(--canvas);
   font-size: 14px;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  --canvas: #15171a;
-  --rail: #181a1e;
-  --surface: #1d2024;
-  --raised: #24282e;
-  --hover: #2b3038;
-  --line: #353a42;
-  --soft-line: #2b3037;
-  --ink: #f1f3f6;
-  --muted: #a5adb8;
-  --subtle: #c9cfd7;
-  --accent: #405b78;
-  --accent-hover: #4b6887;
-  --accent-ink: #a5bad3;
-  --accent-soft: #252f3d;
-  --accent-line: #526985;
-  --error-ink: #e0aaa4;
-  --error-soft: #332628;
-  --error-line: #65484a;
-  --diff-removal: #513638;
-  --chart-eligible: #a5b7c9;
-  --chart-excluded: #687587;
-  --chart-invalid: #c1847e;
-  --activity-bar: #6f89a6;
-  --editor-selection: #34495f;
-  --dialog-shadow: #090b0dba;
-  --backdrop: #080a0cb5;
+  --canvas: #f7f9fd;
+  --rail: #edf2fa;
+  --surface: #fff;
+  --raised: #eff3f9;
+  --hover: #e4ebf6;
+  --line: #cbd6e6;
+  --soft-line: #dbe3ef;
+  --ink: #17243b;
+  --muted: #465771;
+  --subtle: #314561;
+  --accent: #2854d1;
+  --accent-hover: #2045b5;
+  --accent-ink: #244eaf;
+  --accent-soft: #eaf0ff;
+  --accent-line: #7694de;
+  --error-ink: #873344;
+  --error-soft: #faeef1;
+  --error-line: #c58894;
+  --diff-removal: #efdbe0;
+  --chart-eligible: #3c66dc;
+  --chart-excluded: #6e7891;
+  --chart-invalid: #ad4d58;
+  --activity-bar: #6282d7;
+  --editor-selection: #dce7ff;
+  --dialog-shadow: #18244738;
+  --backdrop: #1a305665;
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
 }
-:root[data-theme=light] {
-  color-scheme: light;
-  --canvas: #f6f8fa;
-  --rail: #eef1f4;
-  --surface: #fff;
-  --raised: #f0f3f7;
-  --hover: #e3e9f0;
-  --line: #cfd7e2;
-  --soft-line: #dce2e9;
-  --ink: #202b3a;
-  --muted: #536175;
-  --subtle: #3c4b60;
-  --accent-ink: #335778;
-  --accent-soft: #e7eef6;
-  --accent-line: #7d94ae;
-  --error-ink: #843f3c;
-  --error-soft: #fbefee;
-  --error-line: #c58f8a;
-  --diff-removal: #f1dedd;
-  --chart-eligible: #547595;
-  --chart-excluded: #838d9a;
-  --chart-invalid: #a55d58;
-  --activity-bar: #6d87a4;
-  --editor-selection: #d6e4f3;
-  --dialog-shadow: #15263838;
-  --backdrop: #192a3a65;
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --canvas: #111114;
+  --rail: #090909;
+  --surface: #18181c;
+  --raised: #202027;
+  --hover: #292931;
+  --line: #373741;
+  --soft-line: #2b2b33;
+  --ink: #f1f4fb;
+  --muted: #aab7cc;
+  --subtle: #ccd7e8;
+  --accent: #365fc9;
+  --accent-hover: #406bd2;
+  --accent-ink: #a2baff;
+  --accent-soft: #273752;
+  --accent-line: #5373b3;
+  --error-ink: #edacb5;
+  --error-soft: #3b2731;
+  --error-line: #7c4c5b;
+  --diff-removal: #593642;
+  --chart-eligible: #7599ff;
+  --chart-excluded: #717b92;
+  --chart-invalid: #dd8797;
+  --activity-bar: #5b7bdb;
+  --editor-selection: #32476f;
+  --dialog-shadow: #080d1aba;
+  --backdrop: #080c16b5;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
@@ -170,7 +172,7 @@ h2 { font-size: 14px; font-weight: 650; letter-spacing: -.023em; }
 .breakdown-body { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 15px; align-items: center; min-height: 150px; }
 .validation-donut { width: 118px; max-width: 100%; aspect-ratio: 1; display: grid; padding: 9px; border-radius: 50%; background: var(--line); }
 .validation-donut > div { display: grid; place-items: center; align-content: center; gap: 3px; min-width: 0; text-align: center; border-radius: 50%; background: var(--surface); }
-.validation-donut strong { font-size: 23px; line-height: 1; font-weight: 670; letter-spacing: -.045em; }
+.validation-donut strong { color: var(--accent-ink); font-size: 23px; line-height: 1; font-weight: 670; letter-spacing: -.045em; }
 .validation-donut span { color: var(--muted); font-size: 10px; }
 .chart-legend { display: grid; list-style: none; padding: 0; min-width: 0; }
 .chart-legend a { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 34px; border-radius: 6px; padding: 5px 6px; color: var(--subtle); font-size: 11px; }

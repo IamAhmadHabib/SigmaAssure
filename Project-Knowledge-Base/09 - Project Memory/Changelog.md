@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Light default and cobalt workspace
+
+- Made Light the initial theme and retained browser-local theme selection. Updated the accent to cobalt and applied the requested dark sidebar and dashboard colors. Recorded ADR-013.
+
 ## 2026-12-11 · Slate-blue light and dark themes
 
 - Removed the decorative stripe from the current navigation item. Applied slate-blue accents with light and dark palettes across the workspace, charts, and editor. Added a theme switch that remembers the current browser's preference. Recorded the visual update in ADR-012.

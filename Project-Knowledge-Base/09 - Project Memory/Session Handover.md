@@ -9,6 +9,12 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Light default and cobalt workspace
+
+Light starts when the browser has no valid saved theme. Use the header to switch between Light and Dark. Dark uses #090909 for the sidebar and #111114 for the dashboard background. See ADR-013 and [[Frontend Architecture]].
+
+Chrome verified both local previews, including reload persistence, blocked preference storage, charts, keyboard focus and 390 px layouts. The frontend build, 21 backend tests and 10 vault tests passed. See [[Test Cases]] and [[Pending Tasks]].
+
 ## 2026-12-11 · Navigation and appearance
 
 **Current appearance.** Both local previews use slate-blue accents and a neutral active navigation row. The header switches between light and dark. The current browser remembers the choice. See ADR-012 and [[Frontend Architecture]].
