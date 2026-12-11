@@ -24,11 +24,15 @@ class ProfileUpgradeTests(unittest.TestCase):
         for source in (
             example("CommandLine|contains|all: [inventory, summary]"),
             example("CommandLine: null"),
+            example("CommandLine|contains|windash: ' -summary'"),
+            example("CommandLine|re: '^inventory [0-9]+$'"),
+            example("CommandLine|re|i: ['^inventory$', 'summary$']"),
         ):
             validation = validate_rule(source)
             self.assertEqual((validation.status, validation.profile_version), (Outcome.ELIGIBLE, PROFILE_VERSION))
         for field in (
-            "CommandLine|re: inventory",
+            "CommandLine|re|m: inventory",
+            "CommandLine|re|i|s: inventory",
             "CommandLine|contains|all|windash: [inventory, summary]",
             "CommandLine|contains|all: inventory",
             "CommandLine|contains|all: [inventory]",
@@ -39,21 +43,40 @@ class ProfileUpgradeTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertNotEqual(validate_rule(example(field)).status, Outcome.ELIGIBLE)
 
+    def test_regex_parse_errors_stay_distinct_from_excluded_modifier_chains(self):
+        for field in ("CommandLine|re: '[inventory'", "CommandLine|re|i: '[inventory'"):
+            with self.subTest(field=field):
+                validation = validate_rule(example(field))
+                self.assertEqual(validation.status, Outcome.INVALID)
+                self.assertEqual(validation.diagnostics[0].code, "sigma_parse")
+
+        for field in ("CommandLine|base64offset|contains: inventory", "CommandLine|fieldref: ParentCommandLine"):
+            with self.subTest(field=field):
+                validation = validate_rule(example(field))
+                self.assertEqual(validation.sigma_check, Check.PASS)
+                self.assertEqual(validation.status, Outcome.EXCLUDED)
+                self.assertEqual(validation.diagnostics[0].code, "modifier")
+
     def test_upgrade_keeps_the_saved_check_and_reuses_the_same_revision_on_reimport(self):
         folder = self.enterContext(tempfile.TemporaryDirectory())
         database = Path(folder) / "library.db"
         payload = RuleInput(filename="profile-example.yml", yaml=example(
-            "CommandLine|contains|all: [inventory, summary]\n    ParentImage: null"
+            "CommandLine|contains|all: [inventory, summary]\n"
+            "    ParentImage: null\n"
+            "    ParentCommandLine|contains|windash: ' -summary'\n"
+            "    Image|re: '^inventory[0-9]+$'\n"
+            "    Description|re|i: '^inventory summary$'"
         ))
         saved = Validation(
             status=Outcome.EXCLUDED, yaml_check=Check.PASS, sigma_check=Check.PASS, profile_check=Check.UNSUPPORTED,
             profile_version="windows-process-creation-v1", title="Lab Inventory From Downloads",
             diagnostics=[Diagnostic(code="modifier", message="Outside legacy profile")],
         )
+        previous = saved.model_copy(update={"profile_version": "windows-process-creation-v2"})
         rule_id, saved_at = str(uuid4()), now()
         digest = source_hash(payload)
         with closing(sqlite3.connect(database)) as connection, connection:
-            for migration in MIGRATIONS[:5]:
+            for migration in MIGRATIONS:
                 apply_migration(connection, MIGRATION_DIR / migration)
             connection.execute(
                 "INSERT INTO rules (id, created_at, import_filename, import_sha256, starred) VALUES (?, ?, ?, ?, 1)",
@@ -61,6 +84,11 @@ class ProfileUpgradeTests(unittest.TestCase):
             )
             insert_revision(connection, rule_id, 1, payload, saved, digest, saved_at)
             revision_id = connection.execute("SELECT id FROM rule_revisions").fetchone()[0]
+            connection.execute(
+                """INSERT INTO rule_profile_validations (revision_id, profile_version, status, validation)
+                   VALUES (?, ?, ?, ?)""",
+                (revision_id, previous.profile_version, previous.status, previous.model_dump_json()),
+            )
 
         url = f"/api/rules/{rule_id}/revisions"
         for _ in range(2):
@@ -75,12 +103,19 @@ class ProfileUpgradeTests(unittest.TestCase):
                 self.assertEqual(client.get(url).json()["items"][0]["status"], "excluded")
                 logic = client.get(url + "/1/logic").json()
                 selections = {entry["name"]: entry["alternatives"] for entry in logic["selectors"]}
-                self.assertEqual(selections["downloads"], [{"CommandLine|contains|all": ["inventory", "summary"],
-                                                           "ParentImage": None}])
+                self.assertEqual(selections["downloads"], [{
+                    "CommandLine|contains|all": ["inventory", "summary"],
+                    "ParentImage": None,
+                    "ParentCommandLine|contains|windash": " -summary",
+                    "Image|re": "^inventory[0-9]+$",
+                    "Description|re|i": "^inventory summary$",
+                }])
                 retry = client.post("/api/rules/import-folder", json={"files": {payload.filename: payload.yaml}}).json()
                 item = retry["items"][0]
                 self.assertEqual((item["rule_id"], item["revision_id"], item["status"], item["disposition"]),
                                  (rule_id, revision_id, "eligible", "existing"))
         with closing(sqlite3.connect(database)) as connection:
             self.assertEqual(connection.execute("SELECT validation FROM rule_revisions").fetchone()[0], saved.model_dump_json())
-            self.assertEqual(connection.execute("SELECT count(*) FROM rule_profile_validations").fetchone()[0], 1)
+            assessments = dict(connection.execute("SELECT profile_version, validation FROM rule_profile_validations"))
+            self.assertEqual(assessments[previous.profile_version], previous.model_dump_json())
+            self.assertEqual(set(assessments), {previous.profile_version, PROFILE_VERSION})

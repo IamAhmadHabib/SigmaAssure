@@ -9,6 +9,14 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · M01 profile v3
+
+**Current implementation.** The static profile is `windows-process-creation-v3` and accepts the exact chains `contains|windash`, `re` and `re|i`. Versioned assessment rows preserve validated source and prior findings. Source changes are in [the eligibility validator](../../backend/validation.py) and [the profile identifier](../../backend/models.py). See ADR-019 and [[Functional Requirements]].
+
+**Verified.** Chrome 153 reimported the same 1,193 files from SigmaHQ commit `97a340da810a1dc0a0f937caf462c912a9923528`. The counts were 1,188 passed, five outside profile and zero failed. All files used the same source hashes and revision UUIDs as the v2 run. Use a disposable copy of the earlier QA library to reproduce the reimport. Verified backups and restarted both regular previews on v3. Port 8766 shows 1,188 eligible out of 1,193 active rules. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
+
+**Pending.** Retain separate v1, v2 and v3 corpus reports. Confirm normalized matching for the admitted modifiers against pinned evidence under M02 and M09. `base64offset|contains` and `fieldref` remain excluded. See [[Pending Tasks]].
+
 ## 2026-12-11 · M01 profile v2 and rule workspace controls
 
 **Current implementation.** The active profile accepts the `contains|all` chain for lists of at least two strings and unmodified scalar `null`. Schema 6 preserves validation at save and adds current profile assessments. Import progress stays visible at the top of the dialog. Studio searches every active rule through server-side pages. The Overview shows metrics and rule links. Use the sidebar's remove icon for custom views. In the unfiltered Library, check a page and select all rules to confirm one soft deletion. See ADR-017 and ADR-018, [[Feature Map and Manual Test Guide]] and [[API Architecture]].

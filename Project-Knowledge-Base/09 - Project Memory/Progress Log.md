@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · M01 profile v3
+
+- Added `contains|windash`, `re` and `re|i` to static eligibility under ADR-019.
+- Reimported the pinned 1,193-file catalog in Chrome and verified 123 newly eligible rules with identical original IDs and fingerprints. See [[Test Cases]].
+
 ## 2026-12-11 · Profile v2 and rule workspace controls
 
 - Versioned the static profile and reimported the pinned 1,193 files in Chrome. Passed increased by 367 to 1,065. All 1,193 original identities were reused.

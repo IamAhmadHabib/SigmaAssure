@@ -57,13 +57,13 @@ backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --
 
 Open the local [Overview](http://127.0.0.1:8000/) or go directly to [Rule Library](http://127.0.0.1:8000/#library) and [Rule Studio](http://127.0.0.1:8000/#studio). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
 
-Existing SQLite workspaces migrate to schema 3 on startup. Stars are stored with rule records, and saved views are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
+Existing SQLite workspaces migrate to schema 6 on startup. Stars are stored with rule records, and saved views are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
 
 Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
 
 After updating the backend, restart the local Uvicorn process from the same checkout before verification. An older process can read the newly built frontend files while still serving its original routes. Verify the revision review route in the [same origin's OpenAPI schema](http://127.0.0.1:8000/openapi.json), then reload the app and open **Validation** for a saved rule in Chrome. Inspect the page's Network and Console panels. The restart can reuse the existing database.
 
-When schema 6 runs against an existing library, wait for Uvicorn to finish assessing saved revisions. Check that [local health](http://127.0.0.1:8000/api/health) reports `windows-process-creation-v2` before reloading. The preview with 3,167 saved revisions needed more than 70 seconds for the first restart. Use a separate `SIGMAASSURE_DB` for a whole-library deletion test. See [[Test Cases]].
+After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. Check that [local health](http://127.0.0.1:8000/api/health) reports `windows-process-creation-v3` before reloading. A large library may need a longer first startup for each profile version. Use a separate `SIGMAASSURE_DB` for reimport and whole-library deletion tests. See [[Test Cases]].
 
 ## Planned application prerequisites
 

@@ -9,6 +9,11 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Windows process-creation profile v3
+
+- Added `contains|windash`, `re` and `re|i` to the M01 static profile. The saved and current validation distinction from ADR-017 applies to v3.
+- Verified 1,188 of 1,193 files passed in the Chrome reimport. Recorded the implementation in ADR-019 and updated the walkthrough in [[Feature Map and Manual Test Guide]].
+
 ## 2026-12-11 · Profile v2 and rule workspace controls
 
 - Added static `contains|all` and scalar `null` support. Schema 6 records active profile assessments and retains original validation evidence.

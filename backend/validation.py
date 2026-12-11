@@ -9,7 +9,10 @@ from yaml.nodes import MappingNode
 from .models import Check, Diagnostic, Outcome, Validation
 
 CONTAINS_ALL = ("contains", "all")
-PROFILE_MODIFIERS = frozenset({(), ("contains",), ("startswith",), ("endswith",), CONTAINS_ALL})
+PROFILE_MODIFIERS = frozenset({
+    (), ("contains",), ("startswith",), ("endswith",), CONTAINS_ALL,
+    ("contains", "windash"), ("re",), ("re", "i"),
+})
 MAX_YAML_DEPTH = 24
 MAX_YAML_EVENTS = 4096
 

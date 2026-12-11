@@ -94,3 +94,7 @@ ADR-013 updates the initial theme and palette.
 ## ADR-018 Whole-library selection and confirmed deletion
 
 **2026-12-11 · Implemented at the user's request.** Extend ADR-015 so users can select the entire unfiltered active Library after checking a page. Use the existing toolbar action and confirmation. Submit a fingerprint of the previewed active rule and latest revision IDs, and reject stale confirmations under the write transaction. Preserve source and lineage through the existing soft-deletion model. See [[Frontend Architecture]], [[API Architecture]] and [[Test Cases]].
+
+## ADR-019 Extend M01 eligibility to windash and regex
+
+**2026-12-11 · Implemented at the user's request.** Set the active static profile to `windows-process-creation-v3` and add the exact chains `contains|windash`, `re` and `re|i`. Keep pinned pySigma as the syntax and modifier validator. The versioned assessments from ADR-017 let stored revisions receive v3 feedback with their provenance and validation at save intact. `base64offset|contains` and `fieldref` remain outside this profile. Event matching and formal interpretation of the new chains require verification under M02 and M09. See [[Test Cases]], [[Functional Requirements]] and [[References]].

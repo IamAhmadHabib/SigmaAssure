@@ -113,3 +113,16 @@ Chrome verified the progress bar from zero through a paused first batch at 24 fi
 All 35 backend tests and the production build passed. [Profile upgrade tests](../../backend/tests/test_profile_upgrade.py) checked allowed and excluded selector shapes, persistence of saved validation, repeat startup and exact reimport. [Deletion tests](../../backend/tests/test_rule_deletion.py) checked that an added rule or edited head invalidates a whole-library confirmation and that successful deletion retains history. Chrome also checked that a count mismatch during confirmation blocks deletion and allows a fresh selection. These results describe static intake and the rule workspace. Matcher semantics and benchmark runs remain in [[Pending Tasks]].
 
 The same-corpus report comparison matched all 1,193 paths, hashes, rule UUIDs and revision UUIDs between v1 and v2. On the regular previews, schema 6 preserved all rows in the rule, revision and corpus-source tables. Port 8766 retained 3,164 active rules, 3,167 saved revisions and 4,355 source records. Port 8000 retained five active rules and five revisions. The larger one-time migration took longer than the initial 70-second readiness window and finished successfully. Read-only Chrome checks verified Studio search on both ports and paging and whole-library Cancel on 8766. See [[Database Design]] and [[Development Setup]].
+
+## M01 v3 reimport
+
+**2026-12-11 · FR-01.3 and ADR-019.** Chrome 153 reimported the same 1,193 files from the pinned [SigmaHQ Windows process-creation subtree](https://github.com/SigmaHQ/sigma/tree/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation) in a disposable copy of the original rule library. All 50 folder requests succeeded. The report reached 100%, showed the five remaining diagnostics and exported JSON. Studio displayed positive sample rules' new selector keys and preserved their validation at save. Chrome reported zero errors.
+
+| Profile | Passed | Outside profile | Failed |
+| --- | ---: | ---: | ---: |
+| `windows-process-creation-v2` | 1,065 | 128 | 0 |
+| `windows-process-creation-v3` | 1,188 | 5 | 0 |
+
+All 1,193 relative paths, source SHA-256 values, rule UUIDs and revision UUIDs matched across exports. Of the 123 rules promoted, 80 required only `contains|windash`, 41 required only regex, and two required both. The five remaining files have four `base64offset|contains` and one `fieldref` diagnostics. [Profile regression tests](../../backend/tests/test_profile_upgrade.py) covered admitted and excluded chains, malformed regex, saved validation and reimport identity. These are static eligibility results. See [[Feature Map and Manual Test Guide]] and [[Pending Tasks]].
+
+All 36 backend tests, the production build and 10 vault tests passed. Backup comparisons across the two regular preview restarts preserved the rule, revision, provenance and v2 assessment tables. The port 8766 preview still had 1,193 active rules and displayed 1,188 eligible and five needing attention in Chrome. Port 8000 continued to serve its five active rules.
