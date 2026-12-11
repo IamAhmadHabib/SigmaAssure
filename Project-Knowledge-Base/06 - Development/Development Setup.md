@@ -63,6 +63,8 @@ Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -
 
 After updating the backend, restart the local Uvicorn process from the same checkout before verification. An older process can read the newly built frontend files while still serving its original routes. Verify the revision review route in the [same origin's OpenAPI schema](http://127.0.0.1:8000/openapi.json), then reload the app and open **Validation** for a saved rule in Chrome. Inspect the page's Network and Console panels. The restart can reuse the existing database.
 
+When schema 6 runs against an existing library, wait for Uvicorn to finish assessing saved revisions. Check that [local health](http://127.0.0.1:8000/api/health) reports `windows-process-creation-v2` before reloading. The preview with 3,167 saved revisions needed more than 70 seconds for the first restart. Use a separate `SIGMAASSURE_DB` for a whole-library deletion test. See [[Test Cases]].
+
 ## Planned application prerequisites
 
 - Establish a local workspace for SQLite and lab artifacts. Record exact package pins, guest build, hypervisor, Sysmon source and Chainsaw hashes.

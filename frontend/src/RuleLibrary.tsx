@@ -4,13 +4,14 @@ import {
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { levels, ruleParams } from './api'
-import type { Outcome, RuleOrigin, RuleLevel, RuleQuery, RuleSort, RuleSummary } from './api'
+import type { Outcome, RuleOrigin, RuleLevel, RulePage, RuleQuery, RuleSort, RuleSummary } from './api'
+import type { DeleteTarget } from './RuleDeleteDialog'
 import { OutcomeBadge, outcomes } from './Validation'
 import { downloadFile, studioHref } from './workspace'
 import type { SavedView } from './workspace'
 import { useLibraryPage } from './useLibraryPage'
 
-const PAGE_SIZE = 15
+export const RULE_PAGE_SIZE = 15
 const dateLabel = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const statusOptions = ['eligible', 'excluded', 'invalid'] as const
 
@@ -66,7 +67,25 @@ export function RuleTable({ records, starOverrides, onStar, pendingStars, checke
   </div>
 }
 
-export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedView, onSaveView, onRemoveView, onNew, onImport,
+export function RulePageControls({ page, offset, loading, onPage }: {
+  page?: RulePage
+  offset: number
+  loading: boolean
+  onPage: (offset: number) => void
+}) {
+  return <footer className="table-footer">
+    <span>{page && page.matches ? (offset + 1) + '–' + (offset + page.items.length) + ' of ' + page.matches : '—'}</span>
+    <div className="actions">
+      <button className="icon-button" type="button" aria-label="Previous page" disabled={loading || offset === 0}
+        onClick={() => onPage(Math.max(0, offset - RULE_PAGE_SIZE))}><ArrowLeft size={16} aria-hidden="true" /></button>
+      <button className="icon-button" type="button" aria-label="Next page"
+        disabled={loading || offset + RULE_PAGE_SIZE >= (page?.matches ?? 0)}
+        onClick={() => onPage(offset + RULE_PAGE_SIZE)}><ArrowRight size={16} aria-hidden="true" /></button>
+    </div>
+  </footer>
+}
+
+export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedView, onSaveView, onNew, onImport,
   onImportFolder, onSample, onDelete, ...stars }: {
   initialQuery: RuleQuery
   title: string
@@ -74,28 +93,31 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
   refresh: number
   savedView?: SavedView
   onSaveView: (name: string, query: RuleQuery) => string | undefined
-  onRemoveView: (id: string) => void
   onNew: () => void
   onImport: () => void
   onImportFolder: () => void
   onSample: () => void
-  onDelete: (rules: RuleSummary[]) => void
+  onDelete: (target: DeleteTarget) => void
 } & StarActions) {
   const [query, setQuery] = useState(initialQuery)
   const [offset, setOffset] = useState(0)
   const [retry, setRetry] = useState(0)
   const [checked, setChecked] = useState<Set<string>>(new Set())
+  const [wholeLibrary, setWholeLibrary] = useState<{ total: number; refresh: number }>()
   const [saveOpen, setSaveOpen] = useState(false)
   const [viewError, setViewError] = useState('')
-  const pageState = useLibraryPage(query, PAGE_SIZE, offset, refresh + retry)
+  const pageState = useLibraryPage(query, RULE_PAGE_SIZE, offset, refresh + retry)
   const { page, lastPage, loading, problem } = pageState
   const records = page?.items ?? lastPage?.items ?? []
-  const selected = records.filter(rule => checked.has(rule.id))
   const activeQuery = !!ruleParams({ ...query, starred: starredOnly ? undefined : query.starred, sort: undefined }).size
+  const allSelected = wholeLibrary?.refresh === refresh ? wholeLibrary : undefined
+  const selected = allSelected ? records : records.filter(rule => checked.has(rule.id))
+  const canSelectLibrary = !loading && !activeQuery && !starredOnly && !savedView && !allSelected
+    && selected.length === records.length && selected.length > 0 && (page?.counts.total ?? 0) > selected.length
 
   useEffect(() => {
     if (page && offset > 0 && offset >= page.matches) {
-      setOffset(Math.max(0, Math.floor((page.matches - 1) / PAGE_SIZE) * PAGE_SIZE))
+      setOffset(Math.max(0, Math.floor((page.matches - 1) / RULE_PAGE_SIZE) * RULE_PAGE_SIZE))
       setChecked(new Set())
     }
   }, [page, offset])
@@ -103,6 +125,7 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
   function updateQuery(next: RuleQuery) {
     setQuery(next)
     setOffset(0)
+    setWholeLibrary(undefined)
     setChecked(new Set())
   }
 
@@ -121,12 +144,22 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
   }
 
   function toggleCheck(id: string) {
+    if (allSelected) {
+      setWholeLibrary(undefined)
+      setChecked(new Set(records.filter(rule => rule.id !== id).map(rule => rule.id)))
+      return
+    }
     setChecked(current => {
       const next = new Set(current)
       if (next.has(id)) next.delete(id)
       else next.add(id)
       return next
     })
+  }
+
+  function togglePageSelection() {
+    setWholeLibrary(undefined)
+    setChecked(selected.length === records.length ? new Set() : new Set(records.map(rule => rule.id)))
   }
 
   function exportSelection() {
@@ -141,9 +174,6 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
     <section className="page-title">
       <div><h1>{title}</h1><p>{starredOnly ? 'Rules marked for quick access.' : 'Find, organize, and review your saved Sigma rules.'}</p></div>
       <div className="actions">
-        {savedView && <button className="button ghost" type="button" onClick={() => onRemoveView(savedView.id)}>
-          <X size={15} aria-hidden="true" /> Remove view
-        </button>}
         <button type="button" className="button secondary" onClick={onImport}><FileUp size={15} aria-hidden="true" /> Import</button>
         <button type="button" className="button secondary" onClick={onImportFolder}><FolderUp size={15} aria-hidden="true" /> Import folder</button>
         <button type="button" className="button primary" onClick={onNew}><Plus size={16} aria-hidden="true" /> New rule</button>
@@ -191,16 +221,31 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
           aria-label="Remove creation date filter">{query.created_on} UTC <X size={12} aria-hidden="true" /></button>}
         {activeQuery && <button type="button" className="button ghost small-button"
           onClick={() => updateQuery(starredOnly ? { starred: true } : {})}>Clear filters</button>}
+        {canSelectLibrary && page && <button type="button" className="button ghost small-button select-library"
+          onClick={() => setWholeLibrary({ total: page.counts.total, refresh })}>
+          Select all {page.counts.total.toLocaleString()} rules
+        </button>}
         <div className="spacer" />
         {selected.length > 0 && <>
           <button type="button" className="button secondary small-button" disabled={loading}
-            onClick={exportSelection}><ArrowDownToLine size={14} aria-hidden="true" /> Export {selected.length} selected</button>
+            onClick={exportSelection}><ArrowDownToLine size={14} aria-hidden="true" />
+            {allSelected ? 'Export this page' : 'Export ' + selected.length + ' selected'}</button>
           <button type="button" className="button secondary small-button delete-button" disabled={loading}
-            onClick={() => onDelete(selected)}><Trash2 size={14} aria-hidden="true" /> Delete {selected.length} selected</button>
+            onClick={() => onDelete(allSelected ? { type: 'library', total: allSelected.total } : { type: 'selection', rules: selected })}>
+            <Trash2 size={14} aria-hidden="true" />
+            {allSelected ? 'Delete all ' + allSelected.total.toLocaleString() + ' rules' : 'Delete ' + selected.length + ' selected'}
+          </button>
         </>}
         <button type="button" className="button ghost small-button" onClick={() => { setSaveOpen(value => !value); setViewError('') }}
           aria-expanded={saveOpen}><BookmarkPlus size={15} aria-hidden="true" /> Save view</button>
       </div>
+      {allSelected && <div className="library-selection">
+        <span role="status">All {allSelected.total.toLocaleString()} rules selected</span>
+        <button type="button" className="button ghost small-button" onClick={() => {
+          setWholeLibrary(undefined)
+          setChecked(new Set())
+        }}>Clear selection</button>
+      </div>}
       {saveOpen && <form className="save-view" onSubmit={saveView}>
         <label>View name <input name="name" maxLength={40} required autoFocus placeholder="e.g. High severity" /></label>
         <button type="submit" className="button primary small-button">Save</button>
@@ -209,8 +254,8 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
       {problem ? <div className="empty-block"><p role="alert">{problem}</p>
         <button type="button" className="button secondary" onClick={() => setRetry(value => value + 1)}>Retry</button>
       </div> : <>
-        <RuleTable records={records} checked={checked} onCheck={toggleCheck}
-          onCheckAll={() => setChecked(selected.length === records.length ? new Set() : new Set(records.map(rule => rule.id)))} {...stars} />
+        <RuleTable records={records} checked={allSelected ? new Set(records.map(rule => rule.id)) : checked}
+          onCheck={toggleCheck} onCheckAll={togglePageSelection} {...stars} />
         {!records.length && !loading && <div className="empty-block">
           <FileCode2 size={22} aria-hidden="true" />
           <h2>{activeQuery ? 'No matching rules' : starredOnly ? 'No starred rules' : 'Your library is empty'}</h2>
@@ -218,15 +263,7 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
             <a className="button secondary" href="#library">Browse rules <ChevronRight size={15} aria-hidden="true" /></a> :
             <button type="button" className="button secondary" onClick={onSample}>Open sample rule <ChevronRight size={15} aria-hidden="true" /></button>}
         </div>}
-        <footer className="table-footer">
-          <span>{page && page.matches ? (offset + 1) + '–' + (offset + page.items.length) + ' of ' + page.matches : '—'}</span>
-          <div className="actions">
-            <button className="icon-button" type="button" aria-label="Previous page" disabled={loading || offset === 0}
-              onClick={() => selectPage(Math.max(0, offset - PAGE_SIZE))}><ArrowLeft size={16} /></button>
-            <button className="icon-button" type="button" aria-label="Next page" disabled={loading || offset + PAGE_SIZE >= (page?.matches ?? 0)}
-              onClick={() => selectPage(offset + PAGE_SIZE)}><ArrowRight size={16} /></button>
-          </div>
-        </footer>
+        <RulePageControls page={page} offset={offset} loading={loading} onPage={selectPage} />
       </>}
     </section>
   </div>

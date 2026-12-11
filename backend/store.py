@@ -7,21 +7,24 @@ from typing import Literal
 from uuid import uuid4
 
 from .models import (
-    CorpusMetadata, CorpusOutcome, CorpusSource, CorpusSourcePage, Counts, NewRuleInput,
+    PROFILE_VERSION, CorpusMetadata, CorpusOutcome, CorpusSource, CorpusSourcePage, Counts, LibraryDeletionSnapshot, NewRuleInput,
     Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
     RuleActivityDay, RuleDerivation, RuleDetail, RuleFilters, RuleInput, RuleOrigin, RulePage,
     RuleSort, RuleSummary, RuleWrite, Validation,
 )
+from .validation import validate_rule
 
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 MIGRATIONS = (
     "001_initial.sql", "002_rule_revisions.sql", "003_rule_organization.sql",
-    "004_rule_deletion.sql", "005_corpus_sources.sql",
+    "004_rule_deletion.sql", "005_corpus_sources.sql", "006_rule_profile_validations.sql",
 )
 CorpusCandidate = tuple[str, RuleInput, Validation, CorpusMetadata]
+PROFILE_STATUS = "coalesce(profile.status, rev.status)"
 SUMMARY_COLUMNS = """
     root.id, root.created_at, root.import_filename, root.starred, root.source_revision_id, root.deleted_at,
-    rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at, rev.validation
+    rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at,
+    rev.validation AS saved_validation, coalesce(profile.validation, rev.validation) AS validation
 """
 SORT_COLUMNS = {
     RuleSort.UPDATED: "rev.saved_at DESC, root.id DESC",
@@ -30,11 +33,16 @@ SORT_COLUMNS = {
     RuleSort.TITLE_DESC: "coalesce(rev.title, rev.filename) COLLATE NOCASE DESC, root.id DESC",
     RuleSort.REVISIONS: "rev.number DESC, rev.saved_at DESC, root.id DESC",
 }
-CURRENT_REVISIONS = """
+LATEST_REVISIONS = """
     FROM rules AS root
     JOIN rule_revisions AS rev ON rev.rule_id = root.id
       AND rev.number = (SELECT max(number) FROM rule_revisions WHERE rule_id = root.id)
 """
+PROFILE_JOIN = f"""
+    LEFT JOIN rule_profile_validations AS profile
+      ON profile.revision_id = rev.id AND profile.profile_version = '{PROFILE_VERSION}'
+"""
+CURRENT_REVISIONS = LATEST_REVISIONS + PROFILE_JOIN
 
 
 class RuleNotFound(LookupError):
@@ -65,6 +73,7 @@ class RuleStore:
                 raise RuntimeError(f"Unsupported rule database schema version {version}.")
             for migration in MIGRATIONS[version:]:
                 apply_migration(connection, MIGRATION_DIR / migration)
+            populate_current_profile(connection)
 
     def import_rule(self, payload: RuleInput, validation: Validation) -> RuleWrite:
         digest = source_hash(payload)
@@ -181,7 +190,7 @@ class RuleStore:
             current = {
                 row["id"]: row for row in connection.execute(
                     f"""SELECT root.id, root.deleted_at, rev.id AS revision_id
-                        {CURRENT_REVISIONS} WHERE root.id IN ({placeholders})""", rule_ids,
+                        {LATEST_REVISIONS} WHERE root.id IN ({placeholders})""", rule_ids,
                 )
             }
             if len(current) != len(rule_ids):
@@ -195,6 +204,19 @@ class RuleStore:
             connection.executemany(
                 "UPDATE rules SET deleted_at = ?, starred = 0 WHERE id = ? AND deleted_at IS NULL",
                 [(deleted_at, rule_id) for rule_id in rule_ids],
+            )
+
+    def deletion_snapshot(self) -> LibraryDeletionSnapshot:
+        with closing(self.connect()) as connection:
+            return active_library_snapshot(connection)
+
+    def delete_all(self, fingerprint: str) -> None:
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if active_library_snapshot(connection).fingerprint != fingerprint:
+                raise RevisionConflict("The active library changed. Select all rules again before deleting.")
+            connection.execute(
+                "UPDATE rules SET deleted_at = ?, starred = 0 WHERE deleted_at IS NULL", (now(),),
             )
 
     def revision(self, rule_id: str, number: int) -> RuleDetail:
@@ -253,10 +275,10 @@ class RuleStore:
             )
             params.extend([query, query, query])
         if filters.status:
-            conditions.append("rev.status = ?")
+            conditions.append(f"{PROFILE_STATUS} = ?")
             params.append(filters.status.value)
         if filters.needs_attention:
-            conditions.append("rev.status IN ('excluded', 'invalid')")
+            conditions.append(f"{PROFILE_STATUS} IN ('excluded', 'invalid')")
         if filters.origin is not None:
             conditions.append("root.import_filename IS NOT NULL" if filters.origin == RuleOrigin.IMPORTED
                               else "root.import_filename IS NULL")
@@ -277,7 +299,8 @@ class RuleStore:
             connection.execute("BEGIN")
             totals = {
                 state: count for state, count in connection.execute(
-                    f"SELECT rev.status, count(*) {CURRENT_REVISIONS} WHERE root.deleted_at IS NULL GROUP BY rev.status"
+                    f"""SELECT {PROFILE_STATUS}, count(*) {CURRENT_REVISIONS}
+                        WHERE root.deleted_at IS NULL GROUP BY {PROFILE_STATUS}"""
                 )
             }
             activity = dict(connection.execute(
@@ -314,6 +337,42 @@ def apply_migration(connection: sqlite3.Connection, path: Path) -> None:
             pending = ""
     if pending.strip():
         raise RuntimeError(f"Incomplete SQL statement in {path.name}.")
+
+
+def populate_current_profile(connection: sqlite3.Connection) -> None:
+    pending = connection.execute(
+        """
+        SELECT rev.id, rev.yaml FROM rule_revisions AS rev
+        WHERE coalesce(json_extract(rev.validation, '$.profile_version'), '') <> ?
+          AND NOT EXISTS (
+              SELECT 1 FROM rule_profile_validations AS profile
+              WHERE profile.revision_id = rev.id AND profile.profile_version = ?
+          )
+        """,
+        (PROFILE_VERSION, PROFILE_VERSION),
+    )
+    for revision in pending:
+        validation = validate_rule(revision["yaml"])
+        connection.execute(
+            """
+            INSERT INTO rule_profile_validations (revision_id, profile_version, status, validation)
+            VALUES (?, ?, ?, ?)
+            """,
+            (revision["id"], PROFILE_VERSION, validation.status.value, validation.model_dump_json()),
+        )
+
+
+def active_library_snapshot(connection: sqlite3.Connection) -> LibraryDeletionSnapshot:
+    rows = connection.execute(
+        f"""SELECT root.id, rev.id {LATEST_REVISIONS}
+            WHERE root.deleted_at IS NULL ORDER BY root.id"""
+    )
+    digest = hashlib.sha256()
+    total = 0
+    for rule_id, revision_id in rows:
+        digest.update(f"{rule_id}:{revision_id}\n".encode("utf-8"))
+        total += 1
+    return LibraryDeletionSnapshot(total=total, fingerprint=digest.hexdigest())
 
 
 def source_hash(payload: RuleInput) -> str:
@@ -380,6 +439,7 @@ def saved_revision(connection: sqlite3.Connection, rule_id: str, number: int) ->
         f"""
         SELECT {SUMMARY_COLUMNS}, rev.yaml
         FROM rules AS root JOIN rule_revisions AS rev ON root.id = rev.rule_id
+        {PROFILE_JOIN}
         WHERE root.id = ? AND rev.number = ?
         """,
         (rule_id, number),
@@ -408,6 +468,10 @@ def detail(connection: sqlite3.Connection, row: sqlite3.Row) -> RuleDetail:
         if parent is not None:
             derived_from = RuleDerivation(rule_id=parent["rule_id"], revision_id=parent["id"],
                                           revision_number=parent["number"])
+    saved_validation = None
+    if row["saved_validation"] != row["validation"]:
+        saved_validation = Validation.model_validate_json(row["saved_validation"])
     return RuleDetail(
-        **summary(row).model_dump(), yaml=row["yaml"], derived_from=derived_from, deleted_at=row["deleted_at"],
+        **summary(row).model_dump(), yaml=row["yaml"], saved_validation=saved_validation,
+        derived_from=derived_from, deleted_at=row["deleted_at"],
     )

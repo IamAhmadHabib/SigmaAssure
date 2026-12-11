@@ -12,6 +12,7 @@ tags:
 The Scope §15 and SRS §7 remain the references for the original system. This note adds direct starting points for the approved extension and the documentation system.
 
 - [Sigma rule specification](https://sigmahq.io/sigma-specification/specification/sigma-rules-specification.html) and [Sigma tag conventions](https://sigmahq.io/sigma-specification/specification/sigma-appendix-tags.html).
+- For ADR-017, the rule specification distinguishes scalar null from an empty string and keeps null out of field lists. The modifier appendix defines `all` as conjunction over list values. The actual matcher still needs verification against a pinned mapping. [Special field values](https://sigmahq.io/sigma-specification/specification/sigma-rules-specification.html#special-field-values) · [Sigma modifiers](https://sigmahq.io/sigma-specification/specification/sigma-appendix-modifiers.html#generic-modifiers).
 - [pySigma validation](https://sigmahq-pysigma.readthedocs.io/en/latest/guides/rule_validation.html) and [Chainsaw field mapping](https://github.com/WithSecureOpenSource/chainsaw#sigma-rule-matching).
 - [Microsoft Sysmon event documentation](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon).
 - The static Sysmon Event ID 1 field map uses the Process Create field list at the pinned SigmaHQ revision. [SigmaHQ process-creation guide](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/documentation/logsource-guides/windows/category/process_creation.md#provider-microsoft-windows-sysmon--eventid-1).

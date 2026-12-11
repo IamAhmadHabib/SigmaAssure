@@ -1,6 +1,6 @@
 import {
   ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Command, Database, FileCode2, FileUp, FolderUp, LayoutDashboard,
-  LoaderCircle, Moon, Plus, Search, Star, Sun, X,
+  LoaderCircle, Moon, Plus, Search, Star, Sun, Trash2, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
@@ -9,6 +9,7 @@ import { CommandPalette } from './CommandPalette'
 import type { CommandItem } from './CommandPalette'
 import { Dashboard } from './LibraryOverview'
 import { RuleDeleteDialog } from './RuleDeleteDialog'
+import type { DeleteTarget } from './RuleDeleteDialog'
 import { RuleLibrary } from './RuleLibrary'
 import type { EditorMode } from './RuleEditorDialog'
 import { applyTheme, libraryHref, parseRoute, readViews, studioHref, writeViews } from './workspace'
@@ -18,7 +19,7 @@ const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
 const FolderImportDialog = lazy(() => import('./FolderImportDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const RuleStudio = lazy(() => import('./RuleStudio'))
-type Modal = EditorMode | { kind: 'folder' } | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; rules: RuleSummary[] }
+type Modal = EditorMode | { kind: 'folder' } | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; target: DeleteTarget }
 
 export function App({ initialTheme }: { initialTheme: Theme }) {
   const main = useRef<HTMLElement>(null)
@@ -99,8 +100,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     try {
       writeViews(next)
       setViews(next)
-      go('#library')
+      if (savedView?.id === id) go('#library')
       setAnnouncement({ message: 'View removed.' })
+      window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }))
     } catch {
       setAnnouncement({ message: 'The browser could not remove this view.', error: true })
     }
@@ -137,11 +139,13 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     })
   }
 
-  function onDeleted(ids: string[]) {
+  function onDeleted(target: DeleteTarget) {
     setModal(null)
-    clearStarOverrides(ids)
+    if (target.type === 'library') setStarOverrides(new Map())
+    else clearStarOverrides(target.rules.map(rule => rule.id))
+    const count = target.type === 'library' ? target.total : target.rules.length
     setRefresh(value => value + 1)
-    setAnnouncement({ message: ids.length === 1 ? 'Rule deleted.' : ids.length + ' rules deleted.' })
+    setAnnouncement({ message: count === 1 ? 'Rule deleted.' : count.toLocaleString() + ' rules deleted.' })
     window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }))
   }
 
@@ -170,7 +174,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
   const onNew = () => openModal({ kind: 'create' })
   const onImport = () => openModal({ kind: 'import' })
   const onSample = () => openModal({ kind: 'sample' })
-  const onDelete = (rules: RuleSummary[]) => openModal({ kind: 'delete', rules })
+  const onDelete = (target: DeleteTarget) => openModal({ kind: 'delete', target })
 
   return <div className="app-shell">
     <a href="#main" className="skip-link" onClick={event => { event.preventDefault(); main.current?.focus() }}>Skip to content</a>
@@ -192,8 +196,12 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
         <a href="#starred" className="nav-item" aria-current={route.page === 'library' && route.starred ? 'page' : undefined}>
           <Star size={16} /> Starred rules
         </a>
-        {views.map(view => <a key={view.id} href={libraryHref({}, view.id)} className="nav-item saved-link"
-          aria-current={savedView?.id === view.id ? 'page' : undefined}><Bookmark size={16} /><span>{view.name}</span></a>)}
+        {views.map(view => <div className="saved-view-row" key={view.id}>
+          <a href={libraryHref({}, view.id)} className="nav-item saved-link"
+            aria-current={savedView?.id === view.id ? 'page' : undefined}><Bookmark size={16} /><span>{view.name}</span></a>
+          <button type="button" className="icon-button remove-view" aria-label={'Remove saved view ' + view.name}
+            title={'Remove ' + view.name} onClick={() => removeView(view.id)}><Trash2 size={14} aria-hidden="true" /></button>
+        </div>)}
       </nav>
       <div className="side-footer"><a href="/docs" target="_blank" rel="noreferrer" className="nav-item">
         API reference <ArrowUpRight size={14} aria-hidden="true" />
@@ -213,10 +221,10 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           </button>
         </div>
       </header>
-      {route.page === 'overview' && <Dashboard refresh={refresh} onNew={onNew} onImport={onImport} onSample={onSample} {...stars} />}
+      {route.page === 'overview' && <Dashboard refresh={refresh} {...stars} />}
       {route.page === 'library' && <RuleLibrary key={hash} refresh={refresh} title={title} starredOnly={route.starred}
         initialQuery={savedView?.query ?? { ...route.query, starred: route.starred || route.query.starred }} savedView={savedView}
-        onSaveView={saveView} onRemoveView={removeView} onNew={onNew} onImport={onImport} onSample={onSample}
+        onSaveView={saveView} onNew={onNew} onImport={onImport} onSample={onSample}
         onImportFolder={() => openModal({ kind: 'folder' })} onDelete={onDelete} {...stars} />}
       {route.page === 'studio' && <Suspense fallback={<p className="page status-line" role="status">Loading Rule Studio…</p>}>
         <RuleStudio key={hash} ruleId={route.ruleId} revision={route.revision} refresh={refresh} onNew={onNew} onImport={onImport}
@@ -231,7 +239,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
       <button className="icon-button" type="button" onClick={() => setAnnouncement(undefined)} aria-label="Dismiss message"><X size={15} /></button>
     </div>}
     {paletteOpen && <CommandPalette items={commands} onOpenRule={rule => go(studioHref(rule.id))} onClose={() => setPaletteOpen(false)} />}
-    {modal?.kind === 'delete' && <RuleDeleteDialog rules={modal.rules} onClose={() => setModal(null)}
+    {modal?.kind === 'delete' && <RuleDeleteDialog target={modal.target} onClose={() => setModal(null)}
       onDeleted={onDeleted} onConflict={() => setRefresh(value => value + 1)} />}
     {modal && modal.kind !== 'delete' && <Suspense fallback={<div className="toast" role="status"><LoaderCircle size={16} className="spin" /> Loading {modal.kind === 'folder' ? 'folder import' : 'editor'}…</div>}>
       {modal.kind === 'folder' && <FolderImportDialog onClose={() => setModal(null)}

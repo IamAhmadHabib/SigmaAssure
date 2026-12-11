@@ -20,7 +20,7 @@ class LogicNode(BaseModel):
 
 class LogicSelector(BaseModel):
     name: str
-    alternatives: list[dict[str, str | list[str]]]
+    alternatives: list[dict[str, str | list[str] | None]]
 
 
 class RuleLogic(BaseModel):

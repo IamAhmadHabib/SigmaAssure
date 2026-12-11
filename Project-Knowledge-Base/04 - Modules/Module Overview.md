@@ -28,6 +28,6 @@ The version 1.2 SRS allocations are the working basis for both amended documents
 
 The [[Rule Engineering Studio]] uses M01, M02, M09, M10 and M11. [[AI Integration]] adds a local draft adapter. [[Change Assessment]] uses M04, M09–M12 and M01/M02 where library analysis needs them. Module status and current handoffs are in [[Current Project State]] and [[Pending Tasks]].
 
-M01 now imports a local SigmaHQ rules tree with per-file outcomes and a downloadable corpus report. M10 stores path and reported commit on immutable source revisions. M11 shows filterable results and links to the underlying diagnostics and metadata. Verified snapshot identity and downstream matcher load inventory remain open. See [[Functional Requirements]], [[API Architecture]] and [[Test Cases]].
+M01 imports a local SigmaHQ rule tree and reports per-file outcomes under the versioned static profile. M10 stores paths, reported commits and versioned eligibility on immutable source revisions. M11 shows progress, filterable results and links to diagnostics and metadata. Verified snapshot identity and downstream matcher load inventory remain open. See [[Functional Requirements]], [[API Architecture]] and [[Test Cases]].
 
 [[Feature Map and Manual Test Guide]] lists runnable features, partial coverage and pending requirements against the five baseline requirements for each module.

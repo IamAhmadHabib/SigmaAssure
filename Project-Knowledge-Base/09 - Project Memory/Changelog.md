@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Profile v2 and rule workspace controls
+
+- Added static `contains|all` and scalar `null` support. Schema 6 records active profile assessments and retains original validation evidence.
+- Added visible folder-import progress and a searchable, paginated Studio picker. Removed creation and import actions from Overview and added removal beside each saved view.
+- Extended the Library selection toolbar to confirm one soft deletion across all active pages. See ADR-017 and ADR-018 in [[Architecture Decision Records]].
+
 ## 2026-12-11 · Bulk SigmaHQ folder import
 
 - Added recursive YAML import and filterable **Passed**, **Outside profile** and **Failed** results in the Rule Library, with diagnostics and JSON download.

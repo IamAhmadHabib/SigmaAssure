@@ -56,6 +56,8 @@ export default function FolderImportDialog({ onClose, onImported }: { onClose: (
   const validCommit = !commitInput || /^[0-9a-f]{40}$/.test(commitInput)
   const total = selection?.files.length ?? 0
   const complete = total > 0 && rows.length === total
+  const percentComplete = total ? Math.floor(rows.length * 100 / total) : 0
+  const processed = rows.length.toLocaleString() + ' of ' + total.toLocaleString() + ' files processed'
   const counts = rows.reduce((data, row) => {
     data[row.status] += 1
     return data
@@ -142,11 +144,18 @@ export default function FolderImportDialog({ onClose, onImported }: { onClose: (
 
   return <dialog ref={dialog} className="import-dialog folder-dialog" aria-labelledby={heading}
     onCancel={event => { event.preventDefault(); if (!work.current) onClose() }}>
-    <header className="dialog-header">
-      <span className="dialog-mark"><FolderUp size={19} aria-hidden="true" /></span>
-      <div><h2 id={heading}>Import SigmaHQ folder</h2><p>Validate and save YAML files from a local folder and its subfolders.</p></div>
-      <button type="button" className="icon-button close" aria-label="Close folder import" onClick={onClose}
-        disabled={running}><X size={16} aria-hidden="true" /></button>
+    <header className="folder-dialog-header">
+      <div className="dialog-header">
+        <span className="dialog-mark"><FolderUp size={19} aria-hidden="true" /></span>
+        <div><h2 id={heading}>Import SigmaHQ folder</h2><p>Validate and save YAML files from a local folder and its subfolders.</p></div>
+        <button type="button" className="icon-button close" aria-label="Close folder import" onClick={onClose}
+          disabled={running}><X size={16} aria-hidden="true" /></button>
+      </div>
+      {started && <div className="folder-progress">
+        <p role="status">{complete ? 'Complete' : running ? 'Importing' : 'Paused'} · {processed}</p>
+        <strong className="folder-percent" aria-hidden="true">{percentComplete}%</strong>
+        <progress aria-label="Folder import progress" aria-valuetext={processed} value={rows.length} max={total} />
+      </div>}
     </header>
     <div className="dialog-body">
       <div className="folder-inputs">
@@ -170,13 +179,9 @@ export default function FolderImportDialog({ onClose, onImported }: { onClose: (
         </label>
       </div>
       {started && <section className="folder-report" aria-label="Folder import results">
-        <div className="folder-progress">
-          <div>
-            <h3>Import results</h3>
-            <p role="status">{complete ? 'Complete' : running ? 'Importing' : 'Paused'} · {rows.length} of {total} files processed</p>
-          </div>
+        <div className="folder-report-heading">
+          <h3>Import results</h3>
           {profile && <code>{profile}</code>}
-          <progress aria-label="Folder import progress" value={rows.length} max={total} />
         </div>
         <div className="folder-counts" role="group" aria-label="Filter folder outcomes">
           {FILTERS.map(option => <button type="button" key={option} aria-pressed={option === filter}

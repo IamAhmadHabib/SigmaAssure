@@ -86,3 +86,11 @@ ADR-013 updates the initial theme and palette.
 ## ADR-016 Local SigmaHQ folder intake
 
 **2026-12-11 · Implemented.** Let the user select the local directory in the browser. Send only relative labels and YAML in bounded batches, validate each file with the shared profile and commit each batch independently. This gives a responsive local workflow, makes retries safe and keeps the server off the user's directory tree. Reuse original filename and byte hash for rule identity so reimports reconcile with single-file imports and preserve history. Record distinct folder paths and caller-reported commits on the original revision. Save readable failures for review and report unreadable files as skipped. Download the transient report to retain aggregate results. A future reproducibility workflow must establish the checkout identity and matcher load evidence independently. See [[Database Design]], [[Frontend Architecture]] and [[Functional Requirements]].
+
+## ADR-017 Versioned M01 profile assessments
+
+**2026-12-11 · Implemented at the user's request.** Version the expanded static profile as `windows-process-creation-v2`. Admit `contains|all` for a list of at least two strings and a scalar `null` on a field without modifiers. Preserve source and validation at save for replayable review. Store the current assessment separately and use it in Library counts and Studio. This extends the original snapshot approach in ADR-006. It records static eligibility under FR-01.3. Formal and runtime semantics remain pending. See [[Database Design]], [[Test Cases]] and [[References]].
+
+## ADR-018 Whole-library selection and confirmed deletion
+
+**2026-12-11 · Implemented at the user's request.** Extend ADR-015 so users can select the entire unfiltered active Library after checking a page. Use the existing toolbar action and confirmation. Submit a fingerprint of the previewed active rule and latest revision IDs, and reject stale confirmations under the write transaction. Preserve source and lineage through the existing soft-deletion model. See [[Frontend Architecture]], [[API Architecture]] and [[Test Cases]].

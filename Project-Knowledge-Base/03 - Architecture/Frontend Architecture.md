@@ -17,9 +17,13 @@ The Studio supports local authoring and review of immutable rule revisions. Rend
 
 [Shared styles](../../frontend/src/styles.css) define the Light baseline, the Dark override, cobalt accents and the neutral active navigation fill. The [design specification](../../.stitch/DESIGN.md) records the dashboard and sidebar colors. [Overview](../../frontend/src/LibraryOverview.tsx) uses global latest-revision totals and 7 or 14 days of UTC creation counts. Validation legend links and selected dates open the matching Library filter.
 
+Overview presents metrics, charts and recent rule links. Create and import controls belong to the Library and Studio. The sidebar gives each custom saved view a remove button. Removing the active preset opens the unfiltered Library and removing any other preset leaves the current page in place.
+
 [Rule Library](../../frontend/src/RuleLibrary.tsx) combines search, validation, severity, origin and date filters with server-side paging and sort. It can export a page selection as a JSON metadata report. SQLite persists stars per rule. Named filter and sort presets are stored on this browser using [workspace helpers](../../frontend/src/workspace.ts). The palette finds saved rules by title, filename or Sigma ID and supports keyboard navigation.
 
 The [folder import dialog](../../frontend/src/FolderImportDialog.tsx) reads nested YAML through the browser directory picker and posts batches of up to 24 files. It reports unsupported encoding and oversized files individually, keeps accepted batches committed when paused, and supports retrying the current batch after a request error. Search, outcome filters and pagination work on the in-memory report. Export the JSON report before closing it to keep the full run results. Saved rule links open revision 1 in a separate tab and its **Folder provenance** disclosure loads persisted source details. See [[API Architecture]] and [[Feature Map and Manual Test Guide]].
+
+The progress bar, processed count and percentage stay at the top of the dialog and update after each batch. The Studio picker shares Library search and pagination. It opens any active rule by title, filename or Sigma ID. The Validation tab shows the current profile result and exposes the at-save result on revisions with an older profile.
 
 ## Rule Studio
 
@@ -28,3 +32,5 @@ The [folder import dialog](../../frontend/src/FolderImportDialog.tsx) reads nest
 The [review panel](../../frontend/src/RuleReview.tsx) loads the exact open revision in **Validation**. It shows mapped and unmapped field counts, selector provenance, Sysmon XML paths, and ATT&CK states with text labels. The editor offers the same details in a collapsed disclosure after validation and shows the advisory count. Typing invalidates the prior preview. The panels use shared Light and Dark theme tokens. See [[API Architecture]] and [[Test Cases]].
 
 Checking rows in the Library exposes **Delete … selected** beside **Export … selected**. The [confirmation dialog](../../frontend/src/RuleDeleteDialog.tsx) lists the checked rules, focuses Cancel and submits each row's latest revision identity. A successful delete refreshes the active views. Star buttons fill yellow across both themes. Existing Studio links show deleted rules and their read-only history. See [[Feature Map and Manual Test Guide]].
+
+In the unfiltered Library, checking a complete page offers an expanded selection of all active rules. The same Delete control opens a count-based confirmation using a fresh deletion preview. Export in this selection mode covers the displayed page. See [[API Architecture]] and ADR-018 in [[Architecture Decision Records]].

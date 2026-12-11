@@ -45,3 +45,9 @@ The [store](../../backend/store.py) acquires a write lock before reading the sch
 ## Implemented schema version 5
 
 [Migration 005](../../backend/migrations/005_corpus_sources.sql) adds `corpus_sources` keyed by the original revision UUID, the folder-relative path and the reported commit. An omitted commit uses an empty key in SQLite and returns null from the API. The row keeps the first observed UTC timestamp and extracted metadata. The original revision supplies the exact UTF-8 YAML, SHA-256 and saved validation. Different paths or reported commits can point to the same revision. Retrying the same source adds no duplicate rule, revision or provenance row. Each batch saves accepted sources transactionally and uses the Library's existing restoration behavior. See ADR-016 in [[Architecture Decision Records]] and [[API Architecture]].
+
+## Implemented schema version 6
+
+[Migration 006](../../backend/migrations/006_rule_profile_validations.sql) adds `rule_profile_validations` by revision UUID and profile version. On startup the store checks already saved source against the active profile when its assessment is missing. The transaction preserves every rule and revision record and adds versioned assessment rows. Subsequent startups reuse those rows. Library filtering and counts use the active assessment. Revision History and Compare retain the validation at save. Allow startup to complete before opening a migrated preview with a large library. See ADR-017 in [[Architecture Decision Records]] and [[API Architecture]].
+
+Full-library deletion uses the existing rule-level timestamps and retains source, assessments and provenance. The atomic fingerprint check covers active rule membership and each latest revision UUID. See ADR-018 in [[Architecture Decision Records]].

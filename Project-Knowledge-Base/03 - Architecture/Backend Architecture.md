@@ -19,6 +19,8 @@ The [FastAPI entry point](../../backend/main.py) handles bounded JSON requests, 
 
 [Corpus intake](../../backend/corpus.py) applies the same YAML, pySigma and profile checks to each uploaded source. It handles individual failures with structured diagnostics and extracts the reported Sigma ID, status, log source and tags from parsed YAML when available. Rules and folder provenance are committed together in bounded batches. The backend receives text and folder-relative labels, so opening the local directory occurs in the browser. See [[Database Design]] and [[API Architecture]].
 
+The active profile adds `contains|all` for at least two strings and scalar `null` on an unmodified field. Other modifier chains keep explicit eligibility diagnostics. Conditions preserve the source selector key, terms and null value. The profile version identifies static intake checks. Guest evidence and matcher semantics remain separate contracts. See [[Functional Requirements]] and [[Test Cases]].
+
 ## Implemented Studio writes
 
 Authoring and editing use the same validation pipeline as import. A save reruns YAML and Sigma checks and records the profile verdict on the resulting immutable revision. Import retains diagnostic records for invalid material. The store protects the current base with a SQLite write transaction and returns an explicit conflict for stale changes. See [[API Architecture]] and [[Database Design]].
@@ -34,3 +36,5 @@ Authoring and editing use the same validation pipeline as import. A save reruns 
 [Rule review](../../backend/rule_review.py) shares the bounded parser and structural validation. It uses the declared selector fields without copying their values into the review. The local mapping resolves the supported Sysmon Process Create event fields, suggests canonical casing and reports missing paths. ATT&CK checks use a compact offline Enterprise catalog with active and historical technique states. Preview and saved-revision review read source on demand and need no new schema or external call. See ADR-014 in [[Architecture Decision Records]] and the pinned sources in [[References]].
 
 The store checks all selected base revisions, records deletion and clears their stars in one SQLite write transaction. Active list queries filter deleted rules before sorting and paging. Revision reads resolve retained history. Editing and creating a duplicate require an active source. See ADR-015 and [[Database Design]].
+
+Whole-library deletion validates a preview fingerprint over active rule IDs and their latest revision IDs before the same soft-deletion operation. The server can clear the full set without shipping every ID to the client. A stale fingerprint aborts the write. See ADR-018 in [[Architecture Decision Records]].

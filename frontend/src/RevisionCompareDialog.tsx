@@ -78,13 +78,14 @@ function RevisionChoice({ label, value, max, onChange, selected }: {
   onChange: (value: string) => void
   selected?: RuleDetail
 }) {
+  const validation = selected?.saved_validation ?? selected?.validation
   return <div className="compare-choice">
     <label className="form-field">{label}
       <input type="number" min={1} max={max} step={1} value={value} onChange={event => onChange(event.target.value)} />
     </label>
     {selected && <div className="compare-file">
       <span title={selected.filename}>{selected.filename}</span>
-      <OutcomeBadge status={selected.validation.status} />
+      {validation && <span title={'Validation at save · ' + validation.profile_version}><OutcomeBadge status={validation.status} /></span>}
     </div>}
   </div>
 }

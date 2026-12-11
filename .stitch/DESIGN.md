@@ -15,3 +15,5 @@ In Studio validation, show field coverage as a labeled count and progress bar. P
 Fill selected stars yellow in both themes and expose their pressed state. Show the Delete action beside Export when Library rows are checked. The confirmation identifies each selected rule, displays its filename when it differs from the title and focuses Cancel first.
 
 Keep the folder importer in the Library. Use a labeled progress bar, four compact outcome filters with counts and a paged result list. Keep diagnostics collapsed until opened, and put Download report in the footer. Rows show their saved-source link and relative path. Stack the folder picker and the reported-commit field on narrow screens.
+
+Keep the processed count, percentage and progress bar at the top of the import dialog throughout the run. Use Overview for metrics and navigation. Give Studio a searchable and paginated rule picker. Put a remove icon beside each custom saved view. In the unfiltered Library, extend a page selection to all active rules and reuse the same Delete control for either selection size. The confirmation displays the scope and focuses Cancel.

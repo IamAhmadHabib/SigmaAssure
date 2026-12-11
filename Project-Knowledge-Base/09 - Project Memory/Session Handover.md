@@ -9,6 +9,16 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · M01 profile v2 and rule workspace controls
+
+**Current implementation.** The active profile accepts the `contains|all` chain for lists of at least two strings and unmodified scalar `null`. Schema 6 preserves validation at save and adds current profile assessments. Import progress stays visible at the top of the dialog. Studio searches every active rule through server-side pages. The Overview shows metrics and rule links. Use the sidebar's remove icon for custom views. In the unfiltered Library, check a page and select all rules to confirm one soft deletion. See ADR-017 and ADR-018, [[Feature Map and Manual Test Guide]] and [[API Architecture]].
+
+**Changed paths.** [Validation](../../backend/validation.py), [schema 6](../../backend/migrations/006_rule_profile_validations.sql), [storage](../../backend/store.py), [folder dialog](../../frontend/src/FolderImportDialog.tsx), [Library](../../frontend/src/RuleLibrary.tsx), [Studio](../../frontend/src/RuleStudio.tsx) and [workspace navigation](../../frontend/src/App.tsx).
+
+**Verified.** Chrome 153 reimported the same 1,193 pinned rules. Passes increased from 698 to 1,065, with 128 outside profile and zero failures. All original hashes and revision UUIDs matched. Tested whole-library deletion only on the disposable 1,196-rule database. All 35 backend tests and the production build passed. Verified backups and fingerprints on both regular previews. Port 8766 has 3,164 active rules and port 8000 has five. See [[Test Cases]].
+
+**Pending.** Keep the v1 and v2 corpus reports as separate evidence. Verify formal and matcher semantics for `contains|all` and `null`, checkout identity and runtime rule-load states. See [[Pending Tasks]] and [[Functional Requirements]].
+
 ## 2026-12-11 · M01 SigmaHQ folder intake
 
 **Current implementation.** Open **Rule Library → Import folder** to validate nested YAML and inspect **Passed**, **Outside profile** and **Failed**. The live report can be filtered and downloaded before closing. Saved files link to original revision 1, where **Folder provenance** shows recorded source information. Optional commit input is caller-reported. See ADR-016, [[Functional Requirements]] and [[Feature Map and Manual Test Guide]].

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ChartNoAxesColumnIncreasing, CircleAlert, Database, FileUp, Plus, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChartNoAxesColumnIncreasing, CircleAlert, Database, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import type { ActivityDay, Counts, RuleSummary } from './api'
 import { outcomes } from './Validation'
@@ -29,11 +29,8 @@ function breakdown(counts: Counts) {
   return 'conic-gradient(' + segments.join(', ') + ')'
 }
 
-export function Dashboard({ refresh, onNew, onImport, onSample, onStar, pendingStars, starOverrides }: {
+export function Dashboard({ refresh, onStar, pendingStars, starOverrides }: {
   refresh: number
-  onNew: () => void
-  onImport: () => void
-  onSample: () => void
   onStar: (rule: RuleSummary) => void
   pendingStars: ReadonlySet<string>
   starOverrides: ReadonlyMap<string, boolean>
@@ -47,10 +44,6 @@ export function Dashboard({ refresh, onNew, onImport, onSample, onStar, pendingS
   return <div className="page overview-page">
     <section className="page-title">
       <div><h1>Overview</h1><p>Track your Sigma rule library and recent activity.</p></div>
-      <div className="actions">
-        <button type="button" className="button secondary" onClick={onImport}><FileUp size={15} aria-hidden="true" /> Import</button>
-        <button type="button" className="button primary" onClick={onNew}><Plus size={16} aria-hidden="true" /> New rule</button>
-      </div>
     </section>
     {problem ? <div className="panel empty-block overview-error"><p role="alert">{problem}</p>
       <button className="button secondary" type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>
@@ -71,9 +64,7 @@ export function Dashboard({ refresh, onNew, onImport, onSample, onStar, pendingS
           <a className="button ghost small-button" href="#library">View library <ArrowRight size={14} aria-hidden="true" /></a>
         </header>
         {visible?.items.length ? <RuleTable records={visible.items} compact onStar={onStar} pendingStars={pendingStars} starOverrides={starOverrides} />
-          : <div className="empty-block"><p>{loading ? 'Loading rules…' : 'Your saved rules will appear here.'}</p>
-            {!loading && <button type="button" className="button secondary" onClick={onSample}>Open sample rule</button>}
-          </div>}
+          : <div className="empty-block"><p>{loading ? 'Loading rules…' : 'Your saved rules will appear here.'}</p></div>}
       </section>
     </>}
   </div>

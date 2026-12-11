@@ -95,12 +95,14 @@ export interface RuleSummary {
 
 export type RuleDetail = RuleSummary & {
   yaml: string
+  saved_validation: Validation | null
   derived_from: { rule_id: string; revision_id: string; revision_number: number } | null
   deleted_at: string | null
 }
 export type Counts = Record<Outcome | 'total', number>
 export type ActivityDay = { date: string; count: number }
 export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number; activity: ActivityDay[] }
+export type LibraryDeletionSnapshot = { total: number; fingerprint: string }
 export type CorpusMetadata = {
   sigma_id: string | null
   rule_status: string | null
@@ -125,7 +127,7 @@ export type LogicNode = { kind: 'and' | 'or' | 'not' | 'selector' | 'quantifier'
 export type RuleLogic = {
   condition: string | null
   tree: LogicNode | null
-  selectors: { name: string; alternatives: Record<string, string | string[]>[] }[]
+  selectors: { name: string; alternatives: Record<string, string | string[] | null>[] }[]
   reason: string | null
 }
 type RevisionPage = { items: RevisionSummary[]; total: number }
@@ -183,6 +185,8 @@ export const api = {
   deleteRules: (selection: RuleSummary[]) => request<void>('/rules/delete', json({
     base_revisions: Object.fromEntries(selection.map(rule => [rule.id, rule.revision.id])),
   })),
+  libraryDeletionSnapshot: (signal: AbortSignal) => request<LibraryDeletionSnapshot>('/rules/delete-all', { signal }),
+  deleteLibrary: (fingerprint: string) => request<void>('/rules/delete-all', json({ fingerprint })),
   star: (id: string, starred: boolean) => request<{ starred: boolean }>('/rules/' + id + '/star', json({ starred }, 'PUT')),
   validate: (input: RuleInput) => request<Validation>('/rules/validate', json(input)),
   importRule: (input: RuleInput) => request<RuleWrite>('/rules', json(input)),

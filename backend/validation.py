@@ -8,7 +8,8 @@ from yaml.nodes import MappingNode
 
 from .models import Check, Diagnostic, Outcome, Validation
 
-PROFILE_MODIFIERS = frozenset({"contains", "startswith", "endswith"})
+CONTAINS_ALL = ("contains", "all")
+PROFILE_MODIFIERS = frozenset({(), ("contains",), ("startswith",), ("endswith",), CONTAINS_ALL})
 MAX_YAML_DEPTH = 24
 MAX_YAML_EVENTS = 4096
 
@@ -63,16 +64,22 @@ def profile_issues(rule: Mapping) -> list[Diagnostic]:
             continue
         selections = selector if isinstance(selector, list) else [selector]
         if not selections or not all(isinstance(part, dict) and part for part in selections):
-            issues.append(Diagnostic(code="selector_shape", message=f"Selector {label!r} must use named fields with string values."))
+            issues.append(Diagnostic(code="selector_shape", message=f"Selector {label!r} must use named fields."))
             continue
         for part in selections:
             for field, value in part.items():
-                name, *modifiers = field.split("|")
-                if not name or len(modifiers) > 1 or any(item not in PROFILE_MODIFIERS for item in modifiers):
+                name, *modifier_list = field.split("|")
+                modifiers = tuple(modifier_list)
+                if not name or modifiers not in PROFILE_MODIFIERS:
                     issues.append(Diagnostic(code="modifier", message=f"Field {field!r} uses an unsupported field or modifier combination."))
+                if value is None and not modifiers:
+                    continue
+                if modifiers == CONTAINS_ALL and (not isinstance(value, list) or len(value) < 2):
+                    issues.append(Diagnostic(code="all_values", message=f"Field {field!r} requires a list of at least two strings."))
+                    continue
                 values = value if isinstance(value, list) else [value]
                 if not values or not all(isinstance(item, str) for item in values):
-                    issues.append(Diagnostic(code="field_value", message=f"Field {field!r} must contain a string or a list of strings."))
+                    issues.append(Diagnostic(code="field_value", message=f"Field {field!r} requires strings or an unmodified scalar null."))
     if "timeframe" in detection:
         issues.append(Diagnostic(code="timeframe", message="This profile evaluates a single process event without a timeframe."))
     return issues

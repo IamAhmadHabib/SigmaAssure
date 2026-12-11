@@ -1,0 +1,86 @@
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+
+from backend.main import create_app
+from backend.models import PROFILE_VERSION, Check, Diagnostic, Outcome, RuleInput, Validation
+from backend.store import MIGRATIONS, MIGRATION_DIR, apply_migration, insert_revision, now, source_hash
+from backend.validation import validate_rule
+
+SAMPLE = (Path(__file__).resolve().parents[2] / "fixtures/rules/lab-inventory-downloads.yml").read_text(encoding="utf-8")
+
+
+def example(field: str) -> str:
+    return SAMPLE.replace("    Image|contains: '\\Downloads\\'\n", f"    {field}\n")
+
+
+class ProfileUpgradeTests(unittest.TestCase):
+    def test_only_the_requested_modifier_and_null_shapes_are_admitted(self):
+        for source in (
+            example("CommandLine|contains|all: [inventory, summary]"),
+            example("CommandLine: null"),
+        ):
+            validation = validate_rule(source)
+            self.assertEqual((validation.status, validation.profile_version), (Outcome.ELIGIBLE, PROFILE_VERSION))
+        for field in (
+            "CommandLine|re: inventory",
+            "CommandLine|contains|all|windash: [inventory, summary]",
+            "CommandLine|contains|all: inventory",
+            "CommandLine|contains|all: [inventory]",
+            "CommandLine|contains|all: [inventory, 3]",
+            "CommandLine|contains: null",
+            "CommandLine: [inventory, null]",
+        ):
+            with self.subTest(field=field):
+                self.assertNotEqual(validate_rule(example(field)).status, Outcome.ELIGIBLE)
+
+    def test_upgrade_keeps_the_saved_check_and_reuses_the_same_revision_on_reimport(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        database = Path(folder) / "library.db"
+        payload = RuleInput(filename="profile-example.yml", yaml=example(
+            "CommandLine|contains|all: [inventory, summary]\n    ParentImage: null"
+        ))
+        saved = Validation(
+            status=Outcome.EXCLUDED, yaml_check=Check.PASS, sigma_check=Check.PASS, profile_check=Check.UNSUPPORTED,
+            profile_version="windows-process-creation-v1", title="Lab Inventory From Downloads",
+            diagnostics=[Diagnostic(code="modifier", message="Outside legacy profile")],
+        )
+        rule_id, saved_at = str(uuid4()), now()
+        digest = source_hash(payload)
+        with closing(sqlite3.connect(database)) as connection, connection:
+            for migration in MIGRATIONS[:5]:
+                apply_migration(connection, MIGRATION_DIR / migration)
+            connection.execute(
+                "INSERT INTO rules (id, created_at, import_filename, import_sha256, starred) VALUES (?, ?, ?, ?, 1)",
+                (rule_id, saved_at, payload.filename, digest),
+            )
+            insert_revision(connection, rule_id, 1, payload, saved, digest, saved_at)
+            revision_id = connection.execute("SELECT id FROM rule_revisions").fetchone()[0]
+
+        url = f"/api/rules/{rule_id}/revisions"
+        for _ in range(2):
+            with TestClient(create_app(database, serve_frontend=False)) as client:
+                page = client.get("/api/rules", params={"status": "eligible"}).json()
+                self.assertEqual((page["matches"], page["counts"]["eligible"]), (1, 1))
+                self.assertEqual(page["items"][0]["validation"]["profile_version"], PROFILE_VERSION)
+                original = client.get(url + "/1").json()
+                self.assertEqual(original["revision"], {"id": revision_id, "number": 1, "saved_at": saved_at})
+                self.assertEqual(original["saved_validation"], saved.model_dump(mode="json"))
+                self.assertEqual((original["yaml"], original["sha256"], original["starred"]), (payload.yaml, digest, True))
+                self.assertEqual(client.get(url).json()["items"][0]["status"], "excluded")
+                logic = client.get(url + "/1/logic").json()
+                selections = {entry["name"]: entry["alternatives"] for entry in logic["selectors"]}
+                self.assertEqual(selections["downloads"], [{"CommandLine|contains|all": ["inventory", "summary"],
+                                                           "ParentImage": None}])
+                retry = client.post("/api/rules/import-folder", json={"files": {payload.filename: payload.yaml}}).json()
+                item = retry["items"][0]
+                self.assertEqual((item["rule_id"], item["revision_id"], item["status"], item["disposition"]),
+                                 (rule_id, revision_id, "eligible", "existing"))
+        with closing(sqlite3.connect(database)) as connection:
+            self.assertEqual(connection.execute("SELECT validation FROM rule_revisions").fetchone()[0], saved.model_dump_json())
+            self.assertEqual(connection.execute("SELECT count(*) FROM rule_profile_validations").fetchone()[0], 1)

@@ -26,6 +26,35 @@ class RuleDeletionTests(unittest.TestCase):
             "base_revisions": {rule["id"]: rule["revision"]["id"] for rule in rules},
         })
 
+    def test_whole_library_deletion_checks_for_edits_and_new_rules(self):
+        first = self.import_sample()
+        root = f"/api/rules/{first['id']}"
+        endpoint = "/api/rules/delete-all"
+        snapshot = self.client.get(endpoint).json()
+        self.assertEqual(snapshot["total"], 1)
+        edit = self.client.post(root + "/revisions", json={
+            "filename": first["filename"], "yaml": SAMPLE.replace("level: low", "level: high"),
+            "base_revision_id": first["revision"]["id"],
+        })
+        self.assertEqual(edit.status_code, 201)
+        still_one = self.client.get(endpoint).json()
+        self.assertEqual(still_one["total"], 1)
+        self.assertNotEqual(still_one["fingerprint"], snapshot["fingerprint"])
+        self.assertEqual(self.client.post(endpoint, json={"fingerprint": snapshot["fingerprint"]}).status_code, 409)
+        other = self.client.post("/api/rules", json={"filename": "extras.yml", "yaml": SAMPLE}).json()["rule"]
+        self.assertEqual(self.client.put(root + "/star", json={"starred": True}).status_code, 200)
+        self.assertEqual(self.client.post(endpoint, json={"fingerprint": still_one["fingerprint"]}).status_code, 409)
+        confirmed = self.client.get(endpoint).json()
+        self.assertEqual(confirmed["total"], 2)
+        response = self.client.post(endpoint, json={"fingerprint": confirmed["fingerprint"]})
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(self.client.get("/api/rules").json()["counts"]["total"], 0)
+        original = self.client.get(root + "/revisions/1").json()
+        self.assertEqual((original["yaml"], original["starred"]), (SAMPLE, False))
+        self.assertIsNotNone(original["deleted_at"])
+        self.assertEqual(self.client.get(root + "/revisions").json()["total"], 2)
+        self.assertIsNotNone(self.client.get(f"/api/rules/{other['id']}").json()["deleted_at"])
+
     def test_delete_hides_the_rule_and_keeps_its_history_and_derivation(self):
         rule = self.import_sample()
         url = f"/api/rules/{rule['id']}"

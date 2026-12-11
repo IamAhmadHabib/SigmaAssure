@@ -14,15 +14,15 @@ npm.cmd --prefix frontend run build
 backend/.venv/Scripts/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open the local [Overview](http://127.0.0.1:8000/) and choose **Rule Library** or **Rule Studio**. Press **Ctrl+K** (or **⌘K**) to find a rule or command. Choose **New rule** to write a rule, **Import** to bring in YAML, or **Open sample rule** to try the bundled training example.
+Open the local [Overview](http://127.0.0.1:8000/) for library metrics. Go to **Rule Library** or **Rule Studio** to create and import rules. The Studio picker searches and pages the full active library by title, filename or Sigma ID. Press **Ctrl+K** (or **⌘K**) to find a rule or command.
 
-In the Library, choose **Import folder → Choose folder** to validate YAML rules from a local SigmaHQ rules directory and its subfolders. Enter the full commit from your checkout if you have it. The report shows **Passed**, **Outside profile** and **Failed**, with file diagnostics and links to the original revisions. **Download report** saves the results as JSON. The app records the commit you enter as reported provenance. [Folder import walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#bulk-import-from-sigmahq>)
+In the Library, choose **Import folder → Choose folder** to validate YAML rules in a local SigmaHQ rules directory and its subfolders. The progress bar shows files processed and percentage complete. The report shows **Passed**, **Outside profile** and **Failed**, with diagnostics and links to original revisions. **Download report** saves the results as JSON. The active profile supports `contains|all` with a list of strings and scalar `null` on unmodified fields. [Folder import walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#bulk-import-from-sigmahq>)
 
 In Studio, **Edit YAML** opens a draft for validation and saving. **Duplicate** creates a separately identified rule from the selected revision and links to its source. Use **History** to open an older revision and **Compare revisions** to see YAML changes. The API docs are at [the local reference](http://127.0.0.1:8000/docs).
 
 Use **Validation** on a saved revision, or expand **Field mapping and ATT&CK** after validating a draft. The review shows declared fields against Sysmon Process Create and checks technique tags against the bundled Enterprise ATT&CK release. [Studio walkthrough](<Project-Knowledge-Base/04 - Modules/Rule Engineering Studio.md>)
 
-Select rules using the Library checkboxes. **Delete … selected** appears beside **Export … selected**. Stars fill yellow in both themes. [Module progress and manual test guide](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md>)
+Select rules using the Library checkboxes. **Delete … selected** appears beside Export. In the unfiltered Library, selecting the page lets you expand the selection to all active rules and confirm one deletion. The remove icon beside a saved view deletes its browser-local filter preset. [Module progress and manual test guide](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md>)
 
 ## Test and develop
 

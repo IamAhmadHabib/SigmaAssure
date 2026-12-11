@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Profile v2 and rule workspace controls
+
+- Versioned the static profile and reimported the pinned 1,193 files in Chrome. Passed increased by 367 to 1,065. All 1,193 original identities were reused.
+- Verified import progress, full Studio search and paging, saved view removal and a confirmed single-request deletion of the disposable 1,196-rule library. See [[Test Cases]] and [[Architecture Decision Records]].
+
 ## 2026-12-11 · M01 SigmaHQ folder intake
 
 - Implemented recursive local folder import with filterable per-file outcomes, report export and immutable revision provenance. Recorded ADR-016 and mapped the new behavior to FR-01.1–01.5.

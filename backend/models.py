@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_YAML_BYTES = 64 * 1024
 CORPUS_BATCH_SIZE = 24
-PROFILE_VERSION = "windows-process-creation-v1"
+PROFILE_VERSION = "windows-process-creation-v2"
 
 
 class Outcome(StrEnum):
@@ -105,6 +105,15 @@ class DeleteRulesInput(BaseModel):
     )
 
 
+class DeleteAllInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class LibraryDeletionSnapshot(DeleteAllInput):
+    total: int
+
+
 class StarState(BaseModel):
     model_config = ConfigDict(extra="forbid")
     starred: bool = Field(strict=True)
@@ -167,6 +176,7 @@ class RuleDerivation(BaseModel):
 
 class RuleDetail(RuleSummary):
     yaml: str
+    saved_validation: Validation | None = None
     derived_from: RuleDerivation | None = None
     deleted_at: str | None = None
 

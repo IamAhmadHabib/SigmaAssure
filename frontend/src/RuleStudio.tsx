@@ -1,20 +1,19 @@
 import {
   ArrowLeft, ArrowUpRight, Check, CodeXml, Copy, Database, Download, FileCode2, FileUp, Fingerprint,
-  GitCompareArrows, GitFork, History, LoaderCircle, Pencil, Plus, ShieldCheck, Star,
+  GitCompareArrows, GitFork, History, LoaderCircle, Pencil, Plus, Search, ShieldCheck, Star,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { api } from './api'
 import type { LogicNode, RuleDetail, RuleLogic, RuleSummary } from './api'
 import { CorpusSources } from './CorpusSources'
 import { RuleHistory } from './RuleHistory'
-import { RuleTable } from './RuleLibrary'
+import { RULE_PAGE_SIZE, RulePageControls, RuleTable } from './RuleLibrary'
 import { SavedRuleReview } from './RuleReview'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
 import { downloadFile, studioHref } from './workspace'
 import { useLibraryPage } from './useLibraryPage'
 
 const ReadOnlyYaml = lazy(() => import('./YamlEditor').then(module => ({ default: module.YamlEditor })))
-const noFilters = {}
 const tabs = [
   { id: 'source', label: 'YAML', icon: CodeXml },
   { id: 'validation', label: 'Validation', icon: ShieldCheck },
@@ -44,8 +43,17 @@ export default function RuleStudio(props: StudioProps) {
 
 function StudioStart({ refresh, onNew, onImport, onSample, onStar, pendingStars, starOverrides }: StudioProps) {
   const [retry, setRetry] = useState(0)
-  const { page, lastPage, problem, loading } = useLibraryPage(noFilters, 5, 0, refresh + retry)
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const query = useMemo(() => ({ q: search.trim() }), [search])
+  const { page, lastPage, problem, loading } = useLibraryPage(query, RULE_PAGE_SIZE, offset, refresh + retry)
   const records = (page ?? lastPage)?.items ?? []
+  const matches = page?.matches ?? 0
+  useEffect(() => {
+    if (page && offset > 0 && offset >= page.matches) {
+      setOffset(Math.max(0, Math.floor((page.matches - 1) / RULE_PAGE_SIZE) * RULE_PAGE_SIZE))
+    }
+  }, [page, offset])
   return <div className="page">
     <section className="page-title">
       <div><h1>Rule Studio</h1><p>Author Sigma YAML, inspect conditions, and compare saved revisions.</p></div>
@@ -54,16 +62,31 @@ function StudioStart({ refresh, onNew, onImport, onSample, onStar, pendingStars,
         <button className="button primary" type="button" onClick={onNew}><Plus size={17} /> New rule</button>
       </div>
     </section>
-    <section className="panel recent-panel">
+    <section className="panel studio-picker" aria-label="Open a rule" aria-busy={loading}>
       <header className="section-head"><h2>Open a rule</h2><a className="button ghost small-button" href="#library">
         <Database size={15} /> Browse library
       </a></header>
+      <div className="table-toolbar">
+        <label className="search-field"><Search size={16} aria-hidden="true" />
+          <span className="sr-only">Find a rule to open</span>
+          <input type="search" value={search} maxLength={180} placeholder="Search by title, filename, or Sigma ID…"
+            onChange={event => { setSearch(event.target.value); setOffset(0) }} />
+        </label>
+        <span className="studio-match-count" role="status">
+          {loading ? 'Finding rules…' : problem ? 'Rules unavailable'
+            : matches.toLocaleString() + (matches === 1 ? ' matching rule' : ' matching rules')}
+        </span>
+      </div>
       {problem ? <div className="empty-block"><p role="alert">{problem}</p>
         <button type="button" className="button secondary" onClick={() => setRetry(value => value + 1)}>Retry</button>
-      </div> : records.length ? <RuleTable records={records} compact onStar={onStar} pendingStars={pendingStars} starOverrides={starOverrides} />
-        : <div className="empty-block"><FileCode2 size={23} aria-hidden="true" /><p>{loading ? 'Loading rules…' : 'Start with a local Sigma example.'}</p>
-          {!loading && <button className="button secondary" type="button" onClick={onSample}>Open sample rule</button>}
+      </div> : <>
+        {records.length > 0 && <RuleTable records={records} compact onStar={onStar} pendingStars={pendingStars} starOverrides={starOverrides} />}
+        {!records.length && !loading && <div className="empty-block"><FileCode2 size={23} aria-hidden="true" />
+          <p>{query.q ? 'No matching rules.' : 'Start with a local Sigma example.'}</p>
+          {!query.q && <button className="button secondary" type="button" onClick={onSample}>Open sample rule</button>}
         </div>}
+        <RulePageControls page={page} offset={offset} loading={loading} onPage={setOffset} />
+      </>}
     </section>
   </div>
 }
@@ -191,10 +214,15 @@ function StudioRule({ rule, latest, onEdit, onCompare, onDuplicate, onNotice, on
         </>}
         {tab === 'validation' && <div className="studio-tab-body"><h2>Validation checks</h2>
           <ValidationStages result={rule.validation} /><Diagnostics result={rule.validation} />
+          {rule.saved_validation && <details className="validation-at-save">
+            <summary>Validation at save · {rule.saved_validation.profile_version}</summary>
+            <ValidationStages result={rule.saved_validation} /><Diagnostics result={rule.saved_validation} />
+          </details>}
           <SavedRuleReview rule={rule} />
         </div>}
         {tab === 'logic' && <LogicPanel rule={rule} />}
         {tab === 'history' && <div className="studio-tab-body"><h2>Saved revisions</h2>
+          <p className="muted">Badges show validation at the time of each save.</p>
           <RuleHistory rule={latest} onCompare={before => onCompare(latest, before)} openRevision={studioHref} />
         </div>}
       </section>

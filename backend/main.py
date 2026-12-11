@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 from .corpus import import_corpus
 from .models import (
     CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSourcePage,
-    DeleteRulesInput, DuplicateInput, NewRuleInput, RevisionInput, RevisionPage, RuleDetail, RuleFilters,
+    DeleteAllInput, DeleteRulesInput, DuplicateInput, LibraryDeletionSnapshot, NewRuleInput, RevisionInput, RevisionPage, RuleDetail, RuleFilters,
     RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
 from .rule_review import RulePreview, RuleReview, preview_rule
@@ -74,6 +74,10 @@ async def read_delete_rules(request: Request) -> DeleteRulesInput:
     return await read_payload(request, DeleteRulesInput)
 
 
+async def read_delete_all(request: Request) -> DeleteAllInput:
+    return await read_payload(request, DeleteAllInput)
+
+
 async def read_star(request: Request) -> StarState:
     return await read_payload(request, StarState)
 
@@ -97,6 +101,7 @@ AuthoredInput = Annotated[NewRuleInput, Depends(read_new_rule)]
 EditInput = Annotated[RevisionInput, Depends(read_revision)]
 CopyInput = Annotated[DuplicateInput, Depends(read_duplicate)]
 RemoveInput = Annotated[DeleteRulesInput, Depends(read_delete_rules)]
+DeleteLibraryInput = Annotated[DeleteAllInput, Depends(read_delete_all)]
 StarInput = Annotated[StarState, Depends(read_star)]
 RevisionNumber = Annotated[int, PathParam(ge=1, le=2_147_483_647)]
 
@@ -154,6 +159,19 @@ def create_app(database_path: Path | None = None, *, serve_frontend: bool = True
     @app.get("/api/rules")
     def list_rules(filters: Annotated[RuleFilters, Query()]) -> RulePage:
         return store.list_rules(filters)
+
+    @app.get("/api/rules/delete-all")
+    def preview_library_deletion(response: Response) -> LibraryDeletionSnapshot:
+        response.headers["Cache-Control"] = "no-store"
+        return store.deletion_snapshot()
+
+    @app.post(
+        "/api/rules/delete-all", status_code=204, openapi_extra=json_body(DeleteAllInput),
+        responses={409: {"description": "The active library changed after confirmation preview"}},
+    )
+    def delete_library(payload: DeleteLibraryInput) -> Response:
+        store.delete_all(payload.fingerprint)
+        return Response(status_code=204)
 
     @app.get("/api/rules/{rule_id}")
     def get_rule(rule_id: UUID) -> RuleDetail:

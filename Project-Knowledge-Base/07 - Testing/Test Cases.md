@@ -97,3 +97,19 @@ The official input was the [Windows process-creation subtree](https://github.com
 The mixed test used the bundled lab rule, its `file_event` variant, malformed YAML, invalid UTF-8 and an oversized file. The latter two were skipped and reported individually. One README was ignored. Retrying the mixed folder found the three saved sources and kept the isolated Library at 1,196 rules. The dialog fit 1440 px and 390 px. Browser runs recorded zero request and console failures. Use [[Feature Map and Manual Test Guide]] for reproduction.
 
 Both regular previews passed non-mutating Chrome checks on the new and single-file dialogs, with Light on 8000 and Dark on 8766. Verified local backups and SQLite checks confirmed that schema 5 preserved the five revisions on 8000 and seven on 8766. One rule-level star differed from the earlier 8000 backup and the running Library retained its current value. The upstream and mixed fixtures were written to the isolated QA database. See [[Database Design]].
+
+## M01 v2 reimport and workspace controls
+
+**2026-12-11 · ADR-017 and ADR-018.** In Chrome 153, reimported the same 1,193 files from the pinned SigmaHQ process-creation subtree above. Every file reused its original rule and revision. All 128 remaining exclusions had modifier diagnostics.
+
+| Profile | Passed | Outside profile | Failed |
+| --- | ---: | ---: | ---: |
+| `windows-process-creation-v1` | 698 | 495 | 0 |
+| `windows-process-creation-v2` | 1,065 | 128 | 0 |
+| Change | +367 | −367 | 0 |
+
+Chrome verified the progress bar from zero through a paused first batch at 24 files to 100%, and a 390 px viewport. It paged the full 1,196-rule Studio picker, found a previously excluded rule by filename and Sigma ID, and checked current and at-save validation plus Conditions. It verified the Overview controls and removed a saved view from both its active page and another page. From the unfiltered test Library it expanded a page selection to all 1,196 rules, canceled once, then deleted in one request. Existing revision links retained the YAML and hash. The main browser run reported zero console or request failures. Reproduction steps are in [[Feature Map and Manual Test Guide]].
+
+All 35 backend tests and the production build passed. [Profile upgrade tests](../../backend/tests/test_profile_upgrade.py) checked allowed and excluded selector shapes, persistence of saved validation, repeat startup and exact reimport. [Deletion tests](../../backend/tests/test_rule_deletion.py) checked that an added rule or edited head invalidates a whole-library confirmation and that successful deletion retains history. Chrome also checked that a count mismatch during confirmation blocks deletion and allows a fresh selection. These results describe static intake and the rule workspace. Matcher semantics and benchmark runs remain in [[Pending Tasks]].
+
+The same-corpus report comparison matched all 1,193 paths, hashes, rule UUIDs and revision UUIDs between v1 and v2. On the regular previews, schema 6 preserved all rows in the rule, revision and corpus-source tables. Port 8766 retained 3,164 active rules, 3,167 saved revisions and 4,355 source records. Port 8000 retained five active rules and five revisions. The larger one-time migration took longer than the initial 70-second readiness window and finished successfully. Read-only Chrome checks verified Studio search on both ports and paging and whole-library Cancel on 8766. See [[Database Design]] and [[Development Setup]].
