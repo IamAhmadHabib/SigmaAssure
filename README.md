@@ -1,6 +1,6 @@
 # SigmaAssure
 
-SigmaAssure is a local project for authoring and evaluating Sigma detection rules. The first working slice imports one YAML rule at a time into a persistent, searchable library. It reports YAML syntax, pySigma structure and Windows process-creation profile eligibility separately.
+SigmaAssure is a local project for authoring and evaluating Sigma detection rules. The Studio imports, creates and edits YAML rules in a searchable library. It reports YAML syntax, pySigma structure and Windows process-creation profile eligibility separately. Saved edits retain their earlier revisions for side-by-side comparison.
 
 ## Run the application
 
@@ -14,7 +14,7 @@ npm.cmd --prefix frontend run build
 backend/.venv/Scripts/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [the rule library](http://127.0.0.1:8000/). Try the lab example or import a local YAML file. The API docs are at [the local reference](http://127.0.0.1:8000/docs).
+Open [the rule library](http://127.0.0.1:8000/). Choose **New rule** to write a detection or **Import rule** to bring in a YAML file. Select an existing rule and choose **Edit YAML**, then **Validate** and **Save revision**. Use **History** or **Compare revisions** to view the changes. The API docs are at [the local reference](http://127.0.0.1:8000/docs).
 
 ## Test and develop
 

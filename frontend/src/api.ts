@@ -22,19 +22,40 @@ export interface Validation {
   diagnostics: Diagnostic[]
 }
 
+export interface RevisionIdentity {
+  id: string
+  number: number
+  saved_at: string
+}
+
+export interface RevisionSummary extends RevisionIdentity {
+  filename: string
+  sha256: string
+  status: Outcome
+}
+
 export interface RuleSummary {
   id: string
   filename: string
   sha256: string
   imported_at: string
+  origin: 'authored' | 'imported'
+  revision: RevisionIdentity
   validation: Validation
 }
 
 export type RuleDetail = RuleSummary & { yaml: string }
 export type Counts = Record<Outcome | 'total', number>
 export type RulePage = { items: RuleSummary[]; counts: Counts; matches: number }
+type RevisionPage = { items: RevisionSummary[]; total: number }
 type RuleInput = { filename: string; yaml: string }
-type ImportedRule = { created: boolean; rule: RuleDetail }
+type RuleWrite = { created: boolean; rule: RuleDetail }
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly validation?: Validation) {
+    super(message)
+  }
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   let response: Response
@@ -47,9 +68,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (!response.ok) {
     const result = await response.json().catch(() => ({}))
     const detail = result.detail
+    if (detail && typeof detail.message === 'string') {
+      throw new ApiError(detail.message, response.status, detail.validation)
+    }
     const message = typeof detail === 'string' ? detail : Array.isArray(detail)
       ? detail.map(item => item.msg).join(' ') : ''
-    throw new Error(message || 'SigmaAssure could not complete the request.')
+    throw new ApiError(message || 'SigmaAssure could not complete the request.', response.status)
   }
   return response.json() as Promise<T>
 }
@@ -66,5 +90,14 @@ export const api = {
   },
   rule: (id: string, signal: AbortSignal) => request<RuleDetail>('/rules/' + id, { signal }),
   validate: (input: RuleInput) => request<Validation>('/rules/validate', post(input)),
-  importRule: (input: RuleInput) => request<ImportedRule>('/rules', post(input)),
+  importRule: (input: RuleInput) => request<RuleWrite>('/rules', post(input)),
+  createRule: (input: RuleInput & { request_id: string }) => request<RuleWrite>('/rules/create', post(input)),
+  reviseRule: (id: string, input: RuleInput & { base_revision_id: string }) =>
+    request<RuleWrite>('/rules/' + id + '/revisions', post(input)),
+  history: (id: string, limit: number, offset: number, signal: AbortSignal) =>
+    request<RevisionPage>('/rules/' + id + '/revisions?' + new URLSearchParams({
+      limit: String(limit), offset: String(offset),
+    }), { signal }),
+  revision: (id: string, number: number, signal: AbortSignal) =>
+    request<RuleDetail>('/rules/' + id + '/revisions/' + number, { signal }),
 }

@@ -114,6 +114,10 @@ def validate_rule(source: str) -> Validation:
         result.diagnostics = [Diagnostic(code="rule_kind", message="Import a standalone detection rule. Correlation, filters, and collection actions are outside this profile.")]
         return result
 
+    if not result.title or not result.title.strip():
+        result.diagnostics = [Diagnostic(code="title_required", message="Provide a non-empty rule title.")]
+        return result
+
     if exceeds_condition_limit(rule_dict):
         result.status = Outcome.EXCLUDED
         result.sigma_check = Check.NOT_RUN

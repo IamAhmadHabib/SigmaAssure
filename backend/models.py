@@ -1,4 +1,5 @@
 from enum import StrEnum
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -17,6 +18,11 @@ class Check(StrEnum):
     FAIL = "fail"
     UNSUPPORTED = "unsupported"
     NOT_RUN = "not_run"
+
+
+class RuleOrigin(StrEnum):
+    IMPORTED = "imported"
+    AUTHORED = "authored"
 
 
 class RuleInput(BaseModel):
@@ -46,6 +52,14 @@ class RuleInput(BaseModel):
         return value
 
 
+class NewRuleInput(RuleInput):
+    request_id: UUID | None = None
+
+
+class RevisionInput(RuleInput):
+    base_revision_id: UUID
+
+
 class Diagnostic(BaseModel):
     code: str
     message: str
@@ -67,11 +81,30 @@ class Validation(BaseModel):
     diagnostics: list[Diagnostic] = Field(default_factory=list)
 
 
+class RevisionIdentity(BaseModel):
+    id: str
+    number: int
+    saved_at: str
+
+
+class RevisionSummary(RevisionIdentity):
+    filename: str
+    sha256: str
+    status: Outcome
+
+
+class RevisionPage(BaseModel):
+    items: list[RevisionSummary]
+    total: int
+
+
 class RuleSummary(BaseModel):
     id: str
     filename: str
     sha256: str
     imported_at: str
+    origin: RuleOrigin
+    revision: RevisionIdentity
     validation: Validation
 
 
@@ -79,7 +112,7 @@ class RuleDetail(RuleSummary):
     yaml: str
 
 
-class ImportedRule(BaseModel):
+class RuleWrite(BaseModel):
     created: bool
     rule: RuleDetail
 

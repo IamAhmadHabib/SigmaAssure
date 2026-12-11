@@ -5,10 +5,30 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from .models import Counts, ImportedRule, Outcome, RuleDetail, RuleInput, RulePage, RuleSummary, Validation
+from .models import (
+    Counts, NewRuleInput, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
+    RuleDetail, RuleInput, RulePage, RuleSummary, RuleWrite, Validation,
+)
 
-MIGRATION = Path(__file__).with_name("migrations") / "001_initial.sql"
-SUMMARY_COLUMNS = "id, filename, sha256, imported_at, validation"
+MIGRATION_DIR = Path(__file__).with_name("migrations")
+MIGRATIONS = ("001_initial.sql", "002_rule_revisions.sql")
+SUMMARY_COLUMNS = """
+    root.id, root.created_at, root.import_filename,
+    rev.id AS revision_id, rev.number, rev.filename, rev.sha256, rev.saved_at, rev.validation
+"""
+CURRENT_REVISIONS = """
+    FROM rules AS root
+    JOIN rule_revisions AS rev ON rev.rule_id = root.id
+      AND rev.number = (SELECT max(number) FROM rule_revisions WHERE rule_id = root.id)
+"""
+
+
+class RuleNotFound(LookupError):
+    pass
+
+
+class RevisionConflict(ValueError):
+    pass
 
 
 class RuleStore:
@@ -18,64 +38,204 @@ class RuleStore:
     def connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, timeout=10)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
         return connection
 
     def initialize(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with closing(self.connect()) as connection:
-            version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version == 0:
-                connection.executescript(MIGRATION.read_text(encoding="utf-8"))
-            elif version != 1:
-                raise RuntimeError(f"Unsupported rule database schema version {version}.")
-
-    def import_rule(self, payload: RuleInput, validation: Validation) -> ImportedRule:
-        digest = hashlib.sha256(payload.yaml.encode("utf-8")).hexdigest()
         with closing(self.connect()) as connection, connection:
-            cursor = connection.execute(
-                """
-                INSERT INTO rules (id, filename, yaml, sha256, imported_at, title, status, validation)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (filename, sha256) DO NOTHING
-                """,
-                (str(uuid4()), payload.filename, payload.yaml, digest, datetime.now(UTC).isoformat(),
-                 validation.title, validation.status.value, validation.model_dump_json()),
-            )
-            row = connection.execute(
-                "SELECT * FROM rules WHERE filename = ? AND sha256 = ?", (payload.filename, digest)
-            ).fetchone()
-            return ImportedRule(created=cursor.rowcount == 1, rule=detail(row))
+            # Lock before reading the version so two startup processes cannot apply the same migration.
+            connection.execute("BEGIN IMMEDIATE")
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            if not 0 <= version <= len(MIGRATIONS):
+                raise RuntimeError(f"Unsupported rule database schema version {version}.")
+            for migration in MIGRATIONS[version:]:
+                apply_migration(connection, MIGRATION_DIR / migration)
 
-    def lookup(self, rule_id: str) -> RuleDetail | None:
+    def import_rule(self, payload: RuleInput, validation: Validation) -> RuleWrite:
+        digest = source_hash(payload)
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            existing = connection.execute(
+                "SELECT id FROM rules WHERE import_filename = ? AND import_sha256 = ?",
+                (payload.filename, digest),
+            ).fetchone()
+            if existing is not None:
+                return RuleWrite(created=False, rule=require_current(connection, existing["id"]))
+
+            rule_id = str(uuid4())
+            created_at = now()
+            connection.execute(
+                "INSERT INTO rules (id, created_at, import_filename, import_sha256) VALUES (?, ?, ?, ?)",
+                (rule_id, created_at, payload.filename, digest),
+            )
+            insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
+            return RuleWrite(created=True, rule=require_current(connection, rule_id))
+
+    def create_rule(self, payload: NewRuleInput, validation: Validation) -> RuleWrite:
+        digest = source_hash(payload)
+        rule_id = str(payload.request_id or uuid4())
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            existing = current_row(connection, rule_id)
+            if existing is not None:
+                if existing["import_filename"] is not None:
+                    raise RevisionConflict("This request identifier already belongs to an imported rule.")
+                original = saved_revision(connection, rule_id, 1)
+                if original.filename != payload.filename or original.sha256 != digest:
+                    raise RevisionConflict("This request identifier was already used for different content.")
+                return RuleWrite(created=False, rule=detail(existing))
+
+            created_at = now()
+            connection.execute("INSERT INTO rules (id, created_at) VALUES (?, ?)", (rule_id, created_at))
+            insert_revision(connection, rule_id, 1, payload, validation, digest, created_at)
+            return RuleWrite(created=True, rule=require_current(connection, rule_id))
+
+    def edit_rule(self, rule_id: str, payload: RevisionInput, validation: Validation) -> RuleWrite:
+        digest = source_hash(payload)
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            current = require_current(connection, rule_id)
+            repeats_current = current.filename == payload.filename and current.sha256 == digest
+            if current.revision.id != str(payload.base_revision_id):
+                # Accept a retry of the exact save that advanced the current revision.
+                previous = connection.execute(
+                    "SELECT id FROM rule_revisions WHERE rule_id = ? AND number = ?",
+                    (rule_id, current.revision.number - 1),
+                ).fetchone() if repeats_current else None
+                if previous is None or previous["id"] != str(payload.base_revision_id):
+                    raise RevisionConflict("A newer revision is saved. Reopen the latest revision to keep editing.")
+            if repeats_current:
+                return RuleWrite(created=False, rule=current)
+
+            insert_revision(connection, rule_id, current.revision.number + 1, payload, validation, digest, now())
+            return RuleWrite(created=True, rule=require_current(connection, rule_id))
+
+    def lookup(self, rule_id: str) -> RuleDetail:
         with closing(self.connect()) as connection:
-            row = connection.execute("SELECT * FROM rules WHERE id = ?", (rule_id,)).fetchone()
-            return detail(row) if row is not None else None
+            return require_current(connection, rule_id)
+
+    def revision(self, rule_id: str, number: int) -> RuleDetail:
+        with closing(self.connect()) as connection:
+            return saved_revision(connection, rule_id, number)
+
+    def history(self, rule_id: str, limit: int, offset: int) -> RevisionPage:
+        with closing(self.connect()) as connection, connection:
+            connection.execute("BEGIN")
+            total = connection.execute(
+                "SELECT count(*) FROM rule_revisions WHERE rule_id = ?", (rule_id,)
+            ).fetchone()[0]
+            if not total:
+                raise RuleNotFound("That rule was not found.")
+            rows = connection.execute(
+                """
+                SELECT id, number, filename, sha256, saved_at, status
+                FROM rule_revisions WHERE rule_id = ?
+                ORDER BY number DESC LIMIT ? OFFSET ?
+                """,
+                (rule_id, limit, offset),
+            ).fetchall()
+        return RevisionPage(total=total, items=[RevisionSummary.model_validate(dict(row)) for row in rows])
 
     def list_rules(self, query: str, status: Outcome | None, limit: int, offset: int) -> RulePage:
         conditions = []
         params: list[str] = []
         if query:
-            conditions.append("(instr(lower(coalesce(title, '')), lower(?)) > 0 OR instr(lower(filename), lower(?)) > 0)")
+            conditions.append(
+                "(instr(lower(coalesce(rev.title, '')), lower(?)) > 0 OR instr(lower(rev.filename), lower(?)) > 0)"
+            )
             params.extend([query, query])
         if status:
-            conditions.append("status = ?")
+            conditions.append("rev.status = ?")
             params.append(status.value)
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
         with closing(self.connect()) as connection, connection:
             connection.execute("BEGIN")
-            totals = {state: count for state, count in connection.execute("SELECT status, count(*) FROM rules GROUP BY status")}
-            matches = connection.execute("SELECT count(*) FROM rules" + where, params).fetchone()[0]
+            totals = {
+                state: count for state, count in connection.execute(
+                    f"SELECT rev.status, count(*) {CURRENT_REVISIONS} GROUP BY rev.status"
+                )
+            }
+            matches = connection.execute(f"SELECT count(*) {CURRENT_REVISIONS}{where}", params).fetchone()[0]
             rows = connection.execute(
-                f"SELECT {SUMMARY_COLUMNS} FROM rules{where} ORDER BY imported_at DESC, id DESC LIMIT ? OFFSET ?",
+                f"""
+                SELECT {SUMMARY_COLUMNS} {CURRENT_REVISIONS}{where}
+                ORDER BY rev.saved_at DESC, root.id DESC LIMIT ? OFFSET ?
+                """,
                 [*params, limit, offset],
             ).fetchall()
         counts = Counts(total=sum(totals.values()), **{value.value: totals.get(value.value, 0) for value in Outcome})
         return RulePage(items=[summary(row) for row in rows], counts=counts, matches=matches)
 
 
+def apply_migration(connection: sqlite3.Connection, path: Path) -> None:
+    pending = ""
+    for line in path.read_text(encoding="utf-8").splitlines(keepends=True):
+        pending += line
+        if sqlite3.complete_statement(pending):
+            statement = pending.strip()
+            # Migration 001 also supported running as a standalone script.
+            if statement not in {"BEGIN IMMEDIATE;", "COMMIT;"}:
+                connection.execute(statement)
+            pending = ""
+    if pending.strip():
+        raise RuntimeError(f"Incomplete SQL statement in {path.name}.")
+
+
+def source_hash(payload: RuleInput) -> str:
+    return hashlib.sha256(payload.yaml.encode("utf-8")).hexdigest()
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def insert_revision(
+    connection: sqlite3.Connection, rule_id: str, number: int, payload: RuleInput,
+    validation: Validation, digest: str, saved_at: str,
+) -> None:
+    connection.execute(
+        """
+        INSERT INTO rule_revisions (id, rule_id, number, filename, yaml, sha256, saved_at, title, status, validation)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (str(uuid4()), rule_id, number, payload.filename, payload.yaml, digest, saved_at,
+         validation.title, validation.status.value, validation.model_dump_json()),
+    )
+
+
+def current_row(connection: sqlite3.Connection, rule_id: str) -> sqlite3.Row | None:
+    return connection.execute(
+        f"SELECT {SUMMARY_COLUMNS}, rev.yaml {CURRENT_REVISIONS} WHERE root.id = ?", (rule_id,)
+    ).fetchone()
+
+
+def require_current(connection: sqlite3.Connection, rule_id: str) -> RuleDetail:
+    row = current_row(connection, rule_id)
+    if row is None:
+        raise RuleNotFound("That rule was not found.")
+    return detail(row)
+
+
+def saved_revision(connection: sqlite3.Connection, rule_id: str, number: int) -> RuleDetail:
+    row = connection.execute(
+        f"""
+        SELECT {SUMMARY_COLUMNS}, rev.yaml
+        FROM rules AS root JOIN rule_revisions AS rev ON root.id = rev.rule_id
+        WHERE root.id = ? AND rev.number = ?
+        """,
+        (rule_id, number),
+    ).fetchone()
+    if row is None:
+        raise RuleNotFound("That revision was not found.")
+    return detail(row)
+
+
 def summary(row: sqlite3.Row) -> RuleSummary:
     return RuleSummary(
-        id=row["id"], filename=row["filename"], sha256=row["sha256"], imported_at=row["imported_at"],
+        id=row["id"], filename=row["filename"], sha256=row["sha256"], imported_at=row["created_at"],
+        origin="imported" if row["import_filename"] is not None else "authored",
+        revision=RevisionIdentity(id=row["revision_id"], number=row["number"], saved_at=row["saved_at"]),
         validation=Validation.model_validate_json(row["validation"]),
     )
 

@@ -17,5 +17,6 @@ tags:
 | ADR-005 | Use linked project notes and lightweight repository verification | Adopted for this workspace |
 | ADR-006 | Start with immutable local imports and staged validation | Implemented |
 | ADR-007 | Use the Attio reference with original SigmaAssure tokens | Implemented |
+| ADR-008 | Use linear revision history and validate Studio saves | Implemented |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

@@ -25,3 +25,5 @@ Pin validated application dependencies with the first implementation commit. Doc
 ## Verified import toolchain
 
 This slice was built on Python 3.13.3 with [frozen Python dependencies](../../backend/requirements.txt), including FastAPI 0.167.0 and pySigma 2.4.0. React 19.3.1 and Vite 7.3.8 built on Node 22.15.0 with the committed [npm lockfile](../../frontend/package-lock.json). Lucide supplies functional icons and Inter Variable is bundled locally.
+
+The Studio editor and comparison use CodeMirror 6 with pinned state, view, commands, YAML language and merge packages in the frontend lockfile.

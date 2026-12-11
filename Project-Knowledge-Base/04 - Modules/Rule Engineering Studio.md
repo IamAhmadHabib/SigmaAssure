@@ -17,4 +17,8 @@ A useful fixture is a team-owned LabInventory.exe policy that alerts on the Down
 
 ## First working workflow
 
-The Rule Library delivers the import and validation slice of UC-14. A user can preview validation, save the imported result, and inspect the three checks, diagnostics, hash and original YAML. Profile-ready means the rule is admitted to the recorded initial profile. Live matcher behavior, editing, revision history, and the visual condition tree remain pending.
+The Rule Library delivers the import and validation slice of UC-14. A user can preview validation, save the imported result, and inspect the three checks, diagnostics, hash and original YAML. Profile-ready means the rule is admitted to the recorded initial profile. This status describes profile eligibility. Live matcher behavior and the visual condition tree remain pending.
+
+## Authoring and revision comparison
+
+Create a rule from **New rule**, or select an imported or authored rule and choose **Edit YAML**. **Validate** evaluates the current draft without saving. A successful YAML and Sigma check enables saving the exact draft. Profile eligibility remains an independent result. **History** contains each saved revision. **Compare revisions** selects any two saved revision numbers and displays the original and changed YAML side by side. Imports can still retain malformed sources for diagnosis and later repair. See [[API Architecture]], [[Database Design]] and [[Test Cases]].

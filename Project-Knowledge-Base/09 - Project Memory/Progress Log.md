@@ -9,6 +9,12 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · Studio authoring and source comparison
+
+- Implemented YAML editing, preview-gated saves, immutable revision history and side-by-side comparison. Applied the existing SigmaAssure design, and split editor and comparison code from the initial library bundle.
+- Verified 17 backend integration tests, ten vault tests and the production frontend build. Chrome exercised the project fixture and two pinned SigmaHQ imports, valid and invalid previews, saved revisions, stale conflict handling, reload persistence and the narrow layout.
+- See [[Test Cases]], [[Rule Engineering Studio]] and [[Session Handover]] for evidence and remaining work.
+
 ## 2026-12-11 · Rule import implementation
 
 - Implemented the intake/evidence foundation and responsive Rule Library. The demo uses a clearly identified synthetic intake rule.

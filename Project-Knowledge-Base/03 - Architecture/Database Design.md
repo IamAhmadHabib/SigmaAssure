@@ -24,6 +24,12 @@ SQLite stores structured evidence and artifact pointers. Binary EVTX stays in an
 
 Enable foreign keys and unique lineage constraints in the actual migration. Make revision creation and evidence references transactional. Use content hashes to detect changed artifacts and preserve partial runs on interruptions. Apply shared snapshot fingerprints to comparison checks. Exact table names, deduplication and migration library are open. See [[Backend Architecture]], [[Testing Strategy]] and [[Decision Index]].
 
-## Implemented schema version 1
+## Schema version 1 baseline
 
-The [initial migration](../../backend/migrations/001_initial.sql) creates a single rules table of immutable import snapshots. It stores internal UUID, filename, source YAML, source SHA-256, UTC import time, title, outcome and validation JSON. The filename/hash unique key makes subset retries idempotent. The source and validation insert is transactional. Changing a source creates another snapshot. Mutable rule lifecycle and lineage use future migrations.
+The [initial migration](../../backend/migrations/001_initial.sql) creates a single rules table of immutable import snapshots. It stores internal UUID, filename, source YAML, source SHA-256, UTC import time, title, outcome and validation JSON. The filename/hash unique key makes subset retries idempotent. The source and validation insert is transactional. Importing different source bytes creates another snapshot. Schema version 2 migrates each snapshot into a rule with an initial revision.
+
+## Implemented schema version 2
+
+The [revision migration](../../backend/migrations/002_rule_revisions.sql) preserves existing local rule UUIDs, original rule text and validations as revision 1. The rules table stores stable identity, first save time and the optional unique original import filename/hash. The revision table stores per-version filename, source, hash, status and validation JSON with a foreign key and unique sequential number under each rule. A rule's latest version is its highest revision number. The original import key keeps file retries idempotent even after later edits.
+
+The [store](../../backend/store.py) acquires a write lock before reading the schema version or checking an edit's base. Unchanged saves and exact retries reuse recorded revisions. A stale edit with different content returns 409. The workspace database is migrated at application startup.

@@ -25,4 +25,18 @@ Prioritize an end-to-end harmless file or process fixture, negative gates for mi
 
 ## First rule import checks
 
-[API integration tests](../../backend/tests/test_rule_import.py) exercise the import parts of VT-22 and VT-23. Verified cases include non-persistent preview, exact-content retries, changed snapshots, persistent source, malformed YAML, unresolved selector names, explicit exclusions, invalid filenames and upload limits. VT-22 still requires the full editing and version workflow. VT-23 still requires ATT&CK and visual condition tests.
+[API integration tests](../../backend/tests/test_rule_import.py) exercise the import parts of VT-22 and VT-23. Verified cases include non-persistent preview, exact-content retries, changed snapshots, persistent source, malformed YAML, unresolved selector names, explicit exclusions, invalid filenames and upload limits. This was the import-only baseline for VT-22 and VT-23.
+
+## Studio authoring and upstream import checks
+
+[Revision integration tests](../../backend/tests/test_rule_revisions.py) exercise validated creation, immutable editing, version listing, exact retries, stale and concurrent saves, and migration of an existing import with its original UUID, source bytes and validation. The Chrome smoke tests covered the save gate, invalidation of an earlier preview after editing, source comparison across three revisions, persistence after reload, and a conflicting save that kept the draft and refreshed the inspector. The 390 px view kept horizontal scrolling within the comparison.
+
+The Chrome import run verified these sources. The SigmaHQ commit was `97a340da810a1dc0a0f937caf462c912a9923528`. The upstream files were used as local verification inputs.
+
+| Source | Structural outcome | Project profile verdict |
+| --- | --- | --- |
+| [Lab Inventory From Downloads](../../fixtures/rules/lab-inventory-downloads.yml) | YAML and Sigma passed | Profile ready |
+| [Security Privileges Enumeration Via Whoami.EXE](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml) | YAML and Sigma passed | Profile ready |
+| [Whoami.EXE Execution Anomaly](https://github.com/SigmaHQ/sigma/blob/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation/proc_creation_win_whoami_parent_anomaly.yml) | YAML and Sigma passed | Outside profile for its null-valued selector |
+
+These checks cover the import, edit, and versioning parts of VT-22 and the YAML/Sigma/profile portions of VT-23. Rule duplication, formal condition view, ATT&CK validation and VT-24 matcher-backed cases remain open.

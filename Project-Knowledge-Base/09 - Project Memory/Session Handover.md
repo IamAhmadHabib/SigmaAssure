@@ -9,6 +9,18 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · Studio editing milestone
+
+**Current implementation.** **New rule** and **Edit YAML** open the shared authoring dialog. **Validate** enables saving when YAML and Sigma checks pass. Imports retain screening outcomes even when a source needs repair. **History** and **Compare revisions** expose immutable saved versions.
+
+**Data and contracts.** Schema 2 preserves pre-Studio IDs, YAML and hashes as revision 1. The original import key stays stable even after edits. Saves send a base revision ID and the backend reruns validation before a transactional insert. ADR-008 records the chosen design. See [[Database Design]], [[API Architecture]] and [[Frontend Architecture]].
+
+**Verified.** Seventeen backend tests, ten vault tests and the production build passed. Chrome verified the Save gate, draft changes requiring revalidation, project and SigmaHQ imports, comparisons across three versions, reload persistence, a stale edit, and the 390 px layout. See [[Test Cases]] for the pinned upstream sources and outcomes.
+
+**Local preview.** Backed up the workspace SQLite library before upgrading. The existing import retained its original fingerprint and was reused on retry. Both SigmaHQ examples were imported into the running library, and their saved revision 1 fingerprints matched the source files.
+
+**Continue from here.** Implement the named condition and field-mapping diagnostics, rule duplication and matcher-backed replay. Keep the controlled benign guest baseline and evidence contracts on the agenda. See [[Pending Tasks]] and [[Rule Engineering Studio]].
+
 ## 2026-12-11 · Rule import milestone
 
 **Current implementation.** The FastAPI and React application validates and imports one local Sigma rule at a time. SQLite retains filename, original YAML, SHA-256, timestamps and three validation outcomes. Search, outcome filters and the source inspector are working.

@@ -1,16 +1,20 @@
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, CircleAlert,
-  CircleHelp, CodeXml, Database, FileCode2, Files, FileUp, Fingerprint, Layers3, Search, ShieldCheck, X,
+  CircleHelp, CodeXml, Database, FileCode2, FilePlus2, Files, FileUp, Fingerprint, GitCompareArrows, Layers3,
+  LoaderCircle, Pencil, Search, ShieldCheck, X,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import type { Outcome, RuleDetail, RulePage, RuleSummary } from './api'
-import { ImportDialog } from './ImportDialog'
+import { RuleHistory } from './RuleHistory'
+import type { EditorMode } from './RuleEditorDialog'
 import { Diagnostics, OutcomeBadge, ValidationStages } from './Validation'
 
+const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
+const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const PAGE_SIZE = 15
 const metadata = [
-  { name: 'Rules imported', key: 'total', icon: Files, shade: 'violet' },
+  { name: 'Rules in library', key: 'total', icon: Files, shade: 'violet' },
   { name: 'Profile ready', key: 'eligible', icon: ShieldCheck, shade: 'green' },
   { name: 'Outside profile', key: 'excluded', icon: Layers3, shade: 'sand' },
   { name: 'Invalid', key: 'invalid', icon: CircleAlert, shade: 'rose' },
@@ -20,6 +24,7 @@ const filters = [
   { key: 'excluded', label: 'Outside profile' }, { key: 'invalid', label: 'Invalid' },
 ] as const
 type Filter = Outcome | 'all'
+type DialogMode = EditorMode | { kind: 'compare'; rule: RuleDetail; before: number }
 
 const formatter = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -37,8 +42,8 @@ export function App() {
   const [selected, setSelected] = useState<string>()
   const [detail, setDetail] = useState<RuleDetail>()
   const [detailError, setDetailError] = useState('')
-  const [inspectorTab, setInspectorTab] = useState<'validation' | 'source'>('validation')
-  const [dialogMode, setDialogMode] = useState<'import' | 'sample' | null>(null)
+  const [inspectorTab, setInspectorTab] = useState<'validation' | 'source' | 'history'>('validation')
+  const [dialogMode, setDialogMode] = useState<DialogMode | null>(null)
   const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => {
@@ -58,10 +63,14 @@ export function App() {
     if (!selected) return
     const controller = new AbortController()
     void api.rule(selected, controller.signal)
-      .then(result => { if (!controller.signal.aborted) setDetail(result) })
+      .then(result => {
+        if (controller.signal.aborted) return
+        setDetail(result)
+        setDetailError('')
+      })
       .catch(error => { if (!controller.signal.aborted) setDetailError(error.message) })
     return () => controller.abort()
-  }, [selected])
+  }, [selected, refresh])
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -99,16 +108,19 @@ export function App() {
     inspector.current?.focus({ preventScroll: true })
   }
 
-  function onImported(rule: RuleDetail, created: boolean) {
+  function onSaved(rule: RuleDetail, created: boolean) {
+    const kind = dialogMode?.kind
     setDialogMode(null)
     setQuery('')
     changeFilter('all')
     setSelected(rule.id)
     setDetail(rule)
     setDetailError('')
-    setInspectorTab('validation')
+    setInspectorTab(kind === 'edit' ? 'history' : 'validation')
     setRefresh(current => current + 1)
-    setAnnouncement(created ? 'Rule imported and recorded.' : 'This filename and content are already in your library.')
+    if (kind === 'edit') setAnnouncement('Revision ' + rule.revision.number + (created ? ' saved.' : ' is already saved.'))
+    else if (kind === 'create') setAnnouncement(created ? 'Rule created.' : 'This rule was already saved.')
+    else setAnnouncement(created ? 'Rule imported and recorded.' : 'This source is already imported. Showing its latest revision.')
     window.clearTimeout(bannerTimer.current)
     bannerTimer.current = window.setTimeout(() => setAnnouncement(''), 4800)
   }
@@ -129,7 +141,7 @@ export function App() {
         <div className="nav-caption">Workspace</div>
         <nav>
           <a href="#library" className="nav-item current" aria-current="page"><Database size={17} /> Rule library</a>
-          <button type="button" className="nav-item" onClick={() => setDialogMode('import')}><FileUp size={17} /> Import a rule</button>
+          <button type="button" className="nav-item" onClick={() => setDialogMode({ kind: 'import' })}><FileUp size={17} /> Import a rule</button>
           <button type="button" className="nav-item" onClick={openProfile}><Fingerprint size={17} /> Validation profile</button>
         </nav>
       </div>
@@ -150,11 +162,16 @@ export function App() {
           <div>
             <div className="section-icon"><Database size={23} strokeWidth={1.8}/></div>
             <h1 id="library-title">Rule library</h1>
-            <p>Import Sigma rules, check their structure, and keep the evidence behind each result.</p>
+            <p>Create and import Sigma rules, validate their YAML, and trace every saved revision.</p>
           </div>
-          <button type="button" className="button primary intro-action" onClick={() => setDialogMode('import')}>
-            <FileUp size={17} /> Import rule
-          </button>
+          <div className="intro-actions">
+            <button type="button" className="button secondary intro-action" onClick={() => setDialogMode({ kind: 'import' })}>
+              <FileUp size={17} /> Import rule
+            </button>
+            <button type="button" className="button primary intro-action" onClick={() => setDialogMode({ kind: 'create' })}>
+              <FilePlus2 size={17} /> New rule
+            </button>
+          </div>
         </section>
 
         <section className="overview" aria-label="Library status">
@@ -165,9 +182,9 @@ export function App() {
         </section>
 
         <div className="workbench" id="library">
-          <section className="panel collection" aria-labelledby="imported-heading">
+          <section className="panel collection" aria-labelledby="rules-heading">
             <div className="panel-heading">
-              <h2 id="imported-heading">Imported rules</h2>
+              <h2 id="rules-heading">Rules</h2>
               <span className="counter" aria-label={page ? page.matches + ' matching rules' : undefined}>{page?.matches ?? '—'}</span>
             </div>
             <div className="collection-toolbar">
@@ -185,7 +202,7 @@ export function App() {
             </div>
             <div className="table-wrap" aria-busy={loading}>
               <table>
-                <thead><tr><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Imported</th></tr></thead>
+                <thead><tr><th scope="col">Rule</th><th scope="col">Outcome</th><th scope="col">Updated</th></tr></thead>
                 <tbody>
                   {records.map(rule => <tr key={rule.id} className={selected === rule.id ? 'selected' : ''}
                     onClick={() => inspect(rule)}>
@@ -196,7 +213,7 @@ export function App() {
                       </button>
                     </td>
                     <td><OutcomeBadge status={rule.validation.status} /></td>
-                    <td className="date">{formatter.format(new Date(rule.imported_at))}</td>
+                    <td className="date">{formatter.format(new Date(rule.revision.saved_at))}</td>
                   </tr>)}
                 </tbody>
               </table>
@@ -212,10 +229,10 @@ export function App() {
                   <div className="art-check"><Check size={15} strokeWidth={2.5}/></div>
                 </div>
                 <h3>Bring in your first rule</h3>
-                <p>Choose a Sigma YAML file or paste a rule to see its validation results here.</p>
+                <p>Start writing a detection or bring in a Sigma YAML file.</p>
                 <div className="empty-actions">
-                  <button type="button" className="button secondary" onClick={() => setDialogMode('import')}><FileUp size={15}/> Import a rule</button>
-                  <button type="button" className="button text" onClick={() => setDialogMode('sample')}>Try a sample <ArrowRight size={14}/></button>
+                  <button type="button" className="button secondary" onClick={() => setDialogMode({ kind: 'create' })}><FilePlus2 size={15}/> Create a rule</button>
+                  <button type="button" className="button text" onClick={() => setDialogMode({ kind: 'sample' })}>Try a sample <ArrowRight size={14}/></button>
                 </div>
               </div>)}
             </div>
@@ -235,21 +252,34 @@ export function App() {
             aria-label={selected ? 'Rule details' : 'Validation profile'}>
             {selected ? <>
               <header className="panel-heading detail-heading">
-                <div><span className="eyebrow">Import record</span><h2>{detailShown?.validation.title || detailShown?.filename || 'Rule details'}</h2></div>
+                <div><span className="eyebrow">{detailShown?.origin === 'imported' ? 'Imported rule' : 'Rule record'}</span><h2>{detailShown?.validation.title || detailShown?.filename || 'Rule details'}</h2></div>
                 <button className="icon-button" type="button" aria-label="Close rule details" onClick={() => setSelected(undefined)}><X size={17}/></button>
               </header>
               {detailError && <div role="alert" className="alert inspector-alert">{detailError}</div>}
               {!detailShown && !detailError && <p className="inspector-message" role="status">Loading rule details…</p>}
               {detailShown && <>
                 <div className="inspector-meta">
-                  <OutcomeBadge status={detailShown.validation.status} />
+                  <div className="inspector-version"><OutcomeBadge status={detailShown.validation.status} />
+                    <span>Revision {detailShown.revision.number}</span>
+                  </div>
                   <p>{detailShown.filename}</p>
+                  <div className="inspector-actions">
+                    <button type="button" className="button secondary" onClick={() => setDialogMode({ kind: 'edit', rule: detailShown })}>
+                      <Pencil size={14}/> Edit YAML
+                    </button>
+                    {detailShown.revision.number > 1 && <button type="button" className="button secondary"
+                      onClick={() => setDialogMode({ kind: 'compare', rule: detailShown, before: detailShown.revision.number - 1 })}>
+                      <GitCompareArrows size={14}/> Compare revisions
+                    </button>}
+                  </div>
                 </div>
                 <div className="inspector-tabs" role="group" aria-label="Rule detail view">
                   <button type="button" aria-pressed={inspectorTab === 'validation'}
                     onClick={() => setInspectorTab('validation')}>Validation</button>
                   <button type="button" aria-pressed={inspectorTab === 'source'}
                     onClick={() => setInspectorTab('source')}>YAML source</button>
+                  <button type="button" aria-pressed={inspectorTab === 'history'}
+                    onClick={() => setInspectorTab('history')}>History</button>
                 </div>
                 {inspectorTab === 'validation' ? <div className="inspector-main">
                   <ValidationStages result={detailShown.validation} />
@@ -260,11 +290,14 @@ export function App() {
                     {detailShown.validation.sigma_id && <div><dt>Sigma ID</dt><dd>{detailShown.validation.sigma_id}</dd></div>}
                     <div><dt>Source SHA-256</dt><dd>{detailShown.sha256}</dd></div>
                   </dl>
-                </div> : <div className="inspector-main">
+                </div> : inspectorTab === 'source' ? <div className="inspector-main">
                   <button className="button secondary download" type="button" onClick={() => downloadRule(detailShown)}>
                     <ArrowDownToLine size={15}/> Download YAML
                   </button>
                   <pre className="code"><code>{detailShown.yaml}</code></pre>
+                </div> : <div className="inspector-main">
+                  <RuleHistory key={detailShown.revision.id} rule={detailShown}
+                    onCompare={before => setDialogMode({ kind: 'compare', rule: detailShown, before })} />
                 </div>}
               </>}
             </> : <>
@@ -286,7 +319,12 @@ export function App() {
     {announcement && <div role="status" className="toast"><span><Check size={17}/></span>{announcement}
       <button type="button" className="icon-button" aria-label="Dismiss message" onClick={() => setAnnouncement('')}><X size={16}/></button>
     </div>}
-    {dialogMode && <ImportDialog sample={dialogMode === 'sample'} onClose={() => setDialogMode(null)} onImported={onImported}/>}
+    {dialogMode && <Suspense fallback={<div className="toast" role="status"><LoaderCircle className="spin" size={16}/> Loading Studio…</div>}>
+      {dialogMode.kind === 'compare' ? <RevisionCompareDialog rule={dialogMode.rule} initialBefore={dialogMode.before}
+        onClose={() => setDialogMode(null)} />
+        : <RuleEditorDialog mode={dialogMode} onClose={() => setDialogMode(null)} onSaved={onSaved}
+          onConflict={() => setRefresh(current => current + 1)} />}
+    </Suspense>}
   </div>
 }
 

@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Rule Engineering Studio
+
+- Added create and edit flows with syntax highlighting and validation before saving.
+- Migrated local imports to stable rule identities and immutable revisions. Added revision history and side-by-side source comparison.
+- Verified upstream imports, latest revision search, stale-save handling and workspace migration. Recorded ADR-008 and the current Studio API contracts.
+
 ## 2026-12-11 · First application slice
 
 - Added FastAPI, React, versioned SQLite initialization, pinned dependencies and reproducible local startup.
