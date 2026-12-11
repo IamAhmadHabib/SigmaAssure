@@ -9,6 +9,14 @@ tags:
 
 # Session Handover
 
+## 2026-12-11 · M01 profile v4
+
+**Current implementation.** The static profile is `windows-process-creation-v4` and adds `base64offset|contains` and `fieldref` through the existing parser and eligibility pipeline. Versioned assessments and original revisions remain available. See [the validator](../../backend/validation.py), [the profile identifier](../../backend/models.py), ADR-020 and [[Functional Requirements]].
+
+**Verified.** Chrome 153 reimported all 1,193 files from SigmaHQ commit `97a340da810a1dc0a0f937caf462c912a9923528` in a disposable v3 library copy. All 1,193 passed with zero failed and zero outside profile. All five previous exclusions were promoted and original hashes and revision UUIDs matched the v3 report. Both regular previews now serve v4 and preserve their original revisions and earlier assessments. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
+
+**Pending.** Retain separate v1 through v4 corpus reports. Verify M02 and M09 semantics with pinned event inputs and a mapping. Checkout identity and matcher load inventory remain in [[Pending Tasks]].
+
 ## 2026-12-11 · M01 profile v3
 
 **Current implementation.** The static profile is `windows-process-creation-v3` and accepts the exact chains `contains|windash`, `re` and `re|i`. Versioned assessment rows preserve validated source and prior findings. Source changes are in [the eligibility validator](../../backend/validation.py) and [the profile identifier](../../backend/models.py). See ADR-019 and [[Functional Requirements]].

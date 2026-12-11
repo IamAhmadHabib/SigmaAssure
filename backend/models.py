@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_YAML_BYTES = 64 * 1024
 CORPUS_BATCH_SIZE = 24
-PROFILE_VERSION = "windows-process-creation-v3"
+PROFILE_VERSION = "windows-process-creation-v4"
 
 
 class Outcome(StrEnum):

@@ -9,6 +9,11 @@ tags:
 
 # Changelog
 
+## 2026-12-11 · Windows process-creation profile v4
+
+- Added `base64offset|contains` and `fieldref` to M01 static eligibility.
+- Verified that all 1,193 files in the pinned process-creation folder passed the Chrome reimport. Recorded ADR-020 and updated the reproduction steps in [[Feature Map and Manual Test Guide]].
+
 ## 2026-12-11 · Windows process-creation profile v3
 
 - Added `contains|windash`, `re` and `re|i` to the M01 static profile. The saved and current validation distinction from ADR-017 applies to v3.

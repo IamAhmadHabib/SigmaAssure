@@ -9,6 +9,11 @@ tags:
 
 # Progress Log
 
+## 2026-12-11 · M01 profile v4
+
+- Added `base64offset|contains` and `fieldref` to the static profile under ADR-020.
+- Reimported the pinned folder in Chrome. All 1,193 files passed and kept their original rule and revision UUIDs. See [[Test Cases]].
+
 ## 2026-12-11 · M01 profile v3
 
 - Added `contains|windash`, `re` and `re|i` to static eligibility under ADR-019.

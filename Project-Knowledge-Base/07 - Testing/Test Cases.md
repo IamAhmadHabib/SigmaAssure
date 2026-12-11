@@ -126,3 +126,16 @@ The same-corpus report comparison matched all 1,193 paths, hashes, rule UUIDs an
 All 1,193 relative paths, source SHA-256 values, rule UUIDs and revision UUIDs matched across exports. Of the 123 rules promoted, 80 required only `contains|windash`, 41 required only regex, and two required both. The five remaining files have four `base64offset|contains` and one `fieldref` diagnostics. [Profile regression tests](../../backend/tests/test_profile_upgrade.py) covered admitted and excluded chains, malformed regex, saved validation and reimport identity. These are static eligibility results. See [[Feature Map and Manual Test Guide]] and [[Pending Tasks]].
 
 All 36 backend tests, the production build and 10 vault tests passed. Backup comparisons across the two regular preview restarts preserved the rule, revision, provenance and v2 assessment tables. The port 8766 preview still had 1,193 active rules and displayed 1,188 eligible and five needing attention in Chrome. Port 8000 continued to serve its five active rules.
+
+## M01 v4 reimport
+
+**2026-12-11 · FR-01.3 and ADR-020.** Chrome 153 reimported all 1,193 files from the [same pinned SigmaHQ Windows process-creation subtree](https://github.com/SigmaHQ/sigma/tree/97a340da810a1dc0a0f937caf462c912a9923528/rules/windows/process_creation) using a disposable copy of the v3 QA database. All 50 requests succeeded. The import reached 100%, showed an empty **Outside profile** filter and exported `official-profile-v4.json`. Chrome reported zero errors.
+
+| Profile | Passed | Outside profile | Failed |
+| --- | ---: | ---: | ---: |
+| `windows-process-creation-v3` | 1,188 | 5 | 0 |
+| `windows-process-creation-v4` | 1,193 | 0 | 0 |
+
+The four files using `base64offset|contains` and the one using `fieldref` all moved from excluded to eligible. Studio showed their selector keys in Conditions and retained the validation recorded at save. All 1,193 paths, SHA-256 values, rule UUIDs and revision UUIDs matched the v3 report. The exported v4 report SHA-256 is `f07ea47a7396fceb1d2e7e082ed0c6a2890b0b1c63e801b7f4adf50c131cab6a`. The [profile regression tests](../../backend/tests/test_profile_upgrade.py) cover the exact new chains, invalid wildcard input, excluded neighbors and history preservation. These results measure static eligibility for the pinned folder. See [[Feature Map and Manual Test Guide]] and [[Pending Tasks]].
+
+All 36 backend tests, the production build and 10 vault tests passed. The two preview restarts preserved saved rules, revisions, source provenance and earlier assessments against their backups. The port 8766 preview had 1,194 active rules of its own and all passed v4. Port 8000 kept its five eligible rules.

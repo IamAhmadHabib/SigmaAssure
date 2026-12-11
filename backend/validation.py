@@ -12,6 +12,7 @@ CONTAINS_ALL = ("contains", "all")
 PROFILE_MODIFIERS = frozenset({
     (), ("contains",), ("startswith",), ("endswith",), CONTAINS_ALL,
     ("contains", "windash"), ("re",), ("re", "i"),
+    ("base64offset", "contains"), ("fieldref",),
 })
 MAX_YAML_DEPTH = 24
 MAX_YAML_EVENTS = 4096

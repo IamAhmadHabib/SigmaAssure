@@ -98,3 +98,7 @@ ADR-013 updates the initial theme and palette.
 ## ADR-019 Extend M01 eligibility to windash and regex
 
 **2026-12-11 · Implemented at the user's request.** Set the active static profile to `windows-process-creation-v3` and add the exact chains `contains|windash`, `re` and `re|i`. Keep pinned pySigma as the syntax and modifier validator. The versioned assessments from ADR-017 let stored revisions receive v3 feedback with their provenance and validation at save intact. `base64offset|contains` and `fieldref` remain outside this profile. Event matching and formal interpretation of the new chains require verification under M02 and M09. See [[Test Cases]], [[Functional Requirements]] and [[References]].
+
+## ADR-020 Extend M01 eligibility to Base64 substrings and field references
+
+**2026-12-11 · Implemented at the user's request.** Set the active static profile to `windows-process-creation-v4` and admit the exact `base64offset|contains` and `fieldref` chains. Use pySigma to validate modifier inputs and retain the source expression in Conditions. Reuse versioned assessment rows from ADR-017 so earlier evidence and source identities stay available. M02 and M09 still require results for controlled event inputs and a pinned mapping. See [[Test Cases]], [[Functional Requirements]] and [[References]].

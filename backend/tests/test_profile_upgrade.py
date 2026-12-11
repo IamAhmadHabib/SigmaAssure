@@ -27,6 +27,8 @@ class ProfileUpgradeTests(unittest.TestCase):
             example("CommandLine|contains|windash: ' -summary'"),
             example("CommandLine|re: '^inventory [0-9]+$'"),
             example("CommandLine|re|i: ['^inventory$', 'summary$']"),
+            example("CommandLine|base64offset|contains: inventory"),
+            example("User|fieldref: ParentUser"),
         ):
             validation = validate_rule(source)
             self.assertEqual((validation.status, validation.profile_version), (Outcome.ELIGIBLE, PROFILE_VERSION))
@@ -43,14 +45,23 @@ class ProfileUpgradeTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertNotEqual(validate_rule(example(field)).status, Outcome.ELIGIBLE)
 
-    def test_regex_parse_errors_stay_distinct_from_excluded_modifier_chains(self):
-        for field in ("CommandLine|re: '[inventory'", "CommandLine|re|i: '[inventory'"):
+    def test_parser_errors_stay_distinct_from_excluded_modifier_chains(self):
+        for field in (
+            "CommandLine|re: '[inventory'",
+            "CommandLine|re|i: '[inventory'",
+            "CommandLine|base64offset|contains: 'invent*'",
+            "User|fieldref: 'Parent*'",
+        ):
             with self.subTest(field=field):
                 validation = validate_rule(example(field))
                 self.assertEqual(validation.status, Outcome.INVALID)
                 self.assertEqual(validation.diagnostics[0].code, "sigma_parse")
 
-        for field in ("CommandLine|base64offset|contains: inventory", "CommandLine|fieldref: ParentCommandLine"):
+        for field in (
+            "CommandLine|base64offset: inventory",
+            "CommandLine|base64|contains: inventory",
+            "User|cased|fieldref: ParentUser",
+        ):
             with self.subTest(field=field):
                 validation = validate_rule(example(field))
                 self.assertEqual(validation.sigma_check, Check.PASS)
@@ -65,14 +76,16 @@ class ProfileUpgradeTests(unittest.TestCase):
             "    ParentImage: null\n"
             "    ParentCommandLine|contains|windash: ' -summary'\n"
             "    Image|re: '^inventory[0-9]+$'\n"
-            "    Description|re|i: '^inventory summary$'"
+            "    Description|re|i: '^inventory summary$'\n"
+            "    CommandLine|base64offset|contains: inventory\n"
+            "    User|fieldref: ParentUser"
         ))
         saved = Validation(
             status=Outcome.EXCLUDED, yaml_check=Check.PASS, sigma_check=Check.PASS, profile_check=Check.UNSUPPORTED,
             profile_version="windows-process-creation-v1", title="Lab Inventory From Downloads",
             diagnostics=[Diagnostic(code="modifier", message="Outside legacy profile")],
         )
-        previous = saved.model_copy(update={"profile_version": "windows-process-creation-v2"})
+        previous = saved.model_copy(update={"profile_version": "windows-process-creation-v3"})
         rule_id, saved_at = str(uuid4()), now()
         digest = source_hash(payload)
         with closing(sqlite3.connect(database)) as connection, connection:
@@ -109,6 +122,8 @@ class ProfileUpgradeTests(unittest.TestCase):
                     "ParentCommandLine|contains|windash": " -summary",
                     "Image|re": "^inventory[0-9]+$",
                     "Description|re|i": "^inventory summary$",
+                    "CommandLine|base64offset|contains": "inventory",
+                    "User|fieldref": "ParentUser",
                 }])
                 retry = client.post("/api/rules/import-folder", json={"files": {payload.filename: payload.yaml}}).json()
                 item = retry["items"][0]

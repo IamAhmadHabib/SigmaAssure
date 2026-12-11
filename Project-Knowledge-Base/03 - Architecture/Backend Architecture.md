@@ -19,7 +19,7 @@ The [FastAPI entry point](../../backend/main.py) handles bounded JSON requests, 
 
 [Corpus intake](../../backend/corpus.py) applies the same YAML, pySigma and profile checks to each uploaded source. It handles individual failures with structured diagnostics and extracts the reported Sigma ID, status, log source and tags from parsed YAML when available. Rules and folder provenance are committed together in bounded batches. The backend receives text and folder-relative labels, so opening the local directory occurs in the browser. See [[Database Design]] and [[API Architecture]].
 
-The v3 profile admits the exact chains `contains|windash`, `re` and `re|i`. The pinned pySigma parser checks those modifiers and rejects malformed regex before eligibility is assessed. V2 shapes such as `contains|all` with at least two strings and scalar `null` on an unmodified field are still accepted. Conditions preserve the source selector key and value. The profile version identifies static intake checks. Formal IR and matcher execution require independent verification. See [[Functional Requirements]] and [[Test Cases]].
+The v4 profile adds the exact `base64offset|contains` and `fieldref` chains. The pinned pySigma parser checks modifier syntax and types, including rejecting wildcard input for those two modifiers, before profile screening. The existing `contains|all`, scalar `null`, windash and regex support carries forward. Conditions preserve the source selector key and value. The profile version identifies static intake checks. Formal IR and matcher execution require independent verification. See [[Functional Requirements]] and [[Test Cases]].
 
 ## Implemented Studio writes
 
