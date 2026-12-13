@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - modules
@@ -31,6 +31,8 @@ The [[Rule Engineering Studio]] uses M01, M02, M09, M10 and M11. [[AI Integratio
 M01 verifies the pinned local SigmaHQ process-creation tree and reports static and Chainsaw load outcomes separately. M10 stores paths, commit proof, versioned eligibility and matcher evidence on immutable revisions. M11 shows progress, filterable results, original revision links and structured export. See [[Functional Requirements]], [[API Architecture]] and [[Test Cases]].
 
 M02 compares exact saved revisions offline using the shared Windows process-creation domain. It tests individual satisfiability before shared or exclusive regions, verifies abstract models independently and persists results or explicit uncertainty. All five M02 requirements passed the 36-fixture acceptance set. See [[Feature Map and Manual Test Guide]] and ADR-023 in [[Architecture Decision Records]].
+
+M03 runs a controlled Windows 10 guest from the `clean-baseline` VMware snapshot. It checks the prerequisites, executes one command, then exports and hashes the original Sysmon EVTX before rollback. Two successive runs started clean. Cancellation, manifest allowlisting and the M05 oracle step remain open. See [[Windows Lab Controller]] and ADR-025.
 
 M09 and M10 provide [[Offline Detection Runs]]. One pinned matcher scans a shared JSON input against one saved revision or both versions in a pair. The resulting matches, skips, failures, evidence download and immutable inputs are available through M11. Captured-event attribution and controlled experiment evidence remain open. See [[Current Project State]] and [[Test Cases]].
 

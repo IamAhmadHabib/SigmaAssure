@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,16 @@ tags:
 ---
 
 # Session Handover
+
+## 2026-12-13 · M03 first repeatable guest run
+
+**Current implementation.** The host runs [run-m03.ps1](../../lab/m03/run-m03.ps1) against the VMware Windows 10 guest. Each run reverts to `clean-baseline`, checks the prerequisites and runs one command with a run ID and timeout. It exports and hashes the original Sysmon EVTX before rollback and writes `run.json`. See [[Windows Lab Controller]] and ADR-025 in [[Architecture Decision Records]].
+
+**Changed paths.** [Controller](../../lab/m03/run-m03.ps1), [guest runner](../../lab/m03/guest-runner.ps1), [setup scripts](../../lab/m03/setup/1-guest-setup.ps1), [guest record](../../lab/m03/records/lab-config.json), [pinned Sysmon config](../../lab/m03/records/sysmonconfig.xml) and `.gitattributes`.
+
+**Verified.** `RUN-20261213-010858-2c473e` and `RUN-20261213-011023-ae0240` completed with all preflight checks passing. Each EVTX contains the test's Event ID 1 with its PID, and its hash matched in the guest and on the host. Run 2 found no artifact from run 1. Four earlier `INFRA_ERROR` runs show failures are recorded and rolled back. Run evidence is local under `C:\SigmaAssure\runs`. See [[Test Cases]].
+
+**Resume.** M04 can attribute the two EVTX files from the recorded window and root PID. Agree the M05 manifest and verify step, then test cancellation and manifest allowlisting. The baseline estimate is 35.0%, or 31.3% across 67 requirements. See [[Pending Tasks]] and [[Current Project State]].
 
 ## 2026-12-12 · M09 and M10 offline detection
 

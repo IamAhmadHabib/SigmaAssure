@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - project-memory
@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**As of 2026-12-12.** The workspace has source-backed Overview charts, a filterable Library and a rule authoring and review Studio. Detection runs execute saved revisions on a shared Sysmon JSON artifact and retain the evidence. The approved experiment milestones for attributed telemetry, collateral analysis, model inference and benchmark evaluation remain pending.
+**As of 2026-12-13.** The workspace has source-backed Overview charts, a filterable Library and a rule authoring and review Studio. Detection runs execute saved revisions on a shared Sysmon JSON artifact and retain the evidence. The M03 controller produced two repeatable runs, each with an original Sysmon EVTX, on a clean VMware Windows guest. The approved experiment milestones for attributed telemetry, oracle checks, collateral analysis, model inference and benchmark evaluation remain pending.
 
 | Area | State | Evidence |
 | --- | --- | --- |
@@ -18,14 +18,15 @@ tags:
 | App source and tests | FastAPI and React support Overview charts, filtered views, stars and the rule review workspace. | [[Development Setup]], [[API Architecture]] and [[Test Cases]] |
 | M01 corpus intake | All five baseline requirements implemented and tested. Verified all 1,193 pinned files against the manifest and static profile v4. Chainsaw 2.16.5 loaded 1,105 exact revisions and rejected 88 with recorded reasons. | [[Functional Requirements]], [[Feature Map and Manual Test Guide]] and [[Test Cases]] |
 | M02 formal relationships | All five baseline requirements implemented offline. All 36 fixtures passed the initial acceptance run. The later full regression had two fixture timeouts, and the Base64 offset timeout reproduced on the previous commit. | [[Backend Architecture]], [[Known Issues]] and [[Test Cases]] |
+| M03 guest controller | 3 baseline requirements implemented and tested, 2 partial. Two clean runs from `clean-baseline` produced hashed EVTX exports. Cancellation, manifest allowlisting and the M05 verify step are pending. | [[Windows Lab Controller]] and [[Test Cases]] |
 | M09 offline matching | 2 baseline requirements implemented, 2 partial and 1 pending. Run pinned Chainsaw on one exact saved revision or compare two of the same rule. | [[Offline Detection Runs]] and [[Test Cases]] |
 | M10 evidence repository | All 5 baseline requirements partially covered. Schema 10 registers exact input bytes, versioned run evidence, pair lineage, export and interruption recovery. | [[Database Design]] and [[API Architecture]] |
 | Knowledge base and validator | Implemented locally | [[Documentation Governance]] and [[Progress Log]] |
 | GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |
-| Original live and formal experiments | Pending pilot | [[Testing Strategy]] |
-| Hardware and local model | Proposal 8 GB baseline and one 16 GB-class workstation observed. Actual inference and VM measurements pending. | [[AI Integration]] |
+| Original live and formal experiments | Guest pilot runs recorded. Oracle, attribution and detected baseline pending. | [[Testing Strategy]] and [[Windows Lab Controller]] |
+| Hardware and local model | Proposal 8 GB baseline and one 16 GB-class workstation observed. The M03 guest (2 vCPU, 4 GB) runs on the lab laptop under VMware. Inference measurements pending. | [[AI Integration]] and [[Windows Lab Controller]] |
 
-The baseline implementation estimate is **28.3%** across 60 functional requirements. Twelve are implemented, ten partial and 38 pending. Equal weighting and half credit for partials give 17 requirement-equivalents. Using the same numerator with all seven extension requirements included in the denominator gives a conservative **25.4%** across 67 requirements. See [[Feature Map and Manual Test Guide]].
+The baseline implementation estimate is **35.0%** across 60 functional requirements. Fifteen are implemented, twelve partial and 33 pending. Equal weighting and half credit for partials give 21 requirement-equivalents. Using the same numerator with all seven extension requirements included in the denominator gives a conservative **31.3%** across 67 requirements. See [[Feature Map and Manual Test Guide]].
 
 Start a resumed session at [[Session Handover]]. The app entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] for setup, build and test commands.
 

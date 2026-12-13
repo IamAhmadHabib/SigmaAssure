@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,13 @@ tags:
 ---
 
 # Progress Log
+
+## 2026-12-13 · M03 guest controller
+
+- Set up a Windows 10 Pro 22H2 VMware guest on a host-only network with Sysmon 15.30, a pinned SwiftOnSecurity config and the `clean-baseline` snapshot.
+- Added the host run controller and guest runner. They provide run IDs, preflight checks, timeouts, EVTX export before rollback and `run.json` records.
+- Two successive placeholder runs completed from a clean state with hashed EVTX exports. See [[Windows Lab Controller]], ADR-025 and [[Test Cases]].
+- Raised the requirement-based estimate to 35.0% of the baseline and 31.3% with the extensions in the denominator. See [[Current Project State]].
 
 ## 2026-12-12 · Offline detection runs
 

@@ -1,3 +1,6 @@
 backend/reference/sigmahq-windows-process-creation.json text eol=lf
 fixtures/matcher/*.json text eol=lf
 fixtures/matcher/*.yml text eol=lf
+
+lab/m03/records/sysmonconfig.xml -text
+lab/m03/**/*.ps1 text eol=crlf

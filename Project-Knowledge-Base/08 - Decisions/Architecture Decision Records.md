@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - decisions
@@ -128,3 +128,11 @@ Use Z3 4.15.4 to solve individual, shared and exclusive regions within a request
 **2026-12-12 · Implemented at the user's request.** Add a Detection runs workspace for one user-supplied Sysmon Process Create JSON artifact. Keep the Studio as the source and validation workspace with a link to run the active revision. Run each selected revision independently with the pinned executable and mapping. Require a completed scan and verify the input identity of each match before deriving the counts and comparison sets. Use the input hash, exact revision UUIDs and match row numbers to join evidence. Record capture attribution as unknown.
 
 Register immutable inputs and a client request UUID before invoking the matcher. Finalize the revision outcomes in a single transaction and recover an expired pending attempt as interrupted. Preserve schema 9 evidence and the ADR-011 decision on the retired instructor demo. Revisit the artifact contract when M04 delivers attributed captures and M09 adds collateral rules. See [[Offline Detection Runs]], [[Database Design]] and [[Test Cases]]. [Pinned Chainsaw source](https://github.com/WithSecureOpenSource/chainsaw/blob/v2.16.5/src/main.rs)
+
+## ADR-025 VMware Workstation guest operations for the M03 lab controller
+
+**2026-12-13 · Implemented by the M03 owner.** Use the existing VMware Workstation host with a Windows 10 Pro guest on a host-only network. Use the snapshot `clean-baseline` as the verified reset point. Drive every run from the host with `vmrun` guest operations as a local lab account. This selects the hypervisor and transport that KI-02 left open. Guest operations need no network path, so the guest stays isolated.
+
+Pass run parameters as copied files and run each phase from a generated `.cmd` wrapper. This avoids `vmrun` argument quoting faults, which were observed as `INFRA_ERROR` runs. Export the Sysmon channel in the guest before rollback, check its hash on both sides and record times in guest UTC. Keep the guest password DPAPI-encrypted on the host and keep run evidence local.
+
+Revisit the decision if the team moves the lab to another hypervisor, if the M05 oracle needs a different channel, or if a full-channel export proves too slow for M07 budgets. See [[Windows Lab Controller]] and [[Known Issues]].

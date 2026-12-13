@@ -1,0 +1,11 @@
+﻿{
+    "recorded_at":  "2026-12-13T00:28:25.5557719+05:00",
+    "guest_os":  "Windows 10 Pro",
+    "guest_version":  "22H2",
+    "guest_build":  "19045.6456",
+    "sysmon_version":  "15.30.0.0",
+    "sysmon_exe_sha256":  "1A5186D20F3AC172036AE67838DFD2368767EE2FF2BC551E9DFBB8EAFDAAB551",
+    "sysmon_config":  "SwiftOnSecurity sysmonconfig-export.xml",
+    "sysmon_config_sha256":  "055FEBC600E6D7448CDF3812307275912927A62B1F94D0D933B64B294BC87162",
+    "vmware_tools":  4
+}

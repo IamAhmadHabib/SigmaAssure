@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - development
@@ -70,6 +70,18 @@ Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -
 After updating the backend, restart the local Uvicorn process from the same checkout before verification. An older process can read the newly built frontend files while still serving its original routes. Verify the revision review route in the [same origin's OpenAPI schema](http://127.0.0.1:8000/openapi.json), then reload the app and open **Validation** for a saved rule in Chrome. Inspect the page's Network and Console panels. The restart can reuse the existing database.
 
 After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. Check that [local health](http://127.0.0.1:8000/api/health) reports `windows-process-creation-v4` before reloading. A large library may need a longer first startup for each profile version. Use a separate `SIGMAASSURE_DB` for reimport and whole-library deletion tests. See [[Test Cases]].
+
+## Run the M03 Windows lab
+
+The controlled guest runs under VMware Workstation. Follow the setup order in [[Windows Lab Controller]]. Run [the guest setup](../../lab/m03/setup/1-guest-setup.ps1) and [the lab account script](../../lab/m03/setup/2-guest-lab-user.ps1) inside the guest, switch to a host-only network and take the snapshot `clean-baseline`. Then save the guest password once on the host and run the controller.
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+lab/m03/save-guest-password.ps1
+lab/m03/run-m03.ps1
+```
+
+Set `SIGMAASSURE_VMX` or pass `-Vmx` when the `.vmx` file is outside the default VMware folder. Evidence is written to `C:\SigmaAssure\runs\<RUN_ID>\` and stays local.
 
 ## Planned application prerequisites
 
