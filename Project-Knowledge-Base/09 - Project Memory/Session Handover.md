@@ -9,9 +9,15 @@ tags:
 
 # Session Handover
 
-## 2026-12-14 · SDS 1.2 for supervisor review
+## 2026-12-14 · Private report copies
 
-Use `Reports/SigmaAssure Final SDS v1.2.docx` and the matching local PDF. Both have 127 physical pages, including the cover and preliminary pages. The team’s saved Word edits were retained. The previous 158-page PDF and its separately edited Word source are unchanged. The report files stay local because the front matter identifies the students.
+The project owner requested these three Word documents in the private repository under `Reports/`. [Scope 1.1](<../../Reports/SigmaAssure Final Scope.docx>) and [SRS 1.3](<../../Reports/SigmaAssure Final SRS.docx>) match the existing root copies byte for byte. [SDS 1.2](<../../Reports/SigmaAssure Final SDS v1.2.docx>) is the latest saved Word file. SHA-256 prefixes in that order are `54bd861e6d869803`, `6beebce1752cf84c` and `189e2152f3fb0e08`. All three Word packages passed integrity checks.
+
+The saved SDS differs from the reviewed export text in two history dates. The 1.1 and 1.2 entries now read 12 and 13 December respectively. The prior PDF stays local. Before distributing a new PDF, export it from the shared Word copy and verify the dates. The checks below describe the earlier export. See [[Project Scope]], [[Pending Tasks]] and [[Known Issues]] for authority, review and retention.
+
+## 2026-12-14 · SDS 1.2 for supervisor review (earlier export)
+
+The initial 1.2 Word export and PDF each had 127 physical pages, including the cover and preliminary pages. The team’s saved Word edits were retained. The previous 158-page PDF and its separately edited Word source were unchanged.
 
 **Navigation.** The unsigned declaration and approval form are on i and ii. The 54 abbreviations are on vii and the use case index is on xiv. Sections 2.6–2.7 group the requirements on printed pages 23–32. The activity, class, sequence and state diagrams start on pages 40, 48, 51 and 60 respectively. Chapter 4 starts on 73 and Chapter 5 on 85. The direct comparison starts on 88 and the traceability matrix on 92.
 

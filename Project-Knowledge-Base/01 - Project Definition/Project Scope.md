@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-14
 tags:
   - sigmaassure
   - requirements
@@ -12,7 +12,7 @@ tags:
 
 The original [Scope v1.0](../../Baseline-Documents/SigmaAssure%20Scope%20v1.0.docx) and [SRS v1.2](../../Baseline-Documents/SigmaAssure%20SRS%20v1.2.docx) preserve the original baseline. The historical committee comment is in SRS v1.2. [Scope v1.1](../../SigmaAssure%20Final%20Scope.docx) and [SRS v1.3](../../SigmaAssure%20Final%20SRS.docx) document the team-approved extensions. Institutional approval of the extensions is pending.
 
-The Word files contain student identifiers. Keep institutional originals local. The private repository already tracks the two current Word files as of `ad82842`. The baseline copies remain local. See [[Known Issues]] for the discrepancy, [[Development Setup]] for full verification and [[Functional Requirements]] for the published requirement summary.
+The private repository contains the two current root copies from `ad82842`. On 14 December 2026 the owner requested a team set in `Reports/` comprising [Scope 1.1](<../../Reports/SigmaAssure Final Scope.docx>), [SRS 1.3](<../../Reports/SigmaAssure Final SRS.docx>) and [SDS 1.2](<../../Reports/SigmaAssure Final SDS v1.2.docx>). The first two match the root copies. The reports contain student identifiers. The historical baseline remains local. See [[Known Issues]] and [[Session Handover]].
 
 ## Boundaries
 

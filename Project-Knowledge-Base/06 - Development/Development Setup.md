@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-14
 tags:
   - sigmaassure
   - development
@@ -23,7 +23,7 @@ The validator uses the standard library. It checks frontmatter, WikiLinks, local
 python scripts/validate_knowledge_base.py --staged
 ```
 
-The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. Keep institutional originals local and out of scoped commits. The current two Word files were already added upstream despite the ignore patterns. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
+The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. The owner authorized the three current Word reports listed in [[Project Scope]] for `Reports/` on 14 December 2026. Keep other institutional originals local. The original root Scope and SRS remain in use for validation. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
 
 ```powershell
 python scripts/validate_knowledge_base.py --allow-missing-local-documents

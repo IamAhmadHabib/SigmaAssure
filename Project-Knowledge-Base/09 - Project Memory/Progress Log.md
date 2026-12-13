@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-14 · Private repository reports
+
+Checked the three current Word packages and compared the Scope and SRS copies with their tracked root versions. The SDS revision dates changed after PDF export. The private report set uses the latest Word copy and leaves the earlier PDF local. See [[Session Handover]].
+
 ## 2026-12-14 · Shorter SDS
 
 Prepared a separate 1.2 edition from the team's latest saved Word file. Preserved the single title page and earlier revision dates. Condensed the requirement tables and sequence explanations while keeping each diagram with its caption. The evaluation protocol, automated test evidence and full matrix remain in §§3.9 and 5.1–5.5. [[Session Handover]] records the layout and navigation checks. [[Test Cases]] documents the original software tests.

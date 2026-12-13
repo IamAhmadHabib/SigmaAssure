@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-14 · Team report set
+
+Added the owner-requested Scope 1.1, SRS 1.3 and SDS 1.2 Word files to `Reports/` in the private repository. Existing root documents and formal requirements are unchanged. [[Project Scope]] identifies the baseline and [[Session Handover]] records the file checks.
+
 ## 2026-12-14 · SDS 1.2
 
 Shortened the report by grouping requirements by module and quality category. Captions identify the shared business rules and the tables retain individual IDs. The sequence diagrams share pages in pairs and remain in §3.5.3. The abbreviations and table index each occupy one page. [[Session Handover]] records the current local files. Application behavior, approved requirements and recorded test results remain unchanged.

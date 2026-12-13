@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-14
 tags:
   - sigmaassure
   - project-memory
@@ -19,7 +19,7 @@ tags:
 | KI-05 | Open | Module ownership conflicts reconciled to newer SRS. Record team and supervisor confirmation. |
 | KI-06 | Resolved 2026-12-11 | Private GitHub repository connected and the first hosted validation passed on `acc560e`. See [[Development Setup]] for the run. |
 | KI-07 | Open | Institutional sign-off on Scope v1.1/SRS v1.3 extensions has not been recorded. The embedded similarity reports are historical. Obtain the current reports required for formal submission. |
-| KI-11 | Open | Separate upstream upload `ad82842` tracks the current Scope and SRS despite their ignore rules. The private copies matched the local originals byte for byte on 2026-12-13. The integration leaves both files unchanged. The repository owner should review retention before sharing access. See [[Project Scope]]. |
+| KI-11 | Open | The original upload `ad82842` placed Scope and SRS at the root. On 2026-12-14 the owner explicitly requested the three current Word reports under `Reports/` in the private repository. The root copies match the corresponding reports. Review access and retention of the student identifiers before sharing the repository more widely. See [[Project Scope]]. |
 | KI-08 | Historical | The earlier preview could serve a newer bundle with an older replay API on port 8766. This was verified and resolved at that milestone. The replay routes were retired under ADR-011. See [[Test Cases]] and [[Development Setup]]. |
 | KI-09 | Open | M02 Base64 offset and Unicode windash hit the 4,000 ms fixture budget on the unchanged merge and after integration. One later run also timed out on contains-all. Each resolved as expected in a separate 20 s diagnostic. The 13 December SDS run passed all 58 methods at the original budget. Keep the earlier evidence and investigate timing variability. See [[Test Cases]]. |
 
