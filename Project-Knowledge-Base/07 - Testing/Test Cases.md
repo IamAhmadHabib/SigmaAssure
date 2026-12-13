@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-13
+last-updated: 2026-12-14
 tags:
   - sigmaassure
   - testing
@@ -9,9 +9,9 @@ tags:
 
 # Test Cases
 
-## 2026-12-13 · SDS 1.0 verification carried forward to 1.1
+## 2026-12-13 · SDS 1.0 verification carried forward to 1.1 and 1.2
 
-Application snapshot `b426b1b` with SQLite schema 11. The references below use the 1.1 numbering. SDS 1.0 used Chapter 8 for the captures, Chapter 9 for testing and Appendix G for the evidence register. The same observations support both versions. See [[Testing Strategy]] for the scope of each comparison and [[Session Handover]] for the report location.
+Application snapshot `b426b1b` with SQLite schema 11. The figure and evidence references below apply to SDS 1.1 and 1.2. SDS 1.0 used Chapter 8 for the captures, Chapter 9 for testing and Appendix G for the evidence register. The same observations support all three versions. See [[Testing Strategy]] for the scope of each comparison and [[Session Handover]] for the report location.
 
 | Check | Expected behavior | Evidence observed |
 | --- | --- | --- |

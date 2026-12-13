@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-14
 tags:
   - sigmaassure
   - project-memory
@@ -9,7 +9,19 @@ tags:
 
 # Session Handover
 
-## 2026-12-13 · SDS 1.1 for supervisor review
+## 2026-12-14 · SDS 1.2 for supervisor review
+
+Use `Reports/SigmaAssure Final SDS v1.2.docx` and the matching local PDF. Both have 127 physical pages, including the cover and preliminary pages. The team’s saved Word edits were retained. The previous 158-page PDF and its separately edited Word source are unchanged. The report files stay local because the front matter identifies the students.
+
+**Navigation.** The unsigned declaration and approval form are on i and ii. The 54 abbreviations are on vii and the use case index is on xiv. Sections 2.6–2.7 group the requirements on printed pages 23–32. The activity, class, sequence and state diagrams start on pages 40, 48, 51 and 60 respectively. Chapter 4 starts on 73 and Chapter 5 on 85. The direct comparison starts on 88 and the traceability matrix on 92.
+
+**Verification.** The Word and PDF page counts agreed. All 100 requirement statements matched the SRS and all 100 matrix entries matched the saved report. The 72 figure captions shared pages with their images. All 14 screenshot digests and three evidence digests matched. Checked 301 Word page references, 138 PDF bookmarks and 650 internal PDF links, including 96 links between UC-01–UC-16 and their diagrams. There were no blank pages or missing destinations. Both delivered files matched the reviewed copies. SHA-256 prefixes are `a7f14dc8a1cba979` for Word and `66bcff1e43a03628` for PDF.
+
+**Vault checks.** All 43 notes passed validation with zero errors or warnings. All ten validator tests passed.
+
+**Next.** Refer to [[Testing Strategy]] and [[Test Cases]] for the existing observations at application snapshot `b426b1b`. This revision changed report presentation only. No new application tests, guest trials, signatures or submission were recorded. [[Pending Tasks]] covers supervisor review and confirmation of the progress calculation.
+
+## 2026-12-13 · SDS 1.1 (earlier review copy)
 
 Use the separate local review files `Reports/SigmaAssure Final SDS v1.1.docx` and `Reports/SigmaAssure Final SDS v1.1.pdf`. They preserve the team's saved edits and the original SRS formatting. The existing unversioned files remain untouched. Both versions stay local because the front matter identifies the students. The declaration on ii and the approval page on iii are unsigned. Review the wording, including the statement on assistance, before signing. No approval or submission was made.
 

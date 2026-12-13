@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-14
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,10 @@ tags:
 ---
 
 # Changelog
+
+## 2026-12-14 · SDS 1.2
+
+Shortened the report by grouping requirements by module and quality category. Captions identify the shared business rules and the tables retain individual IDs. The sequence diagrams share pages in pairs and remain in §3.5.3. The abbreviations and table index each occupy one page. [[Session Handover]] records the current local files. Application behavior, approved requirements and recorded test results remain unchanged.
 
 ## 2026-12-13 · SDS 1.1
 
