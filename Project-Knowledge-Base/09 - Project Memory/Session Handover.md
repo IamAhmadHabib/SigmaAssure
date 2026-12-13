@@ -9,11 +9,21 @@ tags:
 
 # Session Handover
 
-## 2026-12-13 SDS planning review
+## 2026-12-13 · SDS 1.0 for supervisor review
+
+The local reports are `Reports/SigmaAssure Final SDS.docx` and `Reports/SigmaAssure Final SDS.pdf`. They use the SRS cover, styles and numbering. Institutional copies remain local because the cover lists student identifiers. The earlier signature and similarity material belong to the SRS. No signature, portal submission or approval has been recorded for the SDS.
+
+**Report checks.** The 132-page Word export has 72 numbered figures. All 100 SRS statements matched the source and have unique traceability entries. The 16 activity and sequence pairs, 14 Chrome image digests, 231 page references, all corresponding PDF link targets and three verification file digests were checked. The report copies match the reviewed files byte for byte. The SHA-256 prefixes are `13d991bf1439cdaf` for Word and `1cabab8aea31b161` for PDF. The 43-note validator reported zero errors and warnings. All 10 validator tests passed.
+
+**Evidence.** Application snapshot `b426b1b`. [[Test Cases]] links both verification transcripts and the synthetic replay record in `Reports/Verification/`. All 58 backend methods passed in 26.308 seconds, and the offline controller checks passed. Keep KI-09 open for the earlier variable solver timeouts. Standalone Chainsaw reproduced the saved records and output hashes in six direct runs. The comparison at §9.2.2 is offline. Guest observations at `802db9a` remain owner-reported. No live discovery, cost or collateral comparison was measured. See [[Testing Strategy]].
+
+**Next.** Review the implementation accounting in §8.1 with the supervisor. The numerator includes 12 built items, three pilot items and half of 14 partial items. This is 22 of 60 or 36.7%. Counting the built and pilot items alone gives 15 of 60 or 25%. Verify demonstrable contributions, approval and portal requirements in [[Pending Tasks]]. The report introduces no change to the software or approved baseline.
+
+## 2026-12-13 SDS planning review (earlier session)
 
 The [nine-page report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) covers the five supplied documents and the anonymous SRS remarks. It is a planning draft. Start the final SDS from a separate copy of the SRS. Pages 2–5 map the structure, capabilities and 16 use cases. Pages 6–9 cover [[Testing Strategy]], sample traceability, contributions and release checks.
 
-The application snapshot is `b426b1b`. The saved offline comparison `38e78f36-3707-4959-b4a8-1bbfc5c4a986` matched rows 1 and 2 on revision 1 and row 1 on revision 2. It compares rule revisions on fixed events. The M12 live comparison remains a proposal. The prior backend run passed 57 of 58 methods with three timed-out subcases in one method. No application tests were rerun for the report.
+The application snapshot is `b426b1b`. The saved offline comparison `38e78f36-3707-4959-b4a8-1bbfc5c4a986` matched rows 1 and 2 on revision 1 and row 1 on revision 2. It compares rule revisions on fixed events. The M12 live comparison remains a proposal. The prior backend run passed 57 of 58 methods with three timed-out subcases in one method. No application tests were rerun during the planning review.
 
 Reviewed every Word-rendered page and checked 29 source targets locally. Vault validation covered 43 notes with zero errors or warnings. All 10 validator tests passed. The two guideline files and Eclipse sample belong in the local Reports folder. Institutional files and the local regression log may be absent from a fresh checkout. See [[Pending Tasks]] for the supervisor review and the remaining report work.
 

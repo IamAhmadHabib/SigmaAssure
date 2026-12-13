@@ -21,9 +21,9 @@ Use unit checks for Sigma profile handling, ruleset comparison semantics, the re
 
 Keep labels and metrics reconciled with saved records. List artifact hash, parameters, host/guest configuration and tool versions. [[Test Cases]] owns traceability. [[Progress Log]] and [[Current Project State]] own observed results. [[Research Notes]] explains the experimental controls.
 
-## Proposed SDS evaluation protocol
+## SDS evaluation protocol
 
-The SRS feedback asks what SigmaAssure adds to ordinary Sigma matching and how automated tests verify the claims. Pages 6–8 of the [SDS planning draft](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) outline the response. This proposal leaves formal requirements and test results unchanged.
+The SDS responds to the SRS feedback in §§7.5 and 9.1–9.4. The offline reference in §9.2.2 checks direct matcher agreement on a fixed event file. T11 in [[Test Cases]] links the reproducible reference record. The separate M12 comparison below holds a target revision fixed and requires independently verified live observations. The [SDS planning draft](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) records the earlier design review.
 
 - **Comparison.** UC-06 and BR-08 determine eligibility. Record plain Chainsaw on the unchanged approved procedure as the reference. Fix the rule revision, comparison set, mapping, matcher, environment and evidence checks for both conditions. Report original target hits before eligibility filtering. Measure accepted findings per evaluated eligible pair, added executions and time, and other rules firing on runs with complete comparison evidence. Count a shared initial run once. Repeated unchanged controls under the same cap can reveal variability. No live comparison outcome is available yet.
 - **Automation.** Map each applicable verification ID to the automated check, versioned input, expected result, observed result and run record. Keep offline matcher comparisons, synthetic upload tests, owner-reported guest runs and full live acceptance separate. Proposed M12 tests must check duplicate pair counting, exclusion reasons, unresolved outcomes and denominators. See [[Test Cases]] and KI-09 in [[Known Issues]].

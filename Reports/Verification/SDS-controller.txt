@@ -1,0 +1,1 @@
+PASS: PowerShell syntax, pinned XML, host and guest restrictions, preflight, marker and reset outcomes.

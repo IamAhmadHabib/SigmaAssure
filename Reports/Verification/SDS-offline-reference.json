@@ -1,0 +1,138 @@
+{
+  "title": "SigmaAssure SDS 1.0 / T11 / direct offline reference",
+  "checked": "2026-12-13",
+  "application_commit": "b426b1bdafdcc534fe76fda05b6b193604f3fa8d",
+  "fixture": "fixtures/matcher/sysmon-process-create.json",
+  "mapping": "fixtures/matcher/sysmon-process-create.yml",
+  "source_format": "Write the yaml value as UTF-8 bytes without a BOM or newline conversion. Verify the digest before use.",
+  "measurement": "Direct matcher process elapsed milliseconds from launch through captured output. One process per trial, revision 1 then 2. No guest, procedure change, comparison library, or estimate of live effectiveness.",
+  "check": "Each output document was matched to its complete input record. The row set and stdout digest must agree with the saved result for the same revision.",
+  "revisions": [
+    {
+      "role": "baseline",
+      "revision_id": "3000274f-aaf1-4b2a-92e9-54ec536e47b7",
+      "number": 1,
+      "sha256": "b278f1de511414ee86fc3717dd4d34f8565340c72be19c75438ad816c3063703",
+      "yaml": "title: QA Offline Inventory\nid: 8c94360f-96bf-4cc6-8123-bd380ee2b92c\nstatus: experimental\ndescription: Checks the harmless training inventory utility.\nauthor: SigmaAssure team\nlogsource:\n  product: windows\n  category: process_creation\ndetection:\n  executable:\n    Image|endswith: '\\LabInventory.exe'\n  downloads:\n    Image|contains: '\\Downloads\\'\n  condition: executable\nlevel: low\n",
+      "saved_rows": [
+        1,
+        2
+      ],
+      "saved_stdout_sha256": "07e179acc0cd603525dfd698603e8792826c9f9bae7cbac86889d777819c61a1"
+    },
+    {
+      "role": "candidate",
+      "revision_id": "8f49e97a-30d5-44b9-a7a7-4a2a8a468f62",
+      "number": 2,
+      "sha256": "260217eed599344d6ac37b229647d08a974987bce50ff8651b748af1bb73716f",
+      "yaml": "title: QA Offline Inventory\nid: 8c94360f-96bf-4cc6-8123-bd380ee2b92c\nstatus: experimental\ndescription: Checks the harmless training inventory utility.\nauthor: SigmaAssure team\nlogsource:\n  product: windows\n  category: process_creation\ndetection:\n  executable:\n    Image|endswith: '\\LabInventory.exe'\n  downloads:\n    Image|contains: '\\Downloads\\'\n  condition: executable and downloads\nlevel: low\n",
+      "saved_rows": [
+        1
+      ],
+      "saved_stdout_sha256": "5075d7ee7965fd19a4a254d61588d64b948ae58d496784e4dc0fc9ce8df0f5da"
+    }
+  ],
+  "run_id": "38e78f36-3707-4959-b4a8-1bbfc5c4a986",
+  "input_sha256": "8abbdf91543ec2ba92eb6580cbe10f1c0f8de8d3c303b79b039ed9fea7a47f77",
+  "matcher": {
+    "version": "2.16.5",
+    "binary_sha256": "d500ff7325ecb6a12ee8cf1e3717d232ba5a522ea0473a4931381b7efbff8ec6",
+    "mapping_sha256": "d0c96b607ad8c10a9806b70a64a3cbd8f39c262bd155669481c67e0b3886a3af",
+    "expected_mapping_sha256": "d0c96b607ad8c10a9806b70a64a3cbd8f39c262bd155669481c67e0b3886a3af"
+  },
+  "arguments": [
+    "--no-banner",
+    "--num-threads",
+    "1",
+    "hunt",
+    "events.json",
+    "--sigma",
+    "rule.yml",
+    "--mapping",
+    "mapping.yml",
+    "--json"
+  ],
+  "trials": [
+    {
+      "revision": "3000274f-aaf1-4b2a-92e9-54ec536e47b7",
+      "number": 1,
+      "rule_sha256": "b278f1de511414ee86fc3717dd4d34f8565340c72be19c75438ad816c3063703",
+      "trial": 1,
+      "elapsed_ms": 57.477,
+      "count": 2,
+      "sha256": "07e179acc0cd603525dfd698603e8792826c9f9bae7cbac86889d777819c61a1",
+      "observed_rows": [
+        1,
+        2
+      ],
+      "same_rows_and_output": true
+    },
+    {
+      "revision": "3000274f-aaf1-4b2a-92e9-54ec536e47b7",
+      "number": 1,
+      "rule_sha256": "b278f1de511414ee86fc3717dd4d34f8565340c72be19c75438ad816c3063703",
+      "trial": 2,
+      "elapsed_ms": 53.194,
+      "count": 2,
+      "sha256": "07e179acc0cd603525dfd698603e8792826c9f9bae7cbac86889d777819c61a1",
+      "observed_rows": [
+        1,
+        2
+      ],
+      "same_rows_and_output": true
+    },
+    {
+      "revision": "3000274f-aaf1-4b2a-92e9-54ec536e47b7",
+      "number": 1,
+      "rule_sha256": "b278f1de511414ee86fc3717dd4d34f8565340c72be19c75438ad816c3063703",
+      "trial": 3,
+      "elapsed_ms": 55.715,
+      "count": 2,
+      "sha256": "07e179acc0cd603525dfd698603e8792826c9f9bae7cbac86889d777819c61a1",
+      "observed_rows": [
+        1,
+        2
+      ],
+      "same_rows_and_output": true
+    },
+    {
+      "revision": "8f49e97a-30d5-44b9-a7a7-4a2a8a468f62",
+      "number": 2,
+      "rule_sha256": "260217eed599344d6ac37b229647d08a974987bce50ff8651b748af1bb73716f",
+      "trial": 1,
+      "elapsed_ms": 53.535,
+      "count": 1,
+      "sha256": "5075d7ee7965fd19a4a254d61588d64b948ae58d496784e4dc0fc9ce8df0f5da",
+      "observed_rows": [
+        1
+      ],
+      "same_rows_and_output": true
+    },
+    {
+      "revision": "8f49e97a-30d5-44b9-a7a7-4a2a8a468f62",
+      "number": 2,
+      "rule_sha256": "260217eed599344d6ac37b229647d08a974987bce50ff8651b748af1bb73716f",
+      "trial": 2,
+      "elapsed_ms": 46.481,
+      "count": 1,
+      "sha256": "5075d7ee7965fd19a4a254d61588d64b948ae58d496784e4dc0fc9ce8df0f5da",
+      "observed_rows": [
+        1
+      ],
+      "same_rows_and_output": true
+    },
+    {
+      "revision": "8f49e97a-30d5-44b9-a7a7-4a2a8a468f62",
+      "number": 2,
+      "rule_sha256": "260217eed599344d6ac37b229647d08a974987bce50ff8651b748af1bb73716f",
+      "trial": 3,
+      "elapsed_ms": 45.907,
+      "count": 1,
+      "sha256": "5075d7ee7965fd19a4a254d61588d64b948ae58d496784e4dc0fc9ce8df0f5da",
+      "observed_rows": [
+        1
+      ],
+      "same_rows_and_output": true
+    }
+  ]
+}

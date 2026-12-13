@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-13 · SDS 1.0
+
+Completed the design, implementation, testing and traceability chapters. Added the paired unchanged-procedure control and six measured offline comparisons in response to the SRS feedback. Added the synthetic reference and two test transcripts under `Reports/Verification/` with byte-preserving Git settings. The Word and PDF report copies remain local with the institutional materials. No application behavior or formal requirement changed. See [[Testing Strategy]] and [[Session Handover]].
+
 ## 2026-12-13 SDS planning draft
 
 Added a [report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) and proposed the unchanged Chainsaw comparison and automated verification register in [[Testing Strategy]]. Current software, formal requirements and historical test results are unchanged.
