@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - index
@@ -16,6 +16,7 @@ tags:
 - Current Word requirements and prior versions under **Baseline-Documents** are linked from [[Project Scope]].
 - Root **AGENTS.md**, **CLAUDE.md**, **GEMINI.md** and **.cursor/rules/sigmaassure.mdc** provide agent entry points. [[Documentation Governance]] explains their workflow.
 - **scripts/** contains the validator and its tests. **.github/workflows/knowledge-base.yml** configures hosted checks. [[Development Setup]] records the local commands.
+- **lab/m03/** contains the host-side guest run controller and lab setup. [[Windows Lab Controller]] owns its documentation.
 - **frontend/** contains Overview, the Rule Library and Rule Studio. [[Frontend Architecture]] links the implementation and [[Rule Engineering Studio]] describes authoring, duplication and review.
 
 ## Index
@@ -52,6 +53,7 @@ tags:
 - [[Module Overview]]
 - [[Offline Detection Runs]]
 - [[Rule Engineering Studio]]
+- [[Windows Lab Controller]]
 
 ## Security
 

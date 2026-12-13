@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,12 @@ tags:
 ---
 
 # Changelog
+
+## 2026-12-13 · M03 Windows lab controller
+
+- Added `lab/m03` with the VMware `vmrun` run controller, guest runner, setup scripts, guest configuration record and pinned Sysmon config.
+- Recorded ADR-025 for the hypervisor and guest transport, and added the owning note [[Windows Lab Controller]].
+- Updated M03 coverage, pending handoffs to M04 and M05, and the test evidence. See [[Session Handover]].
 
 ## 2026-12-12 · Detection runs and revision evidence
 

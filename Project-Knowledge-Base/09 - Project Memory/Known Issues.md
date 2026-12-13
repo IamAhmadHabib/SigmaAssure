@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - project-memory
@@ -11,8 +11,9 @@ tags:
 
 | ID | State | Issue and exit evidence |
 | --- | --- | --- |
-| KI-01 | Open | The guest and attributed EVTX acceptance baseline are pending. Record guest build, reset evidence and a successfully detected benign baseline. |
-| KI-02 | Open | Hypervisor, guest transfer method and attributed EVTX mapping selection remain pending. The JSON run records the pinned Chainsaw and JSON mapping. See [[Offline Detection Runs]]. |
+| KI-01 | Open | Guest build and reset evidence are recorded in [[Windows Lab Controller]]. An attributed EVTX and a successfully detected benign baseline are still pending. |
+| KI-02 | Open | Hypervisor and guest transfer method were selected 2026-12-13 under ADR-025 (VMware Workstation and `vmrun` guest operations). The attributed EVTX mapping remains pending. The JSON run records the pinned Chainsaw and JSON mapping. See [[Offline Detection Runs]]. |
+| KI-10 | Open | M03 accepts any `-TestCommand`, and its cancellation path is untested. Close when only approved M05 manifests run and a Ctrl+C run records `CANCELLED` with a verified rollback. See [[Windows Lab Controller]]. |
 | KI-03 | Open | 8 GB host feasibility, available disk, model peak memory and latency require measurement. |
 | KI-04 | Open | Selection bias and benign-case relevance require a curated labeling and exclusion ledger before evaluation. |
 | KI-05 | Open | Module ownership conflicts reconciled to newer SRS. Record team and supervisor confirmation. |

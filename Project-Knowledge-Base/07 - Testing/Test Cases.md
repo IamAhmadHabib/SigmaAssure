@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - testing
@@ -183,3 +183,16 @@ The production build and all 48 backend tests passed. Local Chrome evidence incl
 The [five backend detection-run tests](../../backend/tests/test_detection_runs.py) cover real Chainsaw matches, zero hits, parser rejection, reversed comparison, base64 upload and exact byte retrieval, mapping mismatch, missing executable, timeout, a mismatched output event, malformed inputs, idempotent retries and interrupted attempts. The frontend production build passed. The final backend suite passed 52 of 53 test methods. The existing M02 semantic test timed out on the Base64 offset and Unicode windash fixtures within its 4,000 ms per-fixture budget. Earlier runs timed out only on Base64 offset. A clean archive of pre-change commit `32f0265` reproduced the Base64 offset timeout. See KI-09 in [[Known Issues]].
 
 Schema 10 migration kept exact fingerprints for all eight prior tables on each preview and passed SQLite integrity and foreign key checks. Read-only Chrome verification showed the current detection routes with five active rules on 8000 and 1,203 on 8766. The QA uploads used an isolated database. All fixture runs keep their **Unattributed** flag. Attributed EVTX and formal VT-24 are tracked in [[Pending Tasks]].
+
+## M03 guest reset and repeatable run
+
+**2026-12-13 · VT-04 and FR-03.1, FR-03.4 and FR-03.5 verification.** The host ran [run-m03.ps1](../../lab/m03/run-m03.ps1) twice in sequence on VMware Workstation 26.0.0 against the Windows 10 Pro 19045.6456 guest. Both runs used snapshot `clean-baseline`, Sysmon 15.30 and config SHA-256 `055FEBC6…7162`. Placeholder command `placeholder-marker-v0` wrote the run ID to `C:\Lab\marker\run.txt`.
+
+| Run | Result |
+| --- | --- |
+| `RUN-20261213-010858-2c473e` | COMPLETED. 4 of 4 preflight checks passed, exit 0. `cmd.exe` PID 3340 appears as Sysmon Event ID 1 at 20:09:21.779 UTC. The EVTX SHA-256 `725CE4B6…A6A801` matched in the guest and on the host. Rollback OK. |
+| `RUN-20261213-011023-ae0240` | COMPLETED. 4 of 4 preflight checks passed, with no marker or run folder from the first run. Exit 0. `cmd.exe` PID 4372 appears as Event ID 1 at 20:10:44.648 UTC. EVTX SHA-256 `A18637CD…974468` matched. Rollback OK. |
+
+**Failure behavior.** Before the final controller version, four runs (`RUN-20261213-010036-476920`, `-010204-6d7063`, `-010357-7ebeb2` and `-010644-eead77`) ended as `INFRA_ERROR`. Each had a recorded reason and a successful rollback. The cause was `vmrun` argument quoting, fixed by the phase `.cmd` wrappers under ADR-025.
+
+**Not yet verified.** Cancellation with Ctrl+C, the `PREFLIGHT_FAILED` branch, timeout handling and allowlisted manifests. The run folders and EVTX files are local under `C:\SigmaAssure\runs`. See [[Windows Lab Controller]].

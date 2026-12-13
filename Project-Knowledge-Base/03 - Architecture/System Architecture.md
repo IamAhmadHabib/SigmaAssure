@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - architecture
@@ -15,7 +15,7 @@ tags:
 | React on loopback | Corpus, experiments, evidence, Studio and assessments | Typed local API. Display workflow, comparison evidence and explicit unresolved states. |
 | FastAPI host | Rule intake, formal profile, local draft adapter, replay orchestration, comparison and report services | pySigma and Z3 for admitted constructs. Chainsaw consumes pinned EVTX and rule inputs. Ollama receives a bounded prompt. |
 | SQLite and artifact directory | Immutable revisions and runs, snapshots, labels and artifact references | Preserve hashes and lineage. Resolve original event evidence on demand. |
-| Controlled Windows guest | Approved effects and attributed Sysmon telemetry | M03 reset and runner, M04 collection, M05 independent checks. Guest transport remains open. |
+| Controlled Windows guest | Approved effects and attributed Sysmon telemetry | M03 reset and runner, M04 collection, M05 independent checks. VMware `vmrun` guest operations from the host, under ADR-025. See [[Windows Lab Controller]]. |
 
 Manual edit or local draft → parse/profile check → immutable revision → evidence replay → review. An LLM draft enters through rule intake. The model receives no live worker, tool or deployment interface. Library and mapping comparisons reuse recorded EVTX. Sysmon comparisons pair separate, attributable recordings of the same benign reference activity. Existing benchmark consumers use the original evidence contract.
 

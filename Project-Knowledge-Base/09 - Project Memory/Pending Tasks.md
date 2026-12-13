@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - project-memory
@@ -12,7 +12,10 @@ tags:
 | Priority | Task | Lead and completion evidence |
 | --- | --- | --- |
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
-| P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. Link reset, effect and EVTX evidence, and confirm the matcher work with the team. |
+| P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. The M03 reset and EVTX runs are recorded in [[Windows Lab Controller]]. Next, link attribution and effect evidence and confirm the matcher work with the team. |
+| P0 | Agree the first M05 manifest and oracle step with M03 | M03 with M05. Run both approved benign cases twice from `clean-baseline` with a `verify` phase before export. |
+| P1 | Complete M03 cancellation and allowlisting | M03. Test Ctrl+C rollback and `PREFLIGHT_FAILED`, and accept only approved manifests (FR-03.2, FR-03.3, SEC-01). |
+| P1 | Attribute the M03 placeholder runs | M04. Filter each EVTX by the recorded guest-UTC window and root process ID, excluding controller helper processes. |
 | P1 | Extend the frozen offline event contract to attributed captures | M04/M09/M10. Carry the measured event set, source revision, mapping, reset and effect evidence together. See [[Offline Detection Runs]]. |
 | P1 | Verify additional matcher semantics for controlled captures | M09. Verify matching of admitted selectors against pinned benign EVTX and a recorded mapping. M01 already measured parser acceptance on the synthetic probe and reports the three Chainsaw modifier limitations. See [[Test Cases]]. |
 | P1 | Verify the pinned field map on the controlled benign Windows baseline | M11 with M04/M09. Record observed field availability separately from the static check delivered for VT-23. |
@@ -22,7 +25,7 @@ tags:
 | P1 | Pilot 3B and 7B local rule drafting and select a digest | M11 with M12. Record quantized model comparisons and VT-25. |
 | P2 | Freeze benchmark, run final comparisons and prepare independent reproduction package | All. Meet [[Objectives]] and publish measured outcomes. |
 
-Open design selections include lab transport, the attributed EVTX mapping, experiment schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
+ADR-025 selected the lab hypervisor and transport. Open design selections include the attributed EVTX mapping, experiment schemas, model digest and resource budgets. Move completed items into [[Progress Log]] with evidence and retain inactive ideas in [[Research Notes]]. See [[Implementation Roadmap]] and [[Known Issues]].
 
 The reference-led Light and Dark workspace is complete under ADR-021, with browser verification in [[Test Cases]].
 

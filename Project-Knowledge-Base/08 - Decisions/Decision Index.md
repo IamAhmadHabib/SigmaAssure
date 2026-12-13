@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - decisions
@@ -34,5 +34,6 @@ tags:
 | ADR-022 | Verify a pinned SigmaHQ snapshot and measure exact-revision Chainsaw loads | Implemented and tested for all five M01 requirements. |
 | ADR-023 | Compare saved revisions under a bounded offline string domain | Implemented and tested for all five M02 requirements. |
 | ADR-024 | Record exact-revision Chainsaw outcomes on uploaded Sysmon JSON | Implemented and tested as the offline M09 and M10 slice. |
+| ADR-025 | Run the controlled guest with VMware Workstation guest operations from a clean snapshot | Implemented and tested for two repeatable M03 runs. Cancellation and manifest allowlisting pending. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

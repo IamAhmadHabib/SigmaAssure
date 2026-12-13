@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - testing
@@ -19,7 +19,7 @@ The progress counts use the five baseline functional requirements for each modul
 | --- | --- | --- |
 | **M01 · Rule Corpus Loader and Eligibility Checker** | **5 implemented.** Pinned source verification, pySigma parsing, static profile screening, revision lookup and Chainsaw load inventory, and structured export. | Run [bulk import from SigmaHQ](#bulk-import-from-sigmahq) and [single-file imports and validation](#imports-and-validation). |
 | **M02 · Sigma IR and Formal Relationship Engine** | **5 implemented.** Typed predicates, Z3 classifications, empty and unresolved states, checked abstract witnesses, and independent evaluator agreement across 36 fixtures. | Run the [offline rule comparison](#offline-rule-comparison). |
-| **M03 · Windows Lab and Execution Controller** | **5 pending.** The product has no guest controller or reset and run records. | No current UI test. Acceptance needs a controlled benign run with recorded guest setup, cleanup and cancellation. |
+| **M03 · Windows Lab and Execution Controller** | **3 implemented, 2 partial.** The host-side controller provides FR-03.1, FR-03.4 and FR-03.5 for the VMware guest. Unapproved commands are not yet blocked (FR-03.2) and cancellation is untested (FR-03.3). | No UI. Run `lab/m03/run-m03.ps1` twice from the host and compare the two `run.json` records. See [[Windows Lab Controller]]. |
 | **M04 · Sysmon Telemetry and Run Attribution** | **5 pending.** Studio field review uses a static Sysmon reference under FR-EX.02. Event capture, attribution and EVTX storage are pending. | Check the reference paths in [field mapping and ATT&CK](#field-mapping-and-attck). Actual telemetry and attribution require recorded guest data. |
 | **M05 · Procedure Manifests and Behavioral Oracle Framework** | **5 pending.** Managed manifests and independent behavior checks remain planned. | No current UI test. Acceptance needs labeled benign examples with verified, missing and stale observations. |
 | **M06 · Mutation Operators and Dependency Model** | **5 pending.** The product has no candidate model or dependency engine. | No current UI test. |
