@@ -9,6 +9,8 @@ tags:
 
 # Current Project State
 
+**SDS planning, 13 December 2026.** The [report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) is ready for team review. The full submission and scoring basis await confirmation. The 36.7% estimate gives half credit for partial requirements. Counting only the 15 implemented items gives 25% of 60. See [[Session Handover]] and [[Testing Strategy]].
+
 **As of 2026-12-13.** The workspace has source-backed Overview charts, a filterable Library and a rule authoring and review Studio. Detection runs execute saved revisions on a shared Sysmon JSON artifact and retain the evidence. The M03 controller produced two repeatable runs, each with an original Sysmon EVTX, on a clean VMware Windows guest. The approved experiment milestones for attributed telemetry, oracle checks, collateral analysis, model inference and benchmark evaluation remain pending.
 
 | Area | State | Evidence |

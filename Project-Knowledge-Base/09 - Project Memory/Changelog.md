@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-13 SDS planning draft
+
+Added a [report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) and proposed the unchanged Chainsaw comparison and automated verification register in [[Testing Strategy]]. Current software, formal requirements and historical test results are unchanged.
+
 ## 2026-12-13 · M03 evidence integration
 
 - Restricted the original host and guest scripts to the fixed marker, pinned prerequisites and recorded rollback failures. See ADR-026 in [[Architecture Decision Records]].

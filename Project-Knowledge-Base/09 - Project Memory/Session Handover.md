@@ -9,6 +9,14 @@ tags:
 
 # Session Handover
 
+## 2026-12-13 SDS planning review
+
+The [nine-page report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) covers the five supplied documents and the anonymous SRS remarks. It is a planning draft. Start the final SDS from a separate copy of the SRS. Pages 2–5 map the structure, capabilities and 16 use cases. Pages 6–9 cover [[Testing Strategy]], sample traceability, contributions and release checks.
+
+The application snapshot is `b426b1b`. The saved offline comparison `38e78f36-3707-4959-b4a8-1bbfc5c4a986` matched rows 1 and 2 on revision 1 and row 1 on revision 2. It compares rule revisions on fixed events. The M12 live comparison remains a proposal. The prior backend run passed 57 of 58 methods with three timed-out subcases in one method. No application tests were rerun for the report.
+
+Reviewed every Word-rendered page and checked 29 source targets locally. Vault validation covered 43 notes with zero errors or warnings. All 10 validator tests passed. The two guideline files and Eclipse sample belong in the local Reports folder. Institutional files and the local regression log may be absent from a fresh checkout. See [[Pending Tasks]] for the supervisor review and the remaining report work.
+
 ## 2026-12-13 · M03 review and Lab runs integration
 
 **State.** PR #1 was already merged as `302e720`. [Host controller](../../lab/m03/run-m03.ps1), [checks](../../lab/m03/controller-checks.ps1) and [guest runner](../../lab/m03/guest-runner.ps1) now restrict the transport pilot to its fixed marker. [Lab intake](../../backend/lab_runs.py), [migration](../../backend/migrations/011_lab_runs.sql) and [workspace](../../frontend/src/LabRuns.tsx) implement **Lab runs**. Install the updated backend requirements and rebuild per [[Development Setup]]. No VMware access is required to inspect files.

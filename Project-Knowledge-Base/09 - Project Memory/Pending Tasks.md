@@ -11,6 +11,7 @@ tags:
 
 | Priority | Task | Lead and completion evidence |
 | --- | --- | --- |
+| P0 | Prepare the SDS using the [report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) | Team. Confirm progress scoring and demonstrable contributions with the supervisor. Complete the use case models and requirement-level RTM, include the two feedback responses and obtain review before submission. See [[Testing Strategy]]. |
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. The M03 reset and EVTX runs are recorded in [[Windows Lab Controller]]. Next, link attribution and effect evidence and confirm the matcher work with the team. |
 | P0 | Agree the first M05 manifest and oracle step with M03 | M03 with M05. Run both approved benign cases twice from `clean-baseline` with a `verify` phase before export. |
