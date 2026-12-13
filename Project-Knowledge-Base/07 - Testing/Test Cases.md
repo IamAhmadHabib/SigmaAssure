@@ -9,21 +9,21 @@ tags:
 
 # Test Cases
 
-## 2026-12-13 · SDS 1.0 verification
+## 2026-12-13 · SDS 1.0 verification carried forward to 1.1
 
-Application snapshot `b426b1b` with SQLite schema 11. See [[Testing Strategy]] for the scope of each comparison and [[Session Handover]] for the report location.
+Application snapshot `b426b1b` with SQLite schema 11. The references below use the 1.1 numbering. SDS 1.0 used Chapter 8 for the captures, Chapter 9 for testing and Appendix G for the evidence register. The same observations support both versions. See [[Testing Strategy]] for the scope of each comparison and [[Session Handover]] for the report location.
 
 | Check | Expected behavior | Evidence observed |
 | --- | --- | --- |
 | Backend regression | Discover and run the application tests on an isolated database | `python -B -m unittest discover -s backend/tests -v` passed 58 of 58 methods in 26.308 s. The earlier 57/58 and intermittent timeouts remain recorded under KI-09 in [[Known Issues]]. |
-| T01, Chrome mixed folder | One valid source, one unsupported platform and one malformed source produce distinct outcomes | A separate database recorded one pass, one outside profile and one failed item. The import indicator reached 100%. See Figure 8.3. |
-| T09, formal comparison | A severity-only edit leaves the supported predicate unchanged | The saved source diff showed high to low. Query `8f3ed07b` returned Equivalent for the two revisions with both exclusive regions empty. Figures 8.9 and 8.10. |
+| T01, Chrome mixed folder | One valid source, one unsupported platform and one malformed source produce distinct outcomes | A separate database recorded one pass, one outside profile and one failed item. The import indicator reached 100%. See Figure 4.3. |
+| T09, formal comparison | A severity-only edit leaves the supported predicate unchanged | The saved source diff showed high to low. Query `8f3ed07b` returned Equivalent for the two revisions with both exclusive regions empty. Figures 4.9 and 4.10. |
 | T10, controller | The offline checks enforce the transport pilot constraints | `lab/m03/test-controller.ps1` passed offline. The two original guest runs remain operator reports at `802db9a`. No guest qualification was performed for the SDS. |
 | T11, standalone matcher | Replaying each exact source and event document should reproduce the stored record identities and JSON output hash | Three direct Chainsaw 2.16.5 executions per revision matched the recorded outputs of run `38e78f36-3707-4959-b4a8-1bbfc5c4a986` in all six checks. Version 1 matched records 1 and 2. Version 2 matched only 1. See the [synthetic inputs and measurements](../../Reports/Verification/SDS-offline-reference.json). |
 
 T11 reuses [the two synthetic events](../../fixtures/matcher/sysmon-process-create.json) and [the pinned mapping](../../fixtures/matcher/sysmon-process-create.yml). Verify the executable, mapping, event and source digests first. Run each recorded source separately with the saved arguments. Compare the complete output document to each original input row and verify the stdout digest. Timing is descriptive. The case uses one rule at a time and has no live guest or comparison library.
 
-Appendix G identifies the [backend test transcript](../../Reports/Verification/SDS-qa.txt) and [controller check transcript](../../Reports/Verification/SDS-controller.txt) by digest. The parser diagnostic in lines 26–29 of the backend transcript comes from an intentionally incomplete pattern. The assertion passed. Keep those bytes and the historical results intact.
+Appendix F identifies the [backend test transcript](../../Reports/Verification/SDS-qa.txt) and [controller check transcript](../../Reports/Verification/SDS-controller.txt) by digest. The parser diagnostic in lines 26–29 of the backend transcript comes from an intentionally incomplete pattern. The assertion passed. Keep those bytes and the historical results intact.
 
 Baseline tests VT-01–VT-21 are listed in SRS Appendix D. The table records the formal extension cases. The sections below record completed slices and historical evidence. Add evidence IDs, run dates, tool versions and actual outcome in the test ledger once executable tests exist.
 

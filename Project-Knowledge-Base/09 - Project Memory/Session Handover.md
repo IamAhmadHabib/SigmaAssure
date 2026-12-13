@@ -9,7 +9,19 @@ tags:
 
 # Session Handover
 
-## 2026-12-13 · SDS 1.0 for supervisor review
+## 2026-12-13 · SDS 1.1 for supervisor review
+
+Use the separate local review files `Reports/SigmaAssure Final SDS v1.1.docx` and `Reports/SigmaAssure Final SDS v1.1.pdf`. They preserve the team's saved edits and the original SRS formatting. The existing unversioned files remain untouched. Both versions stay local because the front matter identifies the students. The declaration on ii and the approval page on iii are unsigned. Review the wording, including the statement on assistance, before signing. No approval or submission was made.
+
+**Navigation.** Abbreviations occupy viii–ix. The index on xviii links UC-01 to UC-16 in §2.5.2 to their respective activity and sequence diagrams. The activity, class, sequence and state models start on printed pages 59, 67, 70 and 87. The comparison design is in §3.9, the direct matcher results in §5.2.2, business rule tests in §5.2.3 and the traceability matrix in §5.5. See [[Testing Strategy]] and [[Test Cases]].
+
+**Document verification.** The 158-page Word export retained all 100 SRS requirement texts with 100 distinct matrix records. All 72 numbered figures share a page with their images. All 14 Chrome captures and three verification records matched the source digests. The 355 Word page references, 138 PDF bookmarks and 758 PDF links reached the expected pages, including 96 links between use cases and models. Both delivered files matched the reviewed bytes. SHA-256 prefixes are `c5c493cfa4226c14` for Word and `6472029ce17229a5` for PDF.
+
+**Vault checks.** The validator checked 43 notes with zero errors or warnings. All ten validator tests passed.
+
+**Next.** Use [[Pending Tasks]] to confirm the scoring basis in §4.1 with the supervisor. The weighted estimate includes partial credit. The evidence still concerns application snapshot `b426b1b`, the six offline checks and the separate controller pilot. This was a document revision. No new application run or live benchmark was added.
+
+## 2026-12-13 · SDS 1.0 (initial export, historical)
 
 The local reports are `Reports/SigmaAssure Final SDS.docx` and `Reports/SigmaAssure Final SDS.pdf`. They use the SRS cover, styles and numbering. Institutional copies remain local because the cover lists student identifiers. The earlier signature and similarity material belong to the SRS. No signature, portal submission or approval has been recorded for the SDS.
 

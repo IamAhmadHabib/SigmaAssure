@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**SDS 1.0, 13 December 2026.** The local report in `Reports/SigmaAssure Final SDS.docx` and its PDF cover the design of all 12 modules and the implementation at `b426b1b`. See [[Session Handover]] for release checks and [[Test Cases]] for the 58-method run and the standalone Chainsaw comparison. The report awaits supervisor review, confirmation of the 30% scoring basis and submission. No live M12 benchmark results have been reported.
+**SDS 1.1, 13 December 2026.** The current local review copy is `Reports/SigmaAssure Final SDS v1.1.docx` and its matching PDF. Chapter 3 contains the design models for all 12 modules, Chapter 4 records implementation at `b426b1b` and §5.5 traces all 100 requirements. See [[Session Handover]] for document checks and [[Test Cases]] for the original test observations. The team still needs to review the declaration, confirm the progress calculation with the supervisor and complete submission. No live M12 benchmark results have been reported.
 
 **As of 2026-12-13.** The workspace has source-backed Overview charts, a filterable Library and a rule authoring and review Studio. Detection runs execute saved revisions on a shared Sysmon JSON artifact and retain the evidence. The M03 controller produced two repeatable runs, each with an original Sysmon EVTX, on a clean VMware Windows guest. The approved experiment milestones for attributed telemetry, oracle checks, collateral analysis, model inference and benchmark evaluation remain pending.
 

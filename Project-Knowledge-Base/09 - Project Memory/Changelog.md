@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-13 · SDS 1.1
+
+Reorganized the local SDS around the five chapters in the Eclipse example. Added an unsigned declaration, an approval page, preliminary summaries, abbreviations and a linked use case index. Moved the use case models and the logical evidence model into Chapter 3. Moved the traceability matrix into Chapter 5 and added the business rule checks. The earlier release remains available. No software, requirement or measured result changed. See [[Session Handover]].
+
 ## 2026-12-13 · SDS 1.0
 
 Completed the design, implementation, testing and traceability chapters. Added the paired unchanged-procedure control and six measured offline comparisons in response to the SRS feedback. Added the synthetic reference and two test transcripts under `Reports/Verification/` with byte-preserving Git settings. The Word and PDF report copies remain local with the institutional materials. No application behavior or formal requirement changed. See [[Testing Strategy]] and [[Session Handover]].

@@ -11,7 +11,7 @@ tags:
 
 | Priority | Task | Lead and completion evidence |
 | --- | --- | --- |
-| P0 | Review SDS 1.0 with the supervisor before submitting | Team. Open the local DOCX and PDF in Reports. Confirm the module contributions, the treatment of partial requirements and the three controller pilot items in §8.1. Obtain the required review, use a fresh similarity report if required and submit the reviewed copy through the FYP portal. See [[Session Handover]] and [[Testing Strategy]]. |
+| P0 | Review SDS 1.1 with the supervisor before submitting | Team. Check the declaration on page ii and route the unsigned approval page through the required academic process. Confirm the module contributions, partial credit and three pilot items in §4.1. Review the actual evidence in Chapter 5, obtain a fresh similarity report if required and submit the reviewed copy through the FYP portal. See [[Session Handover]] and [[Testing Strategy]]. |
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. The M03 reset and EVTX runs are recorded in [[Windows Lab Controller]]. Next, link attribution and effect evidence and confirm the matcher work with the team. |
 | P0 | Agree the first M05 manifest and oracle step with M03 | M03 with M05. Run both approved benign cases twice from `clean-baseline` with a `verify` phase before export. |

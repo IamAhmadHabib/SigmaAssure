@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-13 · SDS 1.1 organization and navigation
+
+Revised the saved team copy in a separate file. Added the project objectives, related systems and course connections from the Scope, moved the design figures into the main discussion and linked each of the 16 use cases to both of its models. Preserved the distinction between reference designs in Chapter 2 and the 14 application screenshots in Chapter 4. Section 5.2.3 ties BR-01 to BR-21 to the available tests and remaining acceptance conditions. See [[Testing Strategy]], [[Test Cases]] and [[Session Handover]].
+
 ## 2026-12-13 · SDS report and verification
 
 Prepared the institutional Word report and matching PDF from a separate SRS v1.3 copy. The SDS covers M01–M12 with paired activity and sequence diagrams for UC-01–16, 14 real Chrome captures and a traceability matrix for 100 requirements. The implementation and testing chapters distinguish the local application, controller pilot, synthetic replay and proposed live evaluation. [[Test Cases]] records the rerun and direct matcher evidence. [[Pending Tasks]] covers supervisor review and submission.
