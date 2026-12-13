@@ -9,6 +9,14 @@ tags:
 
 # Session Handover
 
+## 2026-12-13 · M03 review and Lab runs integration
+
+**State.** PR #1 was already merged as `302e720`. [Host controller](../../lab/m03/run-m03.ps1), [checks](../../lab/m03/controller-checks.ps1) and [guest runner](../../lab/m03/guest-runner.ps1) now restrict the transport pilot to its fixed marker. [Lab intake](../../backend/lab_runs.py), [migration](../../backend/migrations/011_lab_runs.sql) and [workspace](../../frontend/src/LabRuns.tsx) implement **Lab runs**. Install the updated backend requirements and rebuild per [[Development Setup]]. No VMware access is required to inspect files.
+
+**Verification.** Five lab tests, six offline controller simulations, both PowerShell checks, build, Chrome and both schema upgrades passed. Full backend run had 57 of 58 methods passing. See KI-09 in [[Known Issues]] and [[Test Cases]]. The original two VMware runs are owner-reported. No raw run pair was available here.
+
+**Next.** Zurriat should requalify this host revision and provide the private original pairs. Ahmad can verify the transfer in **Lab runs** and proceed with M04 attribution. Junaid and Zurriat should agree on the M05 schema and independent verification before widening the pilot. See [[Windows Lab Controller]], [[Current Project State]] and [[Pending Tasks]].
+
 ## 2026-12-13 · M03 first repeatable guest run
 
 **Current implementation.** The host runs [run-m03.ps1](../../lab/m03/run-m03.ps1) against the VMware Windows 10 guest. Each run reverts to `clean-baseline`, checks the prerequisites and runs one command with a run ID and timeout. It exports and hashes the original Sysmon EVTX before rollback and writes `run.json`. See [[Windows Lab Controller]] and ADR-025 in [[Architecture Decision Records]].

@@ -23,7 +23,7 @@ The validator uses the standard library. It checks frontmatter, WikiLinks, local
 python scripts/validate_knowledge_base.py --staged
 ```
 
-The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main` as its initial branch. The four institutional originals listed in [[Project Scope]] contain student identifiers and stay in the local workspace. Git ignores these files, local agent tooling and personal Obsidian settings. In a checkout without the Word originals, run the same vault and test checks used by GitHub Actions:
+The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. Keep institutional originals local and out of scoped commits. The current two Word files were already added upstream despite the ignore patterns. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
 
 ```powershell
 python scripts/validate_knowledge_base.py --allow-missing-local-documents
@@ -57,7 +57,7 @@ backend/.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --
 
 Open the local [Overview](http://127.0.0.1:8000/) or go directly to [Rule Library](http://127.0.0.1:8000/#library) and [Rule Studio](http://127.0.0.1:8000/#studio). For frontend hot reload, run `npm.cmd --prefix frontend run dev` with the backend running. Vite proxies requests to the loopback backend.
 
-Existing SQLite workspaces migrate to schema 10 on startup. The additional tables store corpus verification, matcher load evidence, formal comparisons and offline detection runs. Stars are stored with rule records. Saved views and the Light or Dark preference are stored in the current browser. See [[Database Design]] and [[Rule Engineering Studio]].
+Existing SQLite workspaces migrate to schema 11 on startup. The application retains prior corpus, matcher and formal evidence and adds original M03 reports and captures. Stars live with rule records. Saved views and theme preferences stay in the browser. See [[Database Design]].
 
 Install the pinned backend requirements before starting M02. `z3-solver==4.15.4.0` provides the local Z3 4.15.4 engine. The comparison workflow and semantic fixture tests run on the host against saved rule text. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
 
@@ -73,20 +73,23 @@ After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. C
 
 ## Run the M03 Windows lab
 
-The controlled guest runs under VMware Workstation. Follow the setup order in [[Windows Lab Controller]]. Run [the guest setup](../../lab/m03/setup/1-guest-setup.ps1) and [the lab account script](../../lab/m03/setup/2-guest-lab-user.ps1) inside the guest, switch to a host-only network and take the snapshot `clean-baseline`. Then save the guest password once on the host and run the controller.
+**To inspect files only**, update the pinned Python packages, build the frontend and restart the API as above. Open [Lab runs](http://127.0.0.1:8000/#lab) with an operator-provided pair. No VMware installation or guest credentials are needed on the review computer. See [[Feature Map and Manual Test Guide]].
+
+**On the dedicated lab host**, use [the host preparation script](../../lab/m03/setup/0-host-download-sysmon.ps1) to stage the Sysmon archive and checked-in XML in the setup folder. Move the folder to the isolated guest and run [guest setup](../../lab/m03/setup/1-guest-setup.ps1) and [lab account setup](../../lab/m03/setup/2-guest-lab-user.ps1). Installation checks the binary and configuration hashes against the pilot pins. If the upstream ZIP changes, use the recorded release or review and version a new baseline. Confirm the host-only network, VMware Tools, running service, active configuration and clean state before taking `clean-baseline`. See [[Windows Lab Controller]].
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass -Force
-lab/m03/save-guest-password.ps1
-lab/m03/run-m03.ps1
+# Offline checks require no VM.
+lab/m03/test-controller.ps1
+# On the designated lab host only, with SIGMAASSURE_VMX set to its .vmx file
+lab/m03/run-m03.ps1 -Vmx $env:SIGMAASSURE_VMX
 ```
 
-Set `SIGMAASSURE_VMX` or pass `-Vmx` when the `.vmx` file is outside the default VMware folder. Evidence is written to `C:\SigmaAssure\runs\<RUN_ID>\` and stays local.
+The controller restores the designated guest to `clean-baseline` before and after the marker pilot. This discards subsequent changes. It accepts `-Vmx` or `SIGMAASSURE_VMX` and prompts for the lab credential unless one is configured locally. Evidence stays in `C:\SigmaAssure\runs\<RUN_ID>\`. Leave live reruns, including cancellation and recovery checks, to the lab operator.
 
 ## Planned application prerequisites
 
-- Establish a local workspace for SQLite and lab artifacts. Record exact package pins, guest build, hypervisor, Sysmon source and Chainsaw hashes.
-- Run the first benign Windows capture separately from inference. Record repeatable capture/import instructions after verifying them.
+- Record the next guest build, active Sysmon configuration and transport evidence alongside each reviewed baseline.
+- Verify the first approved benign baseline with M05 and M04. Keep heavy inference separate from guest tests.
 - Keep Ollama optional. Measure the chosen 3B or 7B model locally using the same draft fixtures. [[AI Integration]] owns settings and model selection.
 
 Use [[Coding Standards]], [[Testing Strategy]] and [[Current Project State]] when onboarding.

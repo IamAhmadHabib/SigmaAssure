@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - architecture
@@ -46,3 +46,7 @@ Authoring and editing use the same validation pipeline as import. A save reruns 
 The store checks all selected base revisions, records deletion and clears their stars in one SQLite write transaction. Active list queries filter deleted rules before sorting and paging. Revision reads resolve retained history. Editing and creating a duplicate require an active source. See ADR-015 and [[Database Design]].
 
 Whole-library deletion validates a preview fingerprint over active rule IDs and their latest revision IDs before the same soft-deletion operation. The server can clear the full set without shipping every ID to the client. A stale fingerprint aborts the write. See ADR-018 in [[Architecture Decision Records]].
+
+## Lab evidence intake
+
+[The lab reader and store](../../backend/lab_runs.py) validate marker reports, including Windows PowerShell UTF-8 BOMs. Duplicate keys, wrong phase identities, invalid windows and discrepancies between EVTX and the reported file identity stop intake. A recorded failure or suspect reset remains reviewable with explicit issues. Keep the original status separate from import checks. [The router](../../backend/main.py) bounds the multipart stream and file count. See [[API Architecture]] and [[Windows Lab Controller]].

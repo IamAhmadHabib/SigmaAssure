@@ -16,6 +16,8 @@ backend/.venv/Scripts/python -m uvicorn backend.main:app --host 127.0.0.1 --port
 
 Open the local [Overview](http://127.0.0.1:8000/) for library metrics. Go to **Rule Library** or **Rule Studio** to create and import rules. The Studio picker searches and pages the full active library by title, filename or Sigma ID. Press **Ctrl+K** (or **⌘K**) to find a rule or command.
 
+In [Lab runs](http://127.0.0.1:8000/#lab), select the original `run.json` and `sysmon.evtx` from one M03 pilot folder. The app checks the transfer, stores the pair locally and shows the guest window, process ID, preflight and rollback. A failed attempt can be recorded with just its report. Review works without VMware. Event attribution remains pending. See the [Windows lab guide](<Project-Knowledge-Base/04 - Modules/Windows Lab Controller.md>).
+
 In **Rule Library → Import folder**, choose the pinned SigmaHQ snapshot to verify the `rules/windows/process_creation` directory. The app checks file paths and hashes before import and checks each file again as it saves it. Other folders can be imported with reported provenance. Select **Check matcher load** when import finishes to measure the saved revisions against pinned Chainsaw. **Download report** exports source verification, static validation and matcher evidence. [Folder import walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#bulk-import-from-sigmahq>)
 
 Install the verified Chainsaw 2.16.5 Windows x64 binary once to enable the matcher load inventory.

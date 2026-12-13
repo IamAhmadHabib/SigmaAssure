@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - requirements
@@ -54,3 +54,7 @@ FR-11.1 and FR-11.4 include the source-backed Overview and saved-revision facets
 ## M02 offline relationships
 
 FR-02.1 translates the pySigma-expanded Boolean condition and supported field predicates into typed nodes. FR-02.2 encodes case-insensitive strings, wildcard and list semantics, presence, and same-event field references in Z3 under a published process-creation domain. FR-02.3 checks both rules for satisfiability before testing the shared and exclusive regions. FR-02.4 records region outcomes and abstract models or the explicit unsupported, unknown or timeout reason. FR-02.5 uses independent finite-domain evaluation and witness checks. The 36 semantic fixtures met the module acceptance criterion. See ADR-023, [[Test Cases]] and [[API Architecture]].
+
+## M03 integration and M04 handoff
+
+FR-03.1, FR-03.4 and FR-03.5 have owner-reported pilot evidence. FR-03.2 and FR-03.3 remain partial pending approved M05 support and safe cancellation on the guest. The fixed marker and evidence handoff are documented in [[Windows Lab Controller]]. FR-04.4 has initial export health checks and FR-04.5 stores immutable original EVTX. Parsed event references, missing-root checks and attribution are pending. M10 and M11 expose this evidence through [[API Architecture]] and [[Frontend Architecture]]. This implementation record leaves the formal requirements unchanged.

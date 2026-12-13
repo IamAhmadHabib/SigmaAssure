@@ -12,6 +12,7 @@ export type Route =
   | { page: 'library'; query: RuleQuery; savedId?: string; starred: boolean }
   | { page: 'studio'; ruleId?: string; revision?: number }
   | { page: 'runs'; runId?: string; ruleId?: string; revision?: number }
+  | { page: 'lab'; runId?: string }
 
 function parseQuery(params: URLSearchParams): RuleQuery {
   const status = params.get('status')
@@ -63,6 +64,10 @@ export function parseRoute(hash: string): Route {
   if (path.startsWith('runs/')) {
     const id = path.slice(5)
     return { page: 'runs', runId: uuid.test(id) ? id : undefined }
+  }
+  if (path === 'lab' || path.startsWith('lab/')) {
+    const id = path.slice(4)
+    return { page: 'lab', runId: /^RUN-[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$/.test(id) ? id : undefined }
   }
   return { page: 'overview' }
 }

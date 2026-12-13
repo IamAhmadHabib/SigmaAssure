@@ -32,7 +32,7 @@ M01 verifies the pinned local SigmaHQ process-creation tree and reports static a
 
 M02 compares exact saved revisions offline using the shared Windows process-creation domain. It tests individual satisfiability before shared or exclusive regions, verifies abstract models independently and persists results or explicit uncertainty. All five M02 requirements passed the 36-fixture acceptance set. See [[Feature Map and Manual Test Guide]] and ADR-023 in [[Architecture Decision Records]].
 
-M03 runs a controlled Windows 10 guest from the `clean-baseline` VMware snapshot. It checks the prerequisites, executes one command, then exports and hashes the original Sysmon EVTX before rollback. Two successive runs started clean. Cancellation, manifest allowlisting and the M05 oracle step remain open. See [[Windows Lab Controller]] and ADR-025.
+M03 uses VMware Workstation with a fixed marker and clean snapshot. M10 stores original M03 files and M11 displays the checks in **Lab runs**. M04 has partial capture health and EVTX retention. Process attribution, formal M05 approvals and safe live cancellation remain open. See [[Windows Lab Controller]] and ADR-025/026 in [[Architecture Decision Records]].
 
 M09 and M10 provide [[Offline Detection Runs]]. One pinned matcher scans a shared JSON input against one saved revision or both versions in a pair. The resulting matches, skips, failures, evidence download and immutable inputs are available through M11. Captured-event attribution and controlled experiment evidence remain open. See [[Current Project State]] and [[Test Cases]].
 

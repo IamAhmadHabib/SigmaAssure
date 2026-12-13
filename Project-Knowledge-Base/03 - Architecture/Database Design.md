@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - architecture
@@ -73,3 +73,7 @@ Matcher assessments are keyed by revision UUID and probe fingerprint. Store the 
 [Migration 010](../../backend/migrations/010_detection_runs.sql) adds `detection_inputs`, `detection_runs` and `detection_run_revisions`. An input hash deduplicates exact byte copies. The run UUID stores the filename, contract, input FK, pinned matcher identity and lease. Baseline and candidate rows are linked to existing saved revisions and capture the source details used at submission. Verified matches and structured failure evidence are stored in typed JSON fields on the revision rows.
 
 The first transaction registers the immutable inputs and a 60-second worker lease. The final transaction updates the revision results together with the run status. Startup and subsequent reads recover expired attempts as interrupted. A stale worker cannot finalize an interrupted attempt. Compare results from the stored match sets. See [[Offline Detection Runs]] and ADR-024 in [[Architecture Decision Records]].
+
+## Implemented schema 11 · M03 evidence
+
+[Migration 011](../../backend/migrations/011_lab_runs.sql) adds `lab_runs` with a unique controller ID, UTC import time, typed summary JSON, original report bytes and an optional original EVTX. The host calculates both SHA-256 values. [LabStore](../../backend/lab_runs.py) serializes inserts with an immediate transaction. Matching retries reuse the row. A conflicting ID preserves the first import. A report-only import also freezes that ID. Downloads verify the bytes again. History selects only summaries. The existing JSON detection tables retain their own format. See [[Windows Lab Controller]] and [[Test Cases]].

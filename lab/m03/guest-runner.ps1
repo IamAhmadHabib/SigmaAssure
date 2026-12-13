@@ -3,7 +3,7 @@
 # You never run this yourself. Each phase writes a JSON file to C:\Lab\runs\<RunId>\.
 param(
     [Parameter(Mandatory)][ValidateSet('preflight', 'execute', 'export')][string]$Phase,
-    [Parameter(Mandatory)][string]$RunId
+    [Parameter(Mandatory)][ValidatePattern('^RUN-[0-9]{8}-[0-9]{6}-[A-Fa-f0-9]{6}\z')][string]$RunId
 )
 $ErrorActionPreference = 'Stop'
 $Out = "C:\Lab\runs\$RunId"
@@ -24,12 +24,16 @@ switch ($Phase) {
     $svc = Get-Service Sysmon64 -ErrorAction SilentlyContinue
     $logReadable = $true
     try { Get-WinEvent -LogName 'Microsoft-Windows-Sysmon/Operational' -MaxEvents 1 | Out-Null } catch { $logReadable = $false }
-    $otherRuns = @(Get-ChildItem 'C:\Lab\runs' -Directory -ErrorAction SilentlyContinue | Where-Object Name -ne $RunId)
+    $otherRuns = @(Get-ChildItem 'C:\Lab\runs' -Force -Directory | Where-Object Name -ne $RunId)
+    $config = 'C:\Lab\tools\sysmonconfig.xml'
+    $configHash = if (Test-Path -LiteralPath $config -PathType Leaf) { (Get-FileHash -LiteralPath $config).Hash }
     $checks = [ordered]@{
         sysmon_running        = [bool]($svc -and $svc.Status -eq 'Running')
         sysmon_log_readable   = $logReadable
-        marker_dir_clean      = -not (Test-Path 'C:\Lab\marker\*')
+        marker_dir_clean      = -not (Test-Path -LiteralPath 'C:\Lab\marker') -or
+            @(Get-ChildItem -LiteralPath 'C:\Lab\marker' -Force).Count -eq 0
         no_previous_run_dirs  = ($otherRuns.Count -eq 0)
+        config_pinned         = $configHash -eq '055FEBC600E6D7448CDF3812307275912927A62B1F94D0D933B64B294BC87162'
     }
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
     Save 'preflight.json' ([ordered]@{
@@ -38,6 +42,7 @@ switch ($Phase) {
         guest_user     = $id.Name
         elevated       = ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
         checks         = $checks
+        config_sha256  = $configHash
         passed         = -not ($checks.Values -contains $false)
         leftover_runs  = @($otherRuns.Name)
     })
@@ -47,17 +52,22 @@ switch ($Phase) {
     # FR-03.2/03.3: run the approved command with the run ID and a timeout
     # The host copies the run parameters here (avoids command-line quoting problems)
     $params = Get-Content "C:\Lab\runner\$RunId.params.json" -Raw | ConvertFrom-Json
+    # Never interpret command text from a caller, a rule, or an imported record.
+    . (Join-Path $PSScriptRoot 'controller-checks.ps1')
+    Assert-LabPilot $params $RunId
     $TimeoutSec = [int]$params.timeout_sec
-    $cmd = ([string]$params.test_command).Replace('{RUN_ID}', $RunId)
+    New-Item -ItemType Directory -Force 'C:\Lab\marker' | Out-Null
+    $cmd = ">C:\Lab\marker\run.txt echo $RunId"
     $env:SIGMAASSURE_RUN_ID = $RunId
     $start = Now
-    $p = Start-Process -FilePath "$env:windir\System32\cmd.exe" -ArgumentList "/c $cmd" -PassThru -WindowStyle Hidden
+    $p = Start-Process -FilePath "$env:windir\System32\cmd.exe" -ArgumentList "/d /c $cmd" -PassThru -WindowStyle Hidden
     $null = $p.Handle   # keeps the handle open so ExitCode is available later
     $timedOut = -not $p.WaitForExit($TimeoutSec * 1000)
-    if ($timedOut) { try { Stop-Process -Id $p.Id -Force } catch {} }
+    if ($timedOut -and -not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
     $end = Now
-    $markers = @(Get-ChildItem 'C:\Lab\marker' -File -ErrorAction SilentlyContinue | ForEach-Object {
-        [ordered]@{ name = $_.Name; content = (Get-Content $_.FullName -Raw).Trim() } })
+    $markers = @(if (Test-Path -LiteralPath 'C:\Lab\marker\run.txt' -PathType Leaf) {
+        [ordered]@{ name = 'run.txt'; content = ([string](Get-Content -LiteralPath 'C:\Lab\marker\run.txt' -Raw)).Trim() }
+    })
     Save 'execute.json' ([ordered]@{
         run_id           = $RunId
         command          = $cmd

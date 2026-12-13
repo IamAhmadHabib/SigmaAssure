@@ -2,13 +2,14 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, TypeVar
+from typing import Annotated, Literal, TypeVar
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
+from starlette.formparsers import MultiPartException, MultiPartParser
 
 from .corpus import import_corpus
 from .corpus_snapshot import SnapshotCommitMismatch, SnapshotNotFound, pinned_snapshot, verify_snapshot
@@ -18,6 +19,7 @@ from .detection_runs import (
 )
 from .detection_store import DetectionStore
 from .formal_solver import FormalComparison, FormalComparisonInput, FormalProfile, compare_revisions
+from .lab_runs import MAX_EVTX, MAX_REPORT, LabRun, LabRunPage, LabStore, RunId
 from .matcher import MatcherUnavailable, PinnedMatcher
 from .models import (
     CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSnapshotInfo,
@@ -86,6 +88,38 @@ async def read_detection_input(request: Request) -> DetectionRunInput:
     return await read_payload(request, DetectionRunInput, MAX_RUN_REQUEST_BYTES, upload="event")
 
 
+async def read_lab_files(request: Request) -> tuple[bytes, bytes | None]:
+    if request.headers.get("content-type", "").split(";", 1)[0].lower() != "multipart/form-data":
+        raise HTTPException(415, "Upload the lab files as multipart/form-data.")
+
+    async def limited_stream():
+        size = 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > MAX_EVTX + MAX_REPORT + 16384:
+                raise HTTPException(413, "The lab upload exceeds the request limit.")
+            yield chunk
+
+    try:
+        form = await MultiPartParser(request.headers, limited_stream(), max_files=2, max_fields=0).parse()
+    except MultiPartException as error:
+        raise HTTPException(422, "Send one run.json and at most one sysmon.evtx.") from error
+    try:
+        if set(form) not in ({"report"}, {"report", "evtx"}) or len(form.multi_items()) != len(form):
+            raise HTTPException(422, "Choose one run.json and its optional Sysmon export.")
+        files = {}
+        for name, upload in form.items():
+            filename, limit = ("run.json", MAX_REPORT) if name == "report" else ("sysmon.evtx", MAX_EVTX)
+            if not upload.filename or upload.filename.lower() != filename or not upload.size:
+                raise HTTPException(422, f"Choose a nonempty {filename} file.")
+            if upload.size > limit:
+                raise HTTPException(413, f"{filename} exceeds the {limit:,} byte limit.")
+            files[name] = await upload.read()
+        return files["report"], files.get("evtx")
+    finally:
+        await form.close()
+
+
 async def read_new_rule(request: Request) -> NewRuleInput:
     return await read_payload(request, NewRuleInput)
 
@@ -145,6 +179,7 @@ def create_app(
     store = RuleStore(path)
     runner = matcher or PinnedMatcher()
     runs = DetectionStore(store)
+    lab = LabStore(store)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -228,6 +263,47 @@ def create_app(
     @app.get("/api/rules/formal-comparisons/{comparison_id}")
     def saved_comparison(comparison_id: UUID) -> FormalComparison:
         return FormalComparison.model_validate_json(store.formal_comparison(str(comparison_id)))
+
+    @app.post(
+        "/api/lab-runs", status_code=201,
+        responses={200: {"description": "The same evidence was already imported"}},
+        openapi_extra={"requestBody": {"required": True, "content": {"multipart/form-data": {"schema": {
+            "type": "object", "required": ["report"], "properties": {
+                "report": {"type": "string", "format": "binary", "description": "M03 run.json"},
+                "evtx": {"type": "string", "format": "binary", "description": "sysmon.evtx required for COMPLETED"},
+            },
+        }}}}},
+    )
+    def import_lab_run(files: Annotated[tuple[bytes, bytes | None], Depends(read_lab_files)], response: Response) -> LabRun:
+        try:
+            run, created = lab.save(*files)
+        except RevisionConflict:
+            raise
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        response.status_code = 201 if created else 200
+        response.headers["Cache-Control"] = "no-store"
+        return run
+
+    @app.get("/api/lab-runs")
+    def lab_history(
+        response: Response, offset: Annotated[int, Query(ge=0, le=2_147_483_647)] = 0,
+        limit: Annotated[int, Query(ge=1, le=30)] = 12,
+    ) -> LabRunPage:
+        response.headers["Cache-Control"] = "no-store"
+        return lab.list(offset, limit)
+
+    @app.get("/api/lab-runs/{run_id}")
+    def lab_run(run_id: RunId, response: Response) -> LabRun:
+        response.headers["Cache-Control"] = "no-store"
+        return lab.get(run_id)
+
+    @app.get("/api/lab-runs/{run_id}/{filename}", response_class=Response)
+    def download_lab_evidence(run_id: RunId, filename: Literal["run.json", "sysmon.evtx"]) -> Response:
+        return Response(lab.original(run_id, filename), media_type="application/octet-stream", headers={
+            "Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Content-Type-Options": "nosniff",
+        })
 
     @app.post(
         "/api/detection-runs", status_code=201, openapi_extra=json_body(DetectionRunInput),

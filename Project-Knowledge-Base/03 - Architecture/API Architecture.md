@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - architecture
@@ -86,3 +86,16 @@ Duplicates record the immutable parent revision with revision 1 of the new rule.
 Deletion filters active library queries and keeps direct detail and revision reads available for provenance. Edits, new duplicates and star changes on a deleted rule return a conflict. Reimporting the exact original restores its entry without creating another revision or restoring its star.
 
 Review results name their mapping and catalog releases. A mapping lists each distinct declared field, its selector names, the Sysmon XML location or the casing hint where available, and keyword selectors without a path. ATT&CK statuses are active, revoked, deprecated, unknown, invalid format and unchecked. An unavailable check includes its reason. The two reports are advisory and calculated from source on request. The saved YAML and its original validation snapshot stay immutable.
+
+## M03 lab files
+
+`POST /api/lab-runs` accepts multipart file parts `report` (`run.json`, 256 KiB) and `evtx` (`sysmon.evtx`, 64 MiB). A completed marker report requires both. An unsuccessful run can be recorded without a capture. The stream limits include 16 KiB for multipart framing. The [entry point](../../backend/main.py) accepts files only. It never uses a path or command from the record. See [[Windows Lab Controller]] for checks.
+
+| Route or outcome | Behavior |
+| --- | --- |
+| POST responses | 201 for new bytes, 200 for an exact retry, 409 for different bytes under an existing ID. A bad media type returns 415, over-limit requests return 413 and rejected evidence returns 422. |
+| `GET /api/lab-runs` | Most recent imports first. `offset` defaults to 0 and `limit` defaults to 12 with a maximum of 30. |
+| `GET /api/lab-runs/{run_id}` | Recorded status, environment, guest UTC window, PID, check results, file digests and review issues. Counts are controller-reported. |
+| `GET /api/lab-runs/{run_id}/run.json` and `/sysmon.evtx` | Exact attachment after digest verification. Absent files return 404 and altered bytes return 409. |
+
+Review [[Security Architecture]] before handling lab files. [[Offline Detection Runs]] remains independent.

@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-11
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - architecture
@@ -11,12 +11,12 @@ tags:
 
 | Technology | Planned use |
 | --- | --- |
-| Python 3.11+, FastAPI, Pydantic | Host orchestration, request validation, structured LLM response |
+| Python 3.11+, FastAPI, Pydantic | Host API, typed validation and local evidence handling. `python-multipart==0.0.34` handles bounded lab uploads. |
 | pySigma 2.4.0 and Z3 4.15.4 | Parse/profile checks and offline finite-budget relationships over the shared process-creation string domain |
 | Chainsaw 2.16.5 | Verified M01 load inventory on a pinned JSON mapping and synthetic fixture. Captured-event replay is planned under M09. |
-| Windows guest and Sysmon | Capture controlled process creation events. Hypervisor, guest build and transport remain open. |
+| Windows guest and Sysmon | VMware Workstation guest operations, Windows 10 22H2 and Sysmon 15.30 under ADR-025. See [[Windows Lab Controller]]. |
 | SQLite | Evidence metadata, rule revisions and test records |
-| React | Local dashboard and Studio. Editor library remains open. |
+| React | Local dashboard, CodeMirror Studio, Detection runs and Lab runs. |
 | Ollama, Qwen2.5-Coder-Instruct | Candidate Q4_K_M 3B and 7B local draft generators. Pin the chosen digest and settings after measurement. |
 | Python standard library, GitHub Actions | Workspace documentation checks |
 

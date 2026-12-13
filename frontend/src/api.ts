@@ -277,6 +277,26 @@ export type DetectionRun = DetectionRunSummary & {
   difference: { retained: number[]; gained: number[]; lost: number[] } | null
 }
 export type DetectionRunPage = { items: DetectionRunSummary[]; total: number }
+export type LabRun = {
+  run_id: string
+  imported_at: string
+  status: 'COMPLETED' | 'TIMED_OUT' | 'PREFLIGHT_FAILED' | 'CANCELLED' | 'INFRA_ERROR'
+  manifest_id: string
+  environment: { hypervisor: string; snapshot: string; guest_runner_sha256: string }
+  reset_before: boolean | null
+  reset_after: boolean | null
+  preflight: boolean | null
+  checks: Record<string, boolean>
+  config_sha256: string | null
+  window: { start: string; end: string; flush_sec: number } | null
+  root_process_id: number | null
+  event_count: number | null
+  evtx_bytes: number
+  report_sha256: string
+  evtx_sha256: string | null
+  issues: string[]
+}
+export type LabRunPage = { items: LabRun[]; total: number }
 type DetectionRunInput = {
   request_id: string
   baseline_revision_id: string
@@ -336,6 +356,14 @@ export function ruleParams(filters: RuleQuery) {
 }
 
 export const api = {
+  importLabRun: (report: File, evtx?: File) => {
+    const body = new FormData()
+    body.append('report', report)
+    if (evtx) body.append('evtx', evtx)
+    return request<LabRun>('/lab-runs', { method: 'POST', body })
+  },
+  labRuns: (offset: number, signal: AbortSignal) => request<LabRunPage>('/lab-runs?offset=' + offset, { signal }),
+  labRun: (id: string, signal: AbortSignal) => request<LabRun>('/lab-runs/' + id, { signal }),
   list(filters: RuleQuery, limit: number, offset: number, signal: AbortSignal, activityDays = 14) {
     const params = ruleParams(filters)
     params.set('limit', String(limit))

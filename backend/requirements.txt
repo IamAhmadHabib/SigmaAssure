@@ -20,6 +20,7 @@ pydantic==2.14.4
 pydantic_core==2.50.5
 pyparsing==3.3.3
 pySigma==2.4.0
+python-multipart==0.0.34
 PyYAML==6.0.4
 requests==2.34.2
 starlette==1.10.0

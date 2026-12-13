@@ -19,8 +19,8 @@ The progress counts use the five baseline functional requirements for each modul
 | --- | --- | --- |
 | **M01 · Rule Corpus Loader and Eligibility Checker** | **5 implemented.** Pinned source verification, pySigma parsing, static profile screening, revision lookup and Chainsaw load inventory, and structured export. | Run [bulk import from SigmaHQ](#bulk-import-from-sigmahq) and [single-file imports and validation](#imports-and-validation). |
 | **M02 · Sigma IR and Formal Relationship Engine** | **5 implemented.** Typed predicates, Z3 classifications, empty and unresolved states, checked abstract witnesses, and independent evaluator agreement across 36 fixtures. | Run the [offline rule comparison](#offline-rule-comparison). |
-| **M03 · Windows Lab and Execution Controller** | **3 implemented, 2 partial.** The host-side controller provides FR-03.1, FR-03.4 and FR-03.5 for the VMware guest. Unapproved commands are not yet blocked (FR-03.2) and cancellation is untested (FR-03.3). | No UI. Run `lab/m03/run-m03.ps1` twice from the host and compare the two `run.json` records. See [[Windows Lab Controller]]. |
-| **M04 · Sysmon Telemetry and Run Attribution** | **5 pending.** Studio field review uses a static Sysmon reference under FR-EX.02. Event capture, attribution and EVTX storage are pending. | Check the reference paths in [field mapping and ATT&CK](#field-mapping-and-attck). Actual telemetry and attribution require recorded guest data. |
+| **M03 · Windows Lab and Execution Controller** | **3 implemented, 2 partial.** Clean resets, preflight and capture transfer have pilot evidence. The fixed marker, locking and timeouts contribute to FR-03.2 and FR-03.3. M05 approval and live cancellation remain open. | Run the offline PowerShell tests and [import lab evidence](#import-lab-evidence). See [[Windows Lab Controller]]. |
+| **M04 · Sysmon Telemetry and Run Attribution** | **2 partial, 3 pending.** FR-04.4 checks transfer and export health. FR-04.5 stores the original EVTX. Rule-specific collection, bounded export, process attribution and normalized references remain pending. | Verify the capture digest and guest UTC window in [Lab runs](#import-lab-evidence). |
 | **M05 · Procedure Manifests and Behavioral Oracle Framework** | **5 pending.** Managed manifests and independent behavior checks remain planned. | No current UI test. Acceptance needs labeled benign examples with verified, missing and stale observations. |
 | **M06 · Mutation Operators and Dependency Model** | **5 pending.** The product has no candidate model or dependency engine. | No current UI test. |
 | **M07 · Bounded Search and Budget Controller** | **5 pending.** The product has no experiment queue or search budget. | No current UI test. |
@@ -97,6 +97,14 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 ## Local API and persistence
 
 Open the [API reference](http://127.0.0.1:8000/docs). Use **Try it out** on `GET /api/health` for service status and on `GET /api/rules` to inspect filters, counts and paging. Copy the local UUID from the Studio URL for the rule-detail, history, logic and review GET endpoints. Compare rule IDs, exact YAML and hashes before and after a reload. An older revision keeps its own fields and tags. The API and frontend are served locally by FastAPI.
+
+## Import lab evidence
+
+1. Open [Lab runs](http://127.0.0.1:8000/#lab) and choose a marker pilot’s original `run.json` and `sysmon.evtx`. These private files come from the operator’s run folder. They are absent from Git.
+2. Select **Import run**. Compare the ID, controller status, initial snapshot, preflight, final reset, guest UTC window, root PID and recorded channel count with the report. A clean file transfer does not establish attribution. Compare historical hashes with [[Windows Lab Controller]].
+3. Reload. Download both originals and compare their SHA-256 values with the source pair. Reimport the unmodified originals and verify one history row. A different report under that same ID must leave the original intact.
+4. In a disposable workspace, try a mismatched EVTX or omit it on a completed run. Both attempts should fail without a new row. A failed preflight with no capture should retain its report and show **Needs review**.
+5. Run `lab/m03/test-controller.ps1` for offline checks. Reserve real snapshot restoration, timeout, cancellation and clean reruns for the designated guest. See [[Development Setup]] and [[Test Cases]].
 
 ## Automated verification
 

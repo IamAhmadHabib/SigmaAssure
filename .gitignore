@@ -17,4 +17,9 @@ __pycache__/
 node_modules/
 /frontend/dist/
 /data/
+*.evtx
+*.dpapi
+/lab/m03/runs/
+/lab/m03/setup/Sysmon.zip
+/lab/m03/setup/sysmonconfig.xml
 /.playwright-cli/

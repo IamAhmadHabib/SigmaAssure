@@ -33,3 +33,7 @@ See [[Backend Architecture]], [[Frontend Architecture]], [[Database Design]], [[
 ## Paths established in the first slice
 
 Application code is in [backend](../../backend/main.py) and [frontend](../../frontend/src/main.tsx). The first benign example lives in [fixtures/rules](../../fixtures/rules/lab-inventory-downloads.yml). The SQLite migration and store are linked from [[Database Design]]. The packaged build runs on a single loopback origin. See [[Development Setup]] for commands.
+
+## M03 evidence boundary
+
+A separate lab operator runs the fixed marker check on VMware. The React **Lab runs** workspace accepts two operator-selected files through the local API. SQLite retains the exact report and optional EVTX with a typed summary. The FastAPI process has no command or guest-control route. [[Windows Lab Controller]] owns this contract. [[Offline Detection Runs]] continues to accept the separate JSON input until M04 and M09 verify attribution.

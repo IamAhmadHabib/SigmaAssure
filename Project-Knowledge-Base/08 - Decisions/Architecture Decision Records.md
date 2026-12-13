@@ -136,3 +136,9 @@ Register immutable inputs and a client request UUID before invoking the matcher.
 Pass run parameters as copied files and run each phase from a generated `.cmd` wrapper. This avoids `vmrun` argument quoting faults, which were observed as `INFRA_ERROR` runs. Export the Sysmon channel in the guest before rollback, check its hash on both sides and record times in guest UTC. Keep the guest password DPAPI-encrypted on the host and keep run evidence local.
 
 Revisit the decision if the team moves the lab to another hypervisor, if the M05 oracle needs a different channel, or if a full-channel export proves too slow for M07 budgets. See [[Windows Lab Controller]] and [[Known Issues]].
+
+## ADR-026 Restrict the pilot and separate guest execution from evidence review
+
+**2026-12-13 · Implemented during the requested review of PR #1.** Preserve ADR-025’s VMware transport. The supplied interface accepted command text and a failed restore could leave a completed status. Until a reviewed M05 procedure contract is available, constrain the host and guest to the fixed run-ID marker. Require an explicit VM target, pin the clean snapshot and XML, lock the VM across output directories, and report a failed final reset as an infrastructure error.
+
+M10 accepts a local file pair through M11. The application neither starts a VM nor consumes a guest password. A reviewer can use a separate machine and replay the transfer checks without the guest. Schema 11 stores the unmodified bytes under a unique ID and retains failed attempts for inspection. The parser distinguishes historical marker records from the versioned host format. It checks consistency only. Revisit after live cancellation, reviewed M05 inputs, M04 attribution and a controlled capture-to-matcher experiment. See [[Windows Lab Controller]], [[Database Design]] and [[Test Cases]].

@@ -9,6 +9,12 @@ tags:
 
 # Changelog
 
+## 2026-12-13 · M03 evidence integration
+
+- Restricted the original host and guest scripts to the fixed marker, pinned prerequisites and recorded rollback failures. See ADR-026 in [[Architecture Decision Records]].
+- Added **Lab runs**, multipart intake, schema 11, immutable pair storage, original-file downloads and review warnings. See [[API Architecture]] and [[Windows Lab Controller]].
+- Updated module coverage and documented the differences between recorded guest runs and offline integration tests in [[Test Cases]].
+
 ## 2026-12-13 · M03 Windows lab controller
 
 - Added `lab/m03` with the VMware `vmrun` run controller, guest runner, setup scripts, guest configuration record and pinned Sysmon config.

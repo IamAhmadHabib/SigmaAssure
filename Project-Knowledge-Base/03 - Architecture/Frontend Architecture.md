@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-12
+last-updated: 2026-12-13
 tags:
   - sigmaassure
   - architecture
@@ -44,3 +44,7 @@ In the unfiltered Library, checking a complete page offers an expanded selection
 ## Detection runs
 
 [Detection runs](../../frontend/src/DetectionRuns.tsx) provides a sidebar entry and links to uploaded-event evidence by run UUID. Studio's **Validation → Run against events** prefills the exact revision. The form resolves saved revision UUIDs and uploads the unmodified event bytes. [Run details](../../frontend/src/DetectionRunDetail.tsx) shows outcome badges, links back to saved YAML, the match change chart, event identity filters and downloads. On narrow screens, the event timestamp sits below the computer name. See [[Offline Detection Runs]] and [[Test Cases]].
+
+## Lab runs
+
+[LabRuns](../../frontend/src/LabRuns.tsx) is lazy-loaded at `#lab` via the sidebar or Commands. `#lab/<run_id>` reopens a saved report without VM access. The page separates controller status, transfer checks and limitations. Light and Dark layouts share the existing run components’ styling. Downloads link to the exact, hash-checked originals. See [[Windows Lab Controller]] and [[Test Cases]].

@@ -1,5 +1,5 @@
 # SigmaAssure M03 - GUEST setup (run INSIDE the Windows 10 VM, as Administrator,
-# while the VM still has internet / Bridged network).
+# using the offline setup folder prepared by the host).
 #   Right-click PowerShell > Run as administrator, then:
 #   Set-ExecutionPolicy -Scope Process Bypass -Force; .\1-guest-setup.ps1
 # Running it means you accept the Sysinternals Sysmon EULA.
@@ -9,27 +9,26 @@ $Lab   = 'C:\Lab'
 $Tools = "$Lab\tools"
 New-Item -ItemType Directory -Force $Tools, "$Lab\runs" | Out-Null
 
-# 1) Get Sysmon + a public Sysmon config.
-#    If Sysmon.zip and sysmonconfig.xml sit next to this script (downloaded on the host),
-#    use them; otherwise download them (needs internet in the VM).
-$files = @{
-    'Sysmon.zip'       = 'https://download.sysinternals.com/files/Sysmon.zip'
-    'sysmonconfig.xml' = 'https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml'
-}
-foreach ($name in $files.Keys) {
-    $local = Join-Path $PSScriptRoot $name
-    if (Test-Path $local) { Copy-Item $local "$Tools\$name" -Force; "Using local $name" }
-    else { Invoke-WebRequest $files[$name] -OutFile "$Tools\$name" -UseBasicParsing; "Downloaded $name" }
+# 1) Only install the recorded build and configuration. A newer download needs review.
+foreach ($name in 'Sysmon.zip','sysmonconfig.xml') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination "$Tools\$name" -Force
 }
 Expand-Archive "$Tools\Sysmon.zip" "$Tools\Sysmon" -Force
+$pinnedExe = '1A5186D20F3AC172036AE67838DFD2368767EE2FF2BC551E9DFBB8EAFDAAB551'
+if ((Get-FileHash "$Tools\Sysmon\Sysmon64.exe").Hash -ne $pinnedExe -or
+    (Get-FileHash "$Tools\sysmonconfig.xml").Hash -ne '055FEBC600E6D7448CDF3812307275912927A62B1F94D0D933B64B294BC87162') {
+    throw 'Sysmon or XML differs from the recorded baseline. Check records/lab-config.json before setup.'
+}
 
 # 2) Install Sysmon with that config, or (if already installed) apply the pinned config
 if (Get-Service Sysmon64 -ErrorAction SilentlyContinue) {
+    if ((Get-FileHash "$env:windir\Sysmon64.exe").Hash -ne $pinnedExe) { throw 'Installed Sysmon version differs from the lab baseline.' }
     & "$Tools\Sysmon\Sysmon64.exe" -accepteula -c "$Tools\sysmonconfig.xml"
 } else {
     & "$Tools\Sysmon\Sysmon64.exe" -accepteula -i "$Tools\sysmonconfig.xml"
 }
 
+if ($LASTEXITCODE -ne 0) { throw 'Sysmon installation or configuration failed.' }
 # 3) Check Sysmon is running and logging
 Get-Service Sysmon64 | Format-Table Name, Status
 Get-WinEvent -LogName 'Microsoft-Windows-Sysmon/Operational' -MaxEvents 3 | Format-Table TimeCreated, Id
