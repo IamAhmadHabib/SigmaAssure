@@ -16,7 +16,10 @@ export function MatcherLoadBadge({ assessment }: { assessment: MatcherAssessment
     skipped: { tone: 'excluded', Icon: CircleSlash },
     error: { tone: 'invalid', Icon: CircleAlert },
   }[assessment.state]
-  return <span className={'outcome outcome-' + tone}><Icon size={12} aria-hidden="true" />{matcherLabels[assessment.state]}</span>
+  const label = assessment.state === 'loaded' && assessment.adaptation
+    ? 'Loaded via compatibility'
+    : matcherLabels[assessment.state]
+  return <span className={'outcome outcome-' + tone}><Icon size={12} aria-hidden="true" />{label}</span>
 }
 
 export function RevisionMatcherLoad({ rule }: { rule: RuleDetail }) {

@@ -175,6 +175,7 @@ export type MatcherProfile = {
   fixture_sha256: string
 }
 export type MatcherAvailability = { profile: MatcherProfile; available: boolean; reason: string | null }
+type MatcherAdaptation = { version: string; input_sha256: string; original_rejection: string }
 export type MatcherAssessment = {
   revision_id: string
   source_sha256: string
@@ -185,6 +186,7 @@ export type MatcherAssessment = {
   message: string
   loaded_rules: number | null
   probe_matches: number | null
+  adaptation: MatcherAdaptation | null
 }
 type MatcherReport = { profile: MatcherProfile; items: MatcherAssessment[] }
 export type RevisionMatcherStatus = { matcher: MatcherAvailability; assessment: MatcherAssessment | null }
@@ -255,6 +257,7 @@ type DetectionResult = {
   commands: string[][]
   stdout_sha256: string | null
   matches: DetectionEvent[] | null
+  adaptation: MatcherAdaptation | null
 }
 export type DetectionRunSummary = {
   id: string
@@ -273,7 +276,13 @@ export type DetectionRunSummary = {
 }
 export type DetectionRun = DetectionRunSummary & {
   contract: string
-  matcher: { version: string; binary_sha256: string; mapping_sha256: string; expected_mapping_sha256: string }
+  matcher: {
+    version: string
+    binary_sha256: string
+    mapping_sha256: string
+    expected_mapping_sha256: string
+    compatibility_version: string | null
+  }
   revisions: (DetectionRevision & { result: DetectionResult | null })[]
   difference: { retained: number[]; gained: number[]; lost: number[] } | null
 }

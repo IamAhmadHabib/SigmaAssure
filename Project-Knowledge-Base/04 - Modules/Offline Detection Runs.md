@@ -1,6 +1,6 @@
 ---
 status: implemented
-last-updated: 2026-12-12
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - modules
@@ -19,6 +19,8 @@ The `chainsaw-sysmon-json-v1` contract accepts one UTF-8 JSON array up to 1 MiB 
 The browser sends the exact file bytes. The API rejects malformed or ambiguous input before creating a run. Both revisions use the same bytes and pinned mapping. Chainsaw reads the event strings as data. The workspace stores the uploaded file locally and exposes its SHA-256 with an exact download. Attribution is recorded as **Unattributed** for this contract. See [[Security Architecture]] and [[API Architecture]].
 
 ## Outcome and evidence
+
+Chainsaw first receives the saved YAML. After a recognized modifier rejection, it can retry with a temporary rule that expands the supported `contains|windash` or `re|i` selector. A successful adapted run records the original rejection, adaptation version and hash of the input Chainsaw read. The saved YAML, rule ID and uploaded event bytes retain their original identities. See ADR-030 in [[Architecture Decision Records]].
 
 - **Completed** requires exactly one loaded detection, successful process exit and a machine-readable result backed by completion totals. Every match must reference the supplied rule and join to the full input document. An empty match array is a completed scan with zero hits.
 - **Skipped** records an inapplicable or rejected revision, including the available Chainsaw loader diagnostic. **Failed** records an infrastructure or evidence verification problem. Both leave match evidence unresolved.

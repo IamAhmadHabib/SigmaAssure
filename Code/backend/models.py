@@ -291,6 +291,12 @@ class MatcherProfile(BaseModel):
     fixture_sha256: SHA256
 
 
+class MatcherAdaptation(BaseModel):
+    version: str
+    input_sha256: SHA256
+    original_rejection: str
+
+
 class MatcherAvailability(BaseModel):
     profile: MatcherProfile
     available: bool
@@ -319,6 +325,7 @@ class MatcherAssessment(BaseModel):
     message: str
     loaded_rules: int | None = None
     probe_matches: int | None = None
+    adaptation: MatcherAdaptation | None = None
 
 
 class MatcherLoadReport(BaseModel):

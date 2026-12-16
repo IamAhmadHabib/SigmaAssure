@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - architecture
@@ -63,6 +63,8 @@ Full-library deletion uses the existing rule-level timestamps and retains source
 [Migration 008](../../Code/backend/migrations/008_corpus_evidence.sql) adds `verified_corpus_sources` and `matcher_assessments`. Verified sources reference the existing provenance key and store the trusted manifest SHA-256 and verification time. A reported commit can receive proof later after a successful pinned import of the exact bytes. Add this proof inside the import transaction and preserve the original observation.
 
 Matcher assessments are keyed by revision UUID and probe fingerprint. Store the source hash, pinned inputs, UTC check time, outcome and applicable diagnostics. Save results after checking without holding a write lock while a matcher process runs. Retain terminal results and allow transient errors to be retried. The additional tables keep the original source, metadata and validation records available across the migration. See [[API Architecture]] and ADR-022 in [[Architecture Decision Records]].
+
+The v3 probe fingerprint includes the modifier compatibility version. Adapted results record the temporary rule input hash alongside the saved source hash in the existing evidence JSON. Prior assessments retain their original fingerprint. See ADR-030 in [[Architecture Decision Records]].
 
 ## Implemented schema version 9
 

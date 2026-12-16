@@ -105,15 +105,58 @@ class DetectionRunTests(unittest.TestCase):
         self.require_binary()
         quiet = self.save(SOURCE.replace("LabInventory.exe", "QuietSample.exe"))
         rejected = self.revise(quiet, SOURCE.replace(
-            "Image|contains: '\\Downloads\\'", "CommandLine|contains|windash: '-inventory'",
+            "Image|contains: '\\Downloads\\'", "CommandLine|fieldref: 'OriginalFileName'",
         ))
         result = self.client.post(RUNS, json=self.payload(quiet, candidate=rejected)).json()
         baseline, candidate = [revision["result"] for revision in result["revisions"]]
         self.assertEqual((baseline["state"], baseline["loaded_rules"], baseline["matches"]), ("completed", 1, []))
         self.assertEqual((candidate["state"], candidate["loaded_rules"], candidate["matches"]), ("skipped", 0, None))
         self.assertEqual(candidate["code"], "matcher_rejected_rule")
-        self.assertIn("windash", candidate["message"])
+        self.assertIn("fieldref", candidate["message"])
         self.assertIsNone(result["difference"])
+
+    def test_windash_adaptation_matches_all_five_spellings_in_detection_runs(self):
+        self.require_binary()
+        source = SOURCE.replace("Image|contains: '\\Downloads\\'", "CommandLine|contains|windash: '-inventory'")
+        rule = self.save(source)
+        records = []
+        for number, flag in enumerate(("-inventory", "/inventory", "–inventory", "—inventory", "―inventory", "-other"), 1):
+            event = json.loads(EVENTS)[0]
+            event["Event"]["System"]["EventRecordID"] = number
+            event["Event"]["EventData"]["CommandLine"] = "LabInventory.exe " + flag
+            records.append(event)
+        response = self.client.post(RUNS, json=self.payload(rule, events=json.dumps(records).encode()))
+        self.assertEqual(response.status_code, 201, response.text)
+        revision = response.json()["revisions"][0]
+        result = revision["result"]
+        self.assertEqual(result["state"], "completed", result["message"])
+        self.assertEqual([event["row"] for event in result["matches"]], [1, 2, 3, 4, 5])
+        self.assertNotEqual(revision["sha256"], result["adaptation"]["input_sha256"])
+        self.assertEqual(result["adaptation"]["original_rejection"], "unsupported modifiers - windash")
+
+    def test_windash_and_contains_on_one_field_stay_conjunctive(self):
+        self.require_binary()
+        source = SOURCE.replace("Image|contains: '\\Downloads\\'", (
+            "CommandLine|contains: 'marker'\n    CommandLine|contains|windash: '-inventory-check'"
+        ))
+        rule = self.save(source)
+        direct = self.revise(rule, source.replace(
+            "CommandLine|contains|windash: '-inventory-check'",
+            "CommandLine|re: '(?:-|/|\u2013|\u2014|\u2015)[Ii][Nn][Vv][Ee][Nn][Tt][Oo][Rr][Yy]-[Cc][Hh][Ee][Cc][Kk]'",
+        ))
+        records = []
+        for number, text in enumerate(("marker /INVENTORY-check", "marker /inventory/check",
+                                        "marker", "/inventory-check", "marker /ınventory-check"), 1):
+            event = json.loads(EVENTS)[0]
+            event["Event"]["System"]["EventRecordID"] = number
+            event["Event"]["EventData"]["CommandLine"] = text
+            records.append(event)
+        response = self.client.post(RUNS, json=self.payload(rule, events=json.dumps(records).encode(), candidate=direct))
+        self.assertEqual(response.status_code, 201, response.text)
+        run = response.json()
+        self.assertEqual(run["difference"], {"retained": [1], "gained": [], "lost": []})
+        self.assertIsNotNone(run["revisions"][0]["result"]["adaptation"])
+        self.assertIsNone(run["revisions"][1]["result"]["adaptation"])
 
     def test_infrastructure_failures_and_invalid_matcher_output_produce_no_claim(self):
         rule = self.save()

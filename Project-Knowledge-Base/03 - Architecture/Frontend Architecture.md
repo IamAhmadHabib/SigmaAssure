@@ -27,6 +27,8 @@ The progress bar, processed count and percentage stay at the top of the dialog a
 
 The folder dialog offers a pinned SigmaHQ identity or a local reported identity. The pinned mode hashes selected bytes, displays mismatches before a write and displays verified counts as the exact sources save. When import finishes, **Check matcher load** measures the saved revision IDs in batches with independent progress and filters. The JSON export includes both verdicts, probe provenance and any failed verification. Studio's **Validation** tab exposes the stored matcher result for the exact revision. **Folder provenance** identifies a verified commit when a proof exists. See ADR-022 in [[Architecture Decision Records]] and [[Test Cases]].
 
+**Loaded via compatibility** denotes a successful check of a temporary rule form. The total loaded count includes these checks, with an adapted subtotal. The JSON export records the adaptation version, input hash and original rejection. See ADR-030 in [[Architecture Decision Records]].
+
 ## Rule Studio
 
 [Rule Studio](../../Code/frontend/src/RuleStudio.tsx) opens a full-width YAML pane in its main column beside Properties. Properties shows the Windows logo and a text platform label for Windows rules, ATT&CK facets, copyable identifiers and folder provenance where recorded. **Conditions** opens the expanded Boolean graph. Selector nodes expand and focus their corresponding source-value disclosure. **Validation** and **History** keep detailed results and saved versions accessible. Validation review and condition results load when their own tab opens. Narrow layouts stack panels and contain wide graphs and diffs within their own scroll area. See ADR-021 in [[Architecture Decision Records]].

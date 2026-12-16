@@ -13,8 +13,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .chainsaw_compat import COMPATIBILITY_VERSION
 from .matcher import GLOBAL_ARGS, HUNT_ARGS, LINT_ARGS, LOADED_RULE_COUNT, RULE_REJECTED, MatcherBusy, PinnedMatcher
-from .models import SHA256, Check
+from .models import SHA256, Check, MatcherAdaptation
 from .store import RevisionSource
 
 RUN_CONTRACT = "chainsaw-sysmon-json-v1"
@@ -85,12 +86,14 @@ class RunMatcher(BaseModel):
     binary_sha256: SHA256
     mapping_sha256: SHA256
     expected_mapping_sha256: SHA256 = MAPPING_SHA256
+    compatibility_version: str | None = None
 
     @classmethod
     def snapshot(cls, matcher: PinnedMatcher):
         return cls(
             version=matcher.profile.version, binary_sha256=matcher.profile.binary_sha256,
             mapping_sha256=hashlib.sha256(matcher.mapping).hexdigest(),
+            compatibility_version=COMPATIBILITY_VERSION,
         )
 
 
@@ -120,6 +123,7 @@ class DetectionResult(BaseModel):
     commands: list[list[str]] = Field(default_factory=list)
     stdout_sha256: SHA256 | None = None
     matches: list[EventRecord] | None = None
+    adaptation: MatcherAdaptation | None = None
 
 
 class RunRevision(RunRevisionRef):
@@ -275,10 +279,15 @@ def run_revision(
     process = execution.process
     loaded = LOADED_RULE_COUNT.search(process.stderr)
     loaded_rules = int(loaded[1]) if loaded else None
-    commands = [HUNT_COMMAND, LINT_COMMAND] if execution.lint_attempted else [HUNT_COMMAND]
+    commands = [HUNT_COMMAND]
+    if execution.adaptation:
+        commands.extend((LINT_COMMAND, HUNT_COMMAND))
+    if execution.lint_attempted:
+        commands.append(LINT_COMMAND)
     evidence = dict(
         exit_code=process.returncode, loaded_rules=loaded_rules, commands=commands,
         stdout_sha256=hashlib.sha256(process.stdout.encode("utf-8")).hexdigest(),
+        adaptation=execution.adaptation,
     )
     if process.returncode == 1 and RULE_REJECTED in process.stderr:
         reason = execution.rejection or "Chainsaw reported zero loaded detections for this revision."
@@ -293,7 +302,9 @@ def run_revision(
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return failed("matcher_evidence_invalid", "Chainsaw output could not be verified against the uploaded events.", **evidence)
     return DetectionResult(
-        state="completed", code="match_complete", message="Chainsaw loaded the revision and completed the event scan.",
+        state="completed", code="match_complete",
+        message=("Chainsaw loaded a compatible form of the saved rule and completed the event scan."
+                 if execution.adaptation else "Chainsaw loaded the revision and completed the event scan."),
         matches=matches, **evidence,
     )
 

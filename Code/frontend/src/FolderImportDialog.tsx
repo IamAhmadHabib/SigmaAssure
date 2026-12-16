@@ -99,8 +99,11 @@ export default function FolderImportDialog({ onClose, onImported }: { onClose: (
   const verifiedFiles = snapshot ? rows.filter(row => row.verified_manifest_sha256 === snapshot.manifest_sha256).length : 0
   const verifiedSnapshot = !!snapshot && !!verification?.verified && complete && verifiedFiles === snapshot.file_count
   const revisionIds = [...new Set(rows.flatMap(row => row.revision_id ? [row.revision_id] : []))]
-  const matcherCounts = { loaded: 0, skipped: 0, error: 0, unchecked: revisionIds.length - assessments.size }
-  for (const result of assessments.values()) matcherCounts[result.state] += 1
+  const matcherCounts = { loaded: 0, compatible: 0, skipped: 0, error: 0, unchecked: revisionIds.length - assessments.size }
+  for (const result of assessments.values()) {
+    matcherCounts[result.state] += 1
+    if (result.state === 'loaded' && result.adaptation) matcherCounts.compatible += 1
+  }
   const pendingMatcher = revisionIds.filter(id => !assessments.has(id) || assessments.get(id)?.state === 'error')
   const needle = query.trim().toLowerCase()
   const visible = rows.filter(row => (filter === 'all' || row.status === filter)
@@ -321,6 +324,7 @@ export default function FolderImportDialog({ onClose, onImported }: { onClose: (
               {(['loaded', 'skipped', 'error', 'unchecked'] as const).map(state => <li key={state}>
                 {state === 'unchecked' ? 'Unchecked' : matcherLabels[state]} <strong>{matcherCounts[state].toLocaleString()}</strong>
               </li>)}
+              {matcherCounts.compatible > 0 && <li>Of loaded, adapted <strong>{matcherCounts.compatible.toLocaleString()}</strong></li>}
             </ul>
             {assessments.size > 0 && <select aria-label="Filter by matcher status" value={matcherFilter}
               onChange={event => { setMatcherFilter(event.target.value as MatcherFilter); setPage(0) }}>

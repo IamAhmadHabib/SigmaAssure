@@ -67,6 +67,7 @@ export function DetectionRunDetail({ id }: { id: string }) {
               {result?.matches && <p className="run-match-count">
                 <strong>{toNumber(result.matches.length)}</strong> of {toNumber(run.inputs.event_count)} events matched
               </p>}
+              {result?.state === 'completed' && result.adaptation && <p>Chainsaw used a compatible form of this revision.</p>}
               {result?.state !== 'completed' && <p>{result?.message
                 ?? (run.state === 'interrupted' ? 'The revision has no saved outcome.' : 'Waiting for the matcher result.')}</p>}
             </li>

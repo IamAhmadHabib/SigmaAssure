@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Chainsaw modifier compatibility
+
+The pinned corpus rerun measured 1,192 loaded of 1,193. The default workspace stores the new probe results for the verified revision IDs and hashes. The `fieldref` rule remains skipped. The original baseline and v3 results use distinct fingerprints. See ADR-030 and [[Test Cases]] for the corpus, synthetic match checks and local report.
+
 ## 2026-12-17 · Rule comparison Venn diagram
 
 **Compare rule logic** shows a themed Venn diagram based on the recorded solver outcomes, including rules proven empty. Both normal previews serve the new frontend. See [[Frontend Architecture]] and [[Test Cases]] for browser verification and the existing Chainsaw compatibility evidence.

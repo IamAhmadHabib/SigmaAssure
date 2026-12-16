@@ -47,6 +47,8 @@ FR-01.1 compares the pinned SigmaHQ process-creation folder against the complete
 
 The active M01 profile is `windows-process-creation-v4`. It adds the exact `base64offset|contains` and `fieldref` chains to the v3 profile, which already supports `contains|windash`, `re`, `re|i`, `contains|all` and unmodified scalar `null`. The Library uses the active profile, and history preserves the result recorded at save. Chainsaw compatibility is measured separately with a pinned Sysmon JSON probe. Formal interpretation and captured-event replay are tracked under M02 and M09. See ADR-017, ADR-019, ADR-020 and ADR-022 in [[Architecture Decision Records]] and [[Test Cases]].
 
+ADR-030 extends evidence for FR-01.4 and FR-01.5 and offline matching under FR-09.1–FR-09.3. Record any compatible temporary input separately from its source revision and keep `fieldref` skips explicit. See [[Offline Detection Runs]] and [[Test Cases]].
+
 ## Workspace presentation
 
 FR-11.1 and FR-11.4 include the source-backed Overview and saved-revision facets in Library. FR-EX.01 includes the annotated source diff and collapsed unchanged context. FR-EX.02 displays independent checks and declared field mapping in Validation, with an interactive named-selector tree in Conditions. These views extend the runnable workspace coverage. Track the experiment and report requirements separately in [[Feature Map and Manual Test Guide]]. See [[Frontend Architecture]] and [[Test Cases]].

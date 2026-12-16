@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from backend import corpus_snapshot
 from backend.main import create_app
-from backend.matcher import PinnedMatcher
+from backend.matcher import HuntExecution, PinnedMatcher
 from backend.models import MatcherAvailability
 
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures/rules/lab-inventory-downloads.yml"
@@ -138,7 +138,7 @@ class MatcherInventoryTests(unittest.TestCase):
         malformed = self.save("invalid.yml", "title: [")
         linux = self.save("linux.yml", SOURCE.replace("product: windows", "product: linux"))
         outcome = subprocess.CompletedProcess([], 0, stdout="[]", stderr="[+] Loaded 1 detection rules\n")
-        with patch.object(self.runner, "run_probe", return_value=(outcome, None)) as probe:
+        with patch.object(self.runner, "run_probe", return_value=HuntExecution(outcome)) as probe:
             first = self.load(outside, malformed, linux)
             self.assertEqual(first.status_code, 200, first.text)
             items = first.json()["items"]
@@ -187,3 +187,20 @@ class MatcherInventoryTests(unittest.TestCase):
         assessments = response.json()["items"]
         self.assertEqual([(row["state"], row["loaded_rules"], row["probe_matches"]) for row in assessments],
                          [("loaded", 1, 1), ("loaded", 1, 0)])
+
+    def test_actual_matcher_supports_regex_i_with_separate_input_evidence(self):
+        local = PinnedMatcher()
+        if not local.availability().available:
+            self.skipTest("Pinned Windows Chainsaw installation is required for the real matcher check.")
+        source = SOURCE.replace(
+            "Image|endswith: '\\LabInventory.exe'", r"Image|re|i: 'LABINVENTORY\.EXE$'",
+        )
+        rule = self.save("regex-i.yml", source)
+        with TestClient(create_app(self.path, serve_frontend=False, matcher=local)) as client:
+            response = client.post("/api/rules/matcher-load", json={"revision_ids": [rule["revision"]["id"]]})
+            self.assertEqual(response.status_code, 200, response.text)
+            row = response.json()["items"][0]
+            self.assertEqual((row["state"], row["code"], row["probe_matches"]), ("loaded", "matcher_loaded_compatible", 1))
+            self.assertEqual(row["source_sha256"], digest(source))
+            self.assertNotEqual(row["source_sha256"], row["adaptation"]["input_sha256"])
+            self.assertEqual(row["adaptation"]["original_rejection"], "unsupported modifiers - i")

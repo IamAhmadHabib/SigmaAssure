@@ -154,3 +154,7 @@ M10 accepts a local file pair through M11. The application neither starts a VM n
 ## ADR-029 Bounded Sigma regex in the formal domain
 
 **17 December 2026 · Implemented at the project owner's request.** Extend ADR-023 with `process-creation-strings-v2`. Translate the supported regex syntax into Z3 regular languages over the existing bounded field alphabet. Preserve case when it affects matching, and check generated witnesses against the original regex using RE2. Record unsupported constructs explicitly. Earlier comparisons retain their recorded profile version. See [[Backend Architecture]] and [[Test Cases]].
+
+## ADR-030 Retry supported Chainsaw modifier rejections
+
+**17 December 2026 · Implemented at the project owner's request.** Extend ADR-022 and ADR-024 with one compatibility retry after Chainsaw 2.16.5 rejects supported `contains|windash` or `re|i` terms. Use pySigma's bounded dash expansion, preserve the conjunction of selectors on a repeated field, and carry the regex case flag into the pattern. Keep the original saved bytes and record the temporary rule's hash and original lint reason. Version the probe fingerprint and retain the original evidence. Chainsaw 2.18.1 admits both modifiers but expands internal dashes differently from pySigma. Keep field-to-field equality unsupported in Chainsaw pending a representation that preserves its semantics. See [[Offline Detection Runs]] and [[Test Cases]].

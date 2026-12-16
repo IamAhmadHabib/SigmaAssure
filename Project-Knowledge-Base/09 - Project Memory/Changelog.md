@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Chainsaw modifier compatibility
+
+Added a bounded retry for selected modifier rejections and recorded temporary input hashes in load and scan evidence. The pinned 1,193-rule probe loaded 1,192 rules, including 87 via compatibility. See ADR-030 and [[Test Cases]].
+
 ## 2026-12-17 · Rule comparison Venn diagram
 
 Added a Venn diagram for the shared and exclusive solver results with Light and Dark styling. See [[Frontend Architecture]] and [[Test Cases]].

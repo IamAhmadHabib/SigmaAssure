@@ -9,6 +9,21 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Chainsaw modifier compatibility rerun
+
+Checked all 1,193 rules from the pinned SigmaHQ commit `97a340da810a1dc0a0f937caf462c912a9923528`. Verified the saved source hashes against the manifest and reused the Chainsaw 2.16.5 binary, Sysmon mapping and two-event probe from the original inventory. The v3 fingerprint is `609dd481c2099e8dca4c394dfbfb9dff423f792028d69c11b9e8ec8c4d78fe9f`.
+
+| Prior result | Rules | Rerun result |
+| --- | ---: | --- |
+| Loaded directly | 1,105 | Loaded directly |
+| Unsupported `windash` | 82 | Loaded via compatibility |
+| Unsupported `i` on `re\|i` | 5 | Loaded via compatibility |
+| Unsupported `fieldref` | 1 | Skipped |
+
+The single remainder is `proc_creation_win_susp_cross_user_process_spawn.yml`. The local `sigmaassure-chainsaw-final.json` report has SHA-256 `b735c7bbb99d59116fcf859bc99913976344ec1cfad93ea8e0205d42bbff4770`. Confirmed the original and new states for every path and linked the measured results to the same revision IDs and source hashes in the default database. The separate 2.18.1 check on the 88 original rejects also loaded 87, with the same field reference rejection. Its source expands dash positions beyond the pySigma modifier's scope. See ADR-030 and the [2.18.1 Sigma converter](https://github.com/WithSecureOpenSource/chainsaw/blob/v2.18.1/src/rule/sigma.rs).
+
+Backend tests verified all five dash spellings, a negative case for internal dash substitution, two same-field conjunctive selectors, case-insensitive regex, original and adapted input digests, and the explicit field reference rejection. Chrome verified **Loaded via compatibility** for the command directory rule and **Skipped** for the cross-user process rule. Both normal previews served the v3 matcher profile. The production frontend build, 65 backend tests and 10 documentation tests passed.
+
 ## 2026-12-17 · Rule comparison Venn diagram
 
 Chrome verified the Venn diagram with an overlap result from the WSL and Xwizard pair (comparison 9df0a775-5173-4c69-a820-fb89ec960add) and a live equivalent result (comparison e2cfc3d4-0944-4f4b-ac4d-d8317780f615). In controlled browser responses at 390 px, a timed-out region and a region without a recorded check had distinct labels, the proven empty left rule yielded two empty regions, and an unsupported comparison displayed its diagnostic. Inspected the Light and Dark diagrams and confirmed the responsive layout. Both regular previews served the updated build. The production build, 62 backend tests and 10 documentation tests passed.
