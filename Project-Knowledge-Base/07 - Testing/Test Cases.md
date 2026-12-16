@@ -9,6 +9,12 @@ tags:
 
 # Test Cases
 
+## 2026-12-16 · SDS rehearsal
+
+Ran `Start-SDS-Demo.cmd --check` on the three SDS snapshots. Each copy served the UI, health endpoint and selected record. The first lookup found a deleted copy as well as the live rule. Filtering by exact title, revision and active status fixed the ambiguity. The original SHA-256 hashes stayed unchanged. Separate checks rejected absent snapshots and a missing second exhibit, verified three distinct loopback URLs with browser opening mocked and confirmed shutdown and temporary directory cleanup.
+
+Opened the three printed URLs in an isolated Chrome session with Playwright. Rule Studio showed the high-to-low edit between revisions 1 and 2. The first Z3 comparison timed out on the right predicate. A retry at the same 1,800 ms budget returned **Equivalent** and two empty exclusive regions. The synthetic lab record showed passing file and rollback checks. The recorded comparison showed one retained and one lost event. Chrome reported zero console errors on all three tabs. Closed the test browser and stopped the launcher. No Windows guest was started. See [[Development Setup]] and [[Known Issues]] KI-09.
+
 ## 2026-12-16 · Directory migration
 
 From `Code/`, the 58 backend test methods passed in 25.611 seconds on an isolated test path. All 10 documentation tests passed. The pinned matcher verified successfully. The TypeScript and Vite build and the offline controller checks passed. The launcher rejected an unknown mode. On both ports the health route returned profile v4, the HTML and JavaScript loaded and the rule count matched SQLite. The standard and preview databases retained the original SHA-256 values. The checks used both local libraries. No guest was started. See [[Development Setup]] and [[Current Project State]].

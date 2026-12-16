@@ -10,7 +10,9 @@
 | **[Resources](Resources/)** | Project planning and design references. The university guidelines, examples and earlier report copies are local. |
 | **`data/`** | Local databases, backups, tools and archived test work. Excluded from Git. |
 
-On the prepared Windows laptop run `.\Code\Start-SigmaAssure.cmd preview` from the repository root and open [the presentation library](http://127.0.0.1:8766/#library). For the standard workspace use `.\Code\Start-SigmaAssure.cmd` and [port 8000](http://127.0.0.1:8000/). Stop the server with Ctrl+C.
+**SDS demonstration on the prepared laptop.** Double-click [Start-SDS-Demo.cmd](Code/Start-SDS-Demo.cmd) for Rule Studio, a synthetic lab report and a synthetic event comparison. Edits last until you press Enter in the launcher. See the [team walkthrough](<Project-Knowledge-Base/06 - Development/Development Setup.md#rehearse-the-sds-demonstration>).
+
+**Regular use.** Run `.\Code\Start-SigmaAssure.cmd` from the repository root and open [the default workspace](http://127.0.0.1:8000/). Use `.\Code\Start-SigmaAssure.cmd preview` to work with the [saved presentation library](http://127.0.0.1:8766/#library). Both modes save edits. Stop the server with Ctrl+C.
 
 ## About the project
 

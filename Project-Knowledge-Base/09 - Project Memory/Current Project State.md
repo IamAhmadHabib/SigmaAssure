@@ -9,6 +9,8 @@ tags:
 
 # Current Project State
 
+**SDS presentation, 16 December 2026.** The private deck and three temporary demonstration workspaces are ready for team rehearsal. [[Session Handover]] gives presenter timings. [[Development Setup]] describes how to launch the demo and handle a solver timeout. The synthetic examples remain distinct from the Windows controller pilots and planned M12 study.
+
 **16 December 2026.** [Code](../../Code/README.md) is the application working directory. [[Development Setup]] describes the default and presentation launchers. The two existing database files in `data/` are unchanged. [[Project Scope]] identifies the current Word documents in `Reports/`. The directory change preserves the implementation status and scope below.
 
 **SDS 1.2, 14 December 2026.** The team shares the current Scope, SRS and SDS Word documents in the private repository under `Reports/`. Use the Word version of SDS 1.2 for the latest revision dates. The local PDF predates those edits. Chapter 3 contains the design models for all 12 modules, Chapter 4 records implementation at `b426b1b` and §5.5 traces all 100 requirements. See [[Session Handover]] for document checks and [[Test Cases]] for the original test observations. The team still needs to review the declaration, confirm the progress calculation with the supervisor and check submission status. No live M12 benchmark results have been reported.

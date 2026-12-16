@@ -11,7 +11,7 @@ tags:
 
 | Priority | Task | Lead and completion evidence |
 | --- | --- | --- |
-| P0 | Rehearse the SDS presentation | Team. Launch the presentation workspace via [[Development Setup]], confirm the library and check the walkthrough in [[Feature Map and Manual Test Guide]]. Keep the live benchmark distinct from the recorded offline checks. |
+| P0 | Rehearse the SDS presentation together | Team. Export the saved Spaces presentation for offline PowerPoint use and check the projector and speaker notes. Time the speaker handoffs in [[Session Handover]] and the three demo tabs in [[Development Setup]]. Keep the live benchmark distinct from the recorded offline checks. |
 | P0 | Review SDS 1.2 with the supervisor | Team. Use the shared Word file in `Reports/` and refresh the PDF before distributing it. Check the declaration on i and approval page on ii. Confirm the contributions, partial credit and three pilot items in §4.1. Review the supporting evidence in Chapter 5, confirm portal status and follow the required review and submission process. See [[Session Handover]] and [[Testing Strategy]]. |
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. The M03 reset and EVTX runs are recorded in [[Windows Lab Controller]]. Next, link attribution and effect evidence and confirm the matcher work with the team. |

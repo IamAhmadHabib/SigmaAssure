@@ -71,6 +71,20 @@ After updating the backend, restart the local Uvicorn process from the same chec
 
 After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. Check that [local health](http://127.0.0.1:8000/api/health) reports `windows-process-creation-v4` before reloading. A large library may need a longer first startup for each profile version. Use a separate `SIGMAASSURE_DB` for reimport and whole-library deletion tests. See [[Test Cases]].
 
+## Rehearse the SDS demonstration
+
+On the prepared laptop run `.\Start-SDS-Demo.cmd` from `Code/`. The launcher opens three browser tabs backed by disposable copies of the local SDS records. It needs the Python environment, the built client and `data/sds-final/dbsig.db`, `dbm03.db` and `dbm09.db` at the repository root. The snapshots stay off GitHub. The launcher uses three free loopback ports and prints the URLs. If a browser tab does not open, use its printed URL. Keep the terminal open until discussion ends. Press Enter there to stop the servers and discard the copies. No VM is needed.
+
+Run `.\Start-SDS-Demo.cmd --check` for a quick check without opening a browser. The regular `preview` launcher has the rule library but separate run histories. Use the three demo tabs for slide 16.
+
+| Presenter | Tab | What to show in 70 seconds |
+| --- | --- | --- |
+| Ahmad | Rule Studio | Start on revision 2. Under **History**, compare revision 1 with latest. Severity changed from high to low. Close the diff. Under **Conditions**, select **Compare rule logic**, choose the same rule, set **Right revision** to **1** and click **Compare**. Explain why both exclusive regions are empty. |
+| Zurriat | Lab runs | Identify this as the synthetic lab report. Show the file checks, rollback status and original capture link. Distinguish file integrity from event attribution. |
+| Junaid | Detection runs | Show the separate inventory example. The second revision adds a folder condition. Record 1 still matches and record 2 no longer matches. Explain the proposed benchmark that holds the target rule fixed. |
+
+Z3 can report **Unresolved** if the 1.8 s comparison budget expires. Show the timeout and retry once. If it persists, use the screenshot on slide 15 and identify it as the earlier recorded result. See [[Known Issues]] KI-09 and [[Test Cases]].
+
 ## Run the M03 Windows lab
 
 **To inspect files only**, update the pinned Python packages, build the frontend and restart the API as above. Open [Lab runs](http://127.0.0.1:8000/#lab) with an operator-provided pair. No VMware installation or guest credentials are needed on the review computer. See [[Feature Map and Manual Test Guide]].

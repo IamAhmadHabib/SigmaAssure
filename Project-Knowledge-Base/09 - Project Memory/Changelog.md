@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-16 · SDS presentation
+
+Prepared 20 slides and presenter notes. Added the [rehearsal launcher](../../Code/Start-SDS-Demo.cmd) and [temporary workspace runner](../../Code/scripts/sds_demo.py) for the three recorded examples. See [[Development Setup]] and [[Session Handover]].
+
 ## 2026-12-16 · Application paths
 
 Moved the application, lab controller, fixtures and scripts into `Code/`. Added a Windows launcher and updated workflow paths and document checks. Archived duplicate reports locally and preserved both databases. See [[Knowledge Base Map]] and [[Session Handover]].

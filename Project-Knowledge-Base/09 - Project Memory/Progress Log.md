@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-16 · Rehearsed three SDS examples
+
+Reviewed all 20 slide renders and checked the private deck against SDS 1.2 and the faculty guidelines. Rehearsed the revision diff, formal comparison, lab report and event comparison in Chrome. The formal comparison resolved on retry. See [[Test Cases]] and [[Known Issues]]. This preparation adds no credit to the 60 core functional requirements.
+
 ## 2026-12-16 · Organized the workspace
 
 Grouped the application and test tools in `Code/` and references in `Resources/`. Retained current reports and evidence under `Reports/`. Verified the migrated Python environment, test suites, build, controller and both local launch modes. See [[Test Cases]] and [[Development Setup]].
