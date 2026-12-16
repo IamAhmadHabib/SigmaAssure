@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Formal regex support
+
+Translated 39 previously regex-rejected revisions under v2. Chrome verified **Overlap** for the reported WSL and non-default Xwizard pair, and an explicit unresolved outcome for the separate Xwizard COM object pair. See ADR-029 and [[Test Cases]].
+
 ## 2026-12-17 · GitHub publication policy
 
 Confirmed the owner permits the public GitHub origin. Updated the canonical agent workflow and Obsidian policy. Reviewed the queued Rule Studio commits for publication and validated the vault against the remote baseline.

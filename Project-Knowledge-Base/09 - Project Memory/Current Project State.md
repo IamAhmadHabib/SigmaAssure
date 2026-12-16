@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**Rule Studio · 17 December 2026.** **Compare rule logic** requests 15 seconds for each solver query. Up to five checks can run for a pair. Both local previews serve the current request schema. See ADR-028, [[Test Cases]] and KI-09 in [[Known Issues]].
+**Rule Studio · 17 December 2026.** **Compare rule logic** uses `process-creation-strings-v2` and supports a bounded subset of Sigma regex. Each solver query has a 15-second limit. See ADR-028, ADR-029, [[Test Cases]] and KI-09 in [[Known Issues]].
 
 **SDS presentation, 17 December 2026.** Present `Reports/SigmaAssure SDS Presentation - Evaluation.pptx`. The editable 19-slide deck expands the SRS responses, shows observed results in the traceability table and gives the complete dashboard more space. The previous local deck and earlier Spaces revision are superseded. [[Session Handover]] gives the slide order and timings. [[Development Setup]] covers slide 17 and the offline viewer. Both new backend runs passed 57 of 58 methods due to a solver timeout. See [[Test Cases]] and [[Known Issues]] KI-09. The synthetic examples remain distinct from the Windows controller pilots and planned M12 study.
 

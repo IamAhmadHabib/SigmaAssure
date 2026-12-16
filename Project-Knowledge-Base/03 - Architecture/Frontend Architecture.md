@@ -37,6 +37,8 @@ In **Conditions**, [Compare rule logic](../../Code/frontend/src/FormalCompareDia
 
 The [Studio request](../../Code/frontend/src/api.ts) gives each solver query up to 15 seconds. Later queries receive their own time after an earlier timeout. The comparison can use up to 75 seconds of solver time across the five queries. The result records the applied budget and scope, and timeouts remain visible as unresolved evidence. See ADR-028 and KI-09 in [[Known Issues]].
 
+**Compare rule logic** displays `process-creation-strings-v2` on new evidence, including comparisons with supported regex selectors. A regex outside the subset produces a diagnostic on the affected rule. A solver timeout still appears on the affected query. See ADR-029 and [[Test Cases]].
+
 The [review panel](../../Code/frontend/src/RuleReview.tsx) loads the exact open revision in **Validation**. It shows mapped and unmapped field counts, selector provenance, Sysmon XML paths, and ATT&CK states with text labels. The editor offers the same details in a collapsed disclosure after validation and shows the advisory count. Typing invalidates the prior preview. The panels use shared Light and Dark theme tokens. See [[API Architecture]] and [[Test Cases]].
 
 Checking rows in the Library exposes **Delete … selected** beside **Export … selected**. The [confirmation dialog](../../Code/frontend/src/RuleDeleteDialog.tsx) lists the checked rules, focuses Cancel and submits each row's latest revision identity. A successful delete refreshes the active views. Star buttons fill yellow across both themes. Existing Studio links show deleted rules and their read-only history. See [[Feature Map and Manual Test Guide]].

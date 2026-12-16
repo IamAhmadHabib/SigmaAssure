@@ -24,6 +24,7 @@ tags:
 | P1 | Reconcile FR-EX.03 and VT-24 after the product replay removal | Team and supervisor. Record any approved formal scope change before restoring a replay workflow in the product. |
 | P1 | Verify formal comparison plans and data dependencies with the team | M04/M09–M12. Preserve the recorded VT-26–VT-28 objectives and clarify the interfaces needed after ADR-011. |
 | P1 | Review remaining formal solver timeouts | M02. Reproduce unresolved pairs by revision under the 15-second per-query Studio budget and record which checks time out. The default preview schema was verified after restart. See [[Test Cases]] and KI-09 in [[Known Issues]]. |
+| P1 | Review remaining formal regex constructs | M02. Use the v2 eligibility census and recorded diagnostics to prioritize any further additions. See ADR-029 and [[Test Cases]]. |
 | P1 | Add experiment-linked collateral results and experiment lineage | M09/M10. Separate target-only and comparison-set outcomes and connect validated manifests, baseline, candidate, reduction and repeatability runs. |
 | P1 | Pilot 3B and 7B local rule drafting and select a digest | M11 with M12. Record quantized model comparisons and VT-25. |
 | P2 | Freeze benchmark, run final comparisons and prepare independent reproduction package | All. Meet [[Objectives]] and publish measured outcomes. |

@@ -69,7 +69,7 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 
 1. Open a saved process-creation rule in Studio. Under **Conditions**, select **Compare rule logic** and choose a second rule by title, filename or Sigma ID. Set the right revision number to compare against a historical version.
 2. Compare an exact image-name rule with a suffix rule that covers it. Expect containment. Open **Both rules** and the exclusive results to see the checked abstract event fields. The individual queries also show whether either predicate is empty.
-3. Compare a profile-ready rule containing raw Sigma regex and check the explicit **Unsupported** reason for the formal domain. Download the evidence and retrieve it from **GET /api/rules/formal-comparisons/{comparison_id}**. The ID, pinned revisions and query results should match the exported JSON. See [[Test Cases]].
+3. Compare a rule with a supported regex, such as an anchored executable name, against a Sigma string rule. Check the v2 profile in the result. A regex with a word boundary still shows **Unsupported**. Download the evidence and retrieve it from **GET /api/rules/formal-comparisons/{comparison_id}**. The profile, exact revisions and query results should match the export. See [[Test Cases]].
 
 ## Offline detection runs
 

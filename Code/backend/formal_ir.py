@@ -10,14 +10,14 @@ from sigma.exceptions import SigmaError
 from sigma.rule import SigmaRule
 from sigma.types import SigmaExpansion, SigmaFieldReference, SigmaNull, SigmaRegularExpression, SigmaString, SpecialChars
 
+from .formal_regex import ALPHABET, RegexSearch, UnsupportedRegex, compile_search
 from .models import Outcome, Validation
 from .rule_review import EVENT_DATA_FIELDS
 from .validation import load_yaml
 
-FORMAL_PROFILE = "process-creation-strings-v1"
+FORMAL_PROFILE = "process-creation-strings-v2"
 MAX_FIELD_LENGTH = 512
 MAX_PREDICATES = 256
-DASH_VARIANTS = "–—―"
 FORMAL_FIELDS = frozenset(EVENT_DATA_FIELDS)
 Token = str | SpecialChars
 
@@ -32,6 +32,12 @@ class UnsupportedRule(ValueError):
 class FieldPattern:
     field: str
     tokens: tuple[Token, ...]
+
+
+@dataclass(frozen=True)
+class FieldRegex:
+    field: str
+    search: RegexSearch
 
 
 @dataclass(frozen=True)
@@ -56,17 +62,18 @@ class Negated:
     term: "Predicate"
 
 
-Predicate = FieldPattern | MissingField | SameValue | BooleanGroup | Negated
+Predicate = FieldPattern | FieldRegex | MissingField | SameValue | BooleanGroup | Negated
 
 
 @dataclass(frozen=True)
 class RulePredicate:
     expression: Predicate
     fields: frozenset[str]
+    original_case_fields: frozenset[str] = frozenset()
 
 
 def domain_text(value: str) -> bool:
-    return len(value) <= MAX_FIELD_LENGTH and all(" " <= char <= "~" or char in DASH_VARIANTS for char in value)
+    return len(value) <= MAX_FIELD_LENGTH and all(char in ALPHABET for char in value)
 
 
 def compile_rule(source: str, validation: Validation) -> RulePredicate:
@@ -79,12 +86,14 @@ def compile_rule(source: str, validation: Validation) -> RulePredicate:
     except (SigmaError, ValueError, yaml.YAMLError, TypeError, AttributeError, IndexError, KeyError) as exc:
         raise UnsupportedRule("condition_parse", "The saved Sigma predicate could not be translated.") from exc
     compiler = PredicateCompiler()
-    return RulePredicate(compiler.condition(expanded), frozenset(compiler.fields))
+    expression = compiler.condition(expanded)
+    return RulePredicate(expression, frozenset(compiler.fields), frozenset(compiler.original_case_fields))
 
 
 class PredicateCompiler:
     def __init__(self):
         self.fields: set[str] = set()
+        self.original_case_fields: set[str] = set()
         self.count = 0
 
     def count_node(self) -> None:
@@ -128,7 +137,14 @@ class PredicateCompiler:
                 raise UnsupportedRule("formal_literal", "The pattern has characters or length outside the formal string domain.")
             return FieldPattern(field, tuple(part.lower() if isinstance(part, str) else part for part in parts))
         if isinstance(value, SigmaRegularExpression):
-            raise UnsupportedRule("formal_regex", "Raw Sigma regular expressions are outside the formal profile.")
+            flags = sum(value.sigma_to_python_flags[flag] for flag in value.flags)
+            try:
+                search = compile_search(str(value.regexp), flags, self.count_node)
+            except UnsupportedRegex as exc:
+                raise UnsupportedRule("formal_regex", str(exc)) from exc
+            if search.needs_original_case:
+                self.original_case_fields.add(field)
+            return FieldRegex(field, search)
         raise UnsupportedRule("formal_value", "This selector value is outside the formal string and presence profile.")
 
 
@@ -137,6 +153,9 @@ def evaluate(predicate: Predicate, event: Mapping[str, str]) -> bool:
     if isinstance(predicate, FieldPattern):
         value = event.get(predicate.field)
         return value is not None and glob_accepts(predicate.tokens, value.lower())
+    if isinstance(predicate, FieldRegex):
+        value = event.get(predicate.field)
+        return value is not None and predicate.search.matches(value)
     if isinstance(predicate, MissingField):
         return predicate.field not in event
     if isinstance(predicate, SameValue):

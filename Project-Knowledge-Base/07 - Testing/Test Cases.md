@@ -9,6 +9,14 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Formal regex v2 verification
+
+The read-only census of the default library's 1,194 active revisions found 1,169 translatable under v2, up from 1,130 under v1. Thirty-nine of the 42 previously regex-rejected revisions now translate. The first rejection reason for the remaining 25 was 19 string-domain limits, three regex constructs, two complexity limits and one field outside the domain. Translation is separate from solver completion.
+
+Chrome verified Windows Binary Executed From WSL against Xwizard.EXE Execution From Non-Default Location under v2, with **Overlap** and independently confirmed witnesses in all three regions (comparison 0aba52cc-a3e6-496a-a68c-1887b838ee7a). The WSL comparison with COM Object Execution via Xwizard.EXE reached Z3 and remained unresolved after timeouts, with a confirmed **Left only** witness (comparison 88acf8da-fffe-4416-b777-e32c0f48e2fd). The earlier Xwizard v1 result retained its original recorded profile. Both new comparisons used an isolated copy of the default library and 15 seconds per check.
+
+The production build, all 62 backend tests and all 10 documentation tests passed. Both local previews reported v2 after restarting against their existing libraries. The default preview still retrieved the original v1 comparison evidence.
+
 ## 2026-12-17 · Recover the default preview after a solver API change
 
 Port 8000 reproduced HTTP 422 for the 15-second per-query request while the running Uvicorn served its earlier request schema. The default database had no active detection runs. Restarted only the default preview with `Code/Start-SigmaAssure.cmd` and its existing SQLite library.

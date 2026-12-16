@@ -150,3 +150,7 @@ M10 accepts a local file pair through M11. The application neither starts a VM n
 ## ADR-028 Independent time limits for Studio solver checks
 
 **17 December 2026 · Implemented at the project owner's request.** Give each solver check in Studio up to 15 seconds, so a timeout on one check leaves time for the remaining regions. Preserve the ADR-023 domain and uncertainty rules. Record the budget scope with new evidence and interpret older records as total-budget comparisons. See [[Frontend Architecture]], [[API Architecture]] and [[Test Cases]].
+
+## ADR-029 Bounded Sigma regex in the formal domain
+
+**17 December 2026 · Implemented at the project owner's request.** Extend ADR-023 with `process-creation-strings-v2`. Translate the supported regex syntax into Z3 regular languages over the existing bounded field alphabet. Preserve case when it affects matching, and check generated witnesses against the original regex using RE2. Record unsupported constructs explicitly. Earlier comparisons retain their recorded profile version. See [[Backend Architecture]] and [[Test Cases]].

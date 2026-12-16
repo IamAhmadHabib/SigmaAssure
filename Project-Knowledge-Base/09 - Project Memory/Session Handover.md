@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Formal regex support
+
+Rule Studio uses the versioned v2 formal domain. The default library census found 1,169 translatable revisions out of 1,194. The WSL and non-default Xwizard pair produced **Overlap** in Chrome. The Xwizard COM object pair still encountered solver timeouts. Earlier results retained their original profile versions. See ADR-029 and [[Test Cases]].
+
 ## 2026-12-17 · GitHub publication policy
 
 The owner authorized verified and scoped changes to be published to the configured GitHub repository whether public or private. The public origin is approved for the queued Rule Studio updates through `c598c18`. Reviewed the outgoing changes and validated the 43-note vault against the remote baseline. Follow [[Development Setup]] for future publication. KI-11 in [[Known Issues]] records the historical report review.

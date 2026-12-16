@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Formal regex support
+
+Added `process-creation-strings-v2` with a bounded Sigma regex subset and independent RE2 checks for returned witnesses. See ADR-029.
+
 ## 2026-12-17 · GitHub publication policy
 
 The owner approved automatic publication of verified changes and their vault notes to the configured public or private GitHub repository. See [[Development Setup]] and [[Documentation Governance]].

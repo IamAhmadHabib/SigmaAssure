@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 import yaml
+import z3
 
 from backend.formal_ir import compile_rule, evaluate
 from backend.formal_solver import ComparisonProblem, FormalQuery, compare_predicates
@@ -91,6 +92,8 @@ CASES = (
     ("windash expansion contains Unicode dash", pick("-demo", "Image|contains|windash"), pick("—demo"), "left_contains_right"),
     ("Base64 offset expansion contains a known lane", pick("Inventory", "Image|base64offset|contains"),
      pick("SW52ZW50b3J5", "Image|contains"), "left_contains_right"),
+    ("anchored case-sensitive regex", pick(r"^demo\.exe$", "Image|re"), EXACT, "right_contains_left"),
+    ("anchored case-insensitive regex", pick(r"^demo\.exe$", "Image|re|i"), EXACT, "equivalent"),
 )
 FINITE_VALUES = (
     None, "", "a", "DEMO.EXE", "demo.exe", "viewer.exe", "desktop.exe", "demo", "demox", "DEMO*",
@@ -125,6 +128,51 @@ EXPECTED_REGIONS = {
 
 
 class FormalSemanticsTests(unittest.TestCase):
+    def test_regex_encoding_agrees_with_reference_on_bounded_examples(self):
+        patterns = (
+            r"(?i)^[a-z]:\\(?:Tools|bin)\\demo\.exe$",
+            r"[a-zA-Z]:\\",
+            r"\{[0-9A-Fa-f]{2,3}\}$",
+            r"[^0-9]\d+?\s\w.{0,2}",
+            r"(?i:demo)(?-i:EXE)",
+            r"^(?:x{0}|[—–])$",
+            r"a{2,}",
+        )
+        values = (*FINITE_VALUES, "{0eA}", "x12 demo!", "DEMOEXE", "DEM OEXE", "demoexe", "aaa", "aa", "a")
+        for pattern in patterns:
+            with self.subTest(pattern=pattern):
+                rule = compiled(pick(pattern, "Image|re"))
+                problem = ComparisonProblem(rule, rule, deadline=None, query_budget_ms=15000)
+                for value in values:
+                    problem.solver.push()
+                    try:
+                        if value is None:
+                            problem.solver.add(z3.Not(problem.present["Image"]))
+                        else:
+                            representative = value if "Image" in rule.original_case_fields else value.lower()
+                            problem.solver.add(problem.present["Image"],
+                                               problem.values["Image"] == problem.string(representative))
+                        event = {} if value is None else {"Image": value}
+                        matches = evaluate(rule.expression, event)
+                        problem.solver.add(problem.left_expr != matches)
+                        self.assertEqual(problem.solver.check(), z3.unsat, value)
+                    finally:
+                        problem.solver.pop()
+
+    def test_field_reference_keeps_case_insensitive_semantics_on_regex_fields(self):
+        rule = compiled(conditions(
+            "regex and reference",
+            regex={"Image|re": "^DEMO$"},
+            reference={"Image|fieldref": "ParentImage"},
+        ))
+        problem = ComparisonProblem(rule, rule, deadline=None, query_budget_ms=15000)
+        event = {"Image": "DEMO", "ParentImage": "demo"}
+        self.assertTrue(evaluate(rule.expression, event))
+        for field, value in event.items():
+            problem.solver.add(problem.present[field], problem.values[field] == problem.string(value))
+        problem.solver.add(z3.Not(problem.left_expr))
+        self.assertEqual(problem.solver.check(), z3.unsat)
+
     def test_semantic_fixtures_agree_with_finite_evaluator(self):
         self.assertGreaterEqual(len(CASES), 30)
         for name, a, b, expected in CASES:
@@ -206,7 +254,7 @@ class FormalRoutesTests(unittest.TestCase):
         self.assertEqual(self.compare(revision.json()["rule"], right).json()["relation"], "disjoint")
 
     def test_unsupported_sources_are_recorded_without_solver_claim(self):
-        regular = self.saved("regex.yml", pick("demo.*", "Image|re"))
+        regular = self.saved("regex.yml", pick(r"\bdemo", "Image|re"))
         invalid = self.saved("invalid.yml", "title: [")
         result = self.compare(regular, invalid).json()
         self.assertEqual(regular["validation"]["status"], "eligible")

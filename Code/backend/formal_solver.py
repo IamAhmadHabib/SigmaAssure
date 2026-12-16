@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import string
 from time import perf_counter
 from typing import Literal
 from uuid import UUID, uuid4
@@ -11,10 +12,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sigma.types import SpecialChars
 
 from .formal_ir import (
-    DASH_VARIANTS, FORMAL_FIELDS, FORMAL_PROFILE, MAX_FIELD_LENGTH, MAX_PREDICATES,
-    BooleanGroup, FieldPattern, MissingField, Negated, Predicate, RulePredicate,
+    FORMAL_FIELDS, FORMAL_PROFILE, MAX_FIELD_LENGTH, MAX_PREDICATES,
+    BooleanGroup, FieldPattern, FieldRegex, MissingField, Negated, Predicate, RulePredicate,
     SameValue, UnsupportedRule, compile_rule, domain_text, evaluate,
 )
+from .formal_regex import CHARACTERS, DASH_VARIANTS, FOLDED_CHARACTERS, CharacterSet, encode_regex, expand_case
 from .models import SHA256
 from .store import RevisionSource, now
 
@@ -54,7 +56,7 @@ class FormalProfile(BaseModel):
     max_length: int = MAX_FIELD_LENGTH
     max_predicates: int = MAX_PREDICATES
     alphabet: str = "Printable ASCII and the three Unicode windash variants"
-    case_policy: str = "ASCII case-insensitive strings"
+    case_policy: str = "ASCII case-insensitive Sigma strings. Regex is case-sensitive unless its flags opt into case folding."
     presence_policy: str = "Omitted field represents null. Empty strings are present."
 
 
@@ -181,14 +183,19 @@ class ComparisonProblem:
         self.context = z3.Context()
         self.solver = z3.Solver(ctx=self.context)
         self.fields = sorted(left.fields | right.fields)
+        self.original_case_fields = left.original_case_fields | right.original_case_fields
         self.values = {field: z3.String(field, ctx=self.context) for field in self.fields}
         self.present = {field: z3.Bool(f"{field}_present", ctx=self.context) for field in self.fields}
         self.character = z3.Union(*(z3.Range(self.string(start), self.string(end))
                                     for start, end in ((" ", "@"), ("[", "~"), (DASH_VARIANTS[0], DASH_VARIANTS[-1]))))
         self.text_domain = z3.Star(self.character)
+        if self.original_case_fields:
+            self.regex_character = z3.Union(self.character, z3.Range(self.string("A"), self.string("Z")))
+            self.regex_domain = z3.Star(self.regex_character)
         for field in self.fields:
             value, present = self.values[field], self.present[field]
-            self.solver.add(z3.InRe(value, self.text_domain), z3.Length(value) <= MAX_FIELD_LENGTH)
+            domain = self.regex_domain if field in self.original_case_fields else self.text_domain
+            self.solver.add(z3.InRe(value, domain), z3.Length(value) <= MAX_FIELD_LENGTH)
             self.solver.add(z3.Or(present, value == self.string("")))
         self.left_expr, self.right_expr = self.encode(left.expression), self.encode(right.expression)
 
@@ -200,14 +207,54 @@ class ComparisonProblem:
             return z3.Not(self.present[predicate.field])
         if isinstance(predicate, SameValue):
             return z3.And(self.present[predicate.field], self.present[predicate.other_field],
-                          self.values[predicate.field] == self.values[predicate.other_field])
+                          self.fold_value(predicate.field) == self.fold_value(predicate.other_field))
         if isinstance(predicate, Negated):
             return z3.Not(self.encode(predicate.term))
         if isinstance(predicate, BooleanGroup):
             join = z3.And if predicate.operation == "and" else z3.Or
             return join(*(self.encode(node) for node in predicate.terms))
-        match = self.encode_pattern(self.values[predicate.field], predicate.tokens)
+        value = self.values[predicate.field]
+        if isinstance(predicate, FieldRegex):
+            search = predicate.search
+            preserve_case = predicate.field in self.original_case_fields
+            character = self.regex_character if preserve_case else self.character
+            domain = self.regex_domain if preserve_case else self.text_domain
+            characters = CHARACTERS if preserve_case else FOLDED_CHARACTERS
+            parts = [encode_regex(search.language, self.string, character, characters=characters)]
+            if not search.from_start:
+                parts.insert(0, domain)
+            if not search.to_end:
+                parts.append(domain)
+            match = z3.InRe(value, parts[0] if len(parts) == 1 else z3.Concat(*parts))
+        elif predicate.field in self.original_case_fields:
+            match = self.encode_folded_pattern(value, predicate.tokens)
+        else:
+            match = self.encode_pattern(value, predicate.tokens)
         return z3.And(self.present[predicate.field], match)
+
+    def fold_value(self, field: str) -> z3.SeqRef:
+        value = self.values[field]
+        if field not in self.original_case_fields:
+            return value
+        char = z3.Const("ascii_case_character", z3.CharSort(self.context))
+        folded = char
+        for upper in string.ascii_uppercase:
+            folded = z3.If(char == z3.CharVal(upper, self.context), z3.CharVal(upper.lower(), self.context), folded)
+        return z3.SeqMap(z3.Lambda(char, folded), value)
+
+    def encode_folded_pattern(self, value: z3.SeqRef, tokens: tuple[str | SpecialChars, ...]) -> z3.BoolRef:
+        parts = []
+        for token in tokens:
+            if token is SpecialChars.WILDCARD_MULTI:
+                parts.append(self.regex_domain)
+            elif token is SpecialChars.WILDCARD_SINGLE:
+                parts.append(self.regex_character)
+            else:
+                parts.extend(encode_regex(CharacterSet(expand_case({char}, True)), self.string, self.regex_character)
+                             for char in token)
+        if not parts:
+            return value == self.string("")
+        return z3.InRe(value, parts[0] if len(parts) == 1 else z3.Concat(*parts))
 
     def encode_pattern(self, value: z3.SeqRef, parts: tuple[str | SpecialChars, ...]) -> z3.BoolRef:
         if all(isinstance(token, str) for token in parts):

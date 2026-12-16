@@ -38,5 +38,6 @@ tags:
 | ADR-026 | Restrict the marker pilot and integrate data-only M03 evidence | Implemented offline. Live requalification and M05 approvals pending. |
 | ADR-027 | Separate the application from reports and reference material | Implemented with existing data paths and current SRS checks. |
 | ADR-028 | Give Studio solver checks independent time limits | Implemented at the project owner's request. |
+| ADR-029 | Support a bounded Sigma regex subset in the formal comparison domain | Implemented. Expands the ADR-023 domain with independent RE2 witness checks. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].
