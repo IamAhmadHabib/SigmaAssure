@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - development
@@ -75,15 +75,17 @@ After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. C
 
 On the prepared laptop run `.\Start-SDS-Demo.cmd` from `Code/`. The launcher opens three browser tabs backed by disposable copies of the local SDS records. It needs the Python environment, the built client and `data/sds-final/dbsig.db`, `dbm03.db` and `dbm09.db` at the repository root. The snapshots stay off GitHub. The launcher uses three free loopback ports and prints the URLs. If a browser tab does not open, use its printed URL. Keep the terminal open until discussion ends. Press Enter there to stop the servers and discard the copies. No VM is needed.
 
-Run `.\Start-SDS-Demo.cmd --check` for a quick check without opening a browser. The regular `preview` launcher has the rule library but separate run histories. Use the three demo tabs for slide 16.
+Run `.\Start-SDS-Demo.cmd --check` for a quick check without opening a browser. The regular `preview` launcher has the rule library but separate run histories. Use the three demo tabs for slide 17.
 
 | Presenter | Tab | What to show in 70 seconds |
 | --- | --- | --- |
-| Ahmad | Rule Studio | Start on revision 2. Under **History**, compare revision 1 with latest. Severity changed from high to low. Close the diff. Under **Conditions**, select **Compare rule logic**, choose the same rule, set **Right revision** to **1** and click **Compare**. Explain why both exclusive regions are empty. |
+| Ahmad | Rule Studio | Show **Overview** with 1,203 rules and reopen the first recent Xwizard rule. Under **History**, compare revision 1 with latest. Severity changed from high to low. Close the diff. Under **Conditions**, select **Compare rule logic**, choose the same rule, set **Right revision** to **1** and click **Compare**. Explain why both exclusive regions are empty. |
 | Zurriat | Lab runs | Identify this as the synthetic lab report. Show the file checks, rollback status and original capture link. Distinguish file integrity from event attribution. |
 | Junaid | Detection runs | Show the separate inventory example. The second revision adds a folder condition. Record 1 still matches and record 2 no longer matches. Explain the proposed benchmark that holds the target rule fixed. |
 
-Z3 can report **Unresolved** if the 1.8 s comparison budget expires. Show the timeout and retry once. If it persists, use the screenshot on slide 15 and identify it as the earlier recorded result. See [[Known Issues]] KI-09 and [[Test Cases]].
+Z3 can report **Unresolved** if the 1.8 s comparison budget expires. Show the timeout and retry once. If it persists, show the recorded Rule Studio result from `Reports/SigmaAssure Demo Screens.html`. Explain that the current query remains unresolved. See [[Known Issues]] KI-09 and [[Test Cases]].
+
+The viewer contains four full Chrome captures and ten SDS diagrams. Open the HTML in a browser and press **F** for full screen. Use the buttons for the recorded demonstration or select **SDS diagrams** for slides 5–13. Both use case figures are listed under slide 7. Click a picture to zoom. Arrow keys cycle through the selected group. The viewer has no external assets.
 
 ## Run the M03 Windows lab
 

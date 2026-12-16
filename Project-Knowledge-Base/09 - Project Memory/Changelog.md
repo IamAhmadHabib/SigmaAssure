@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,10 @@ tags:
 ---
 
 # Changelog
+
+## 2026-12-17 · Focused SDS walkthrough
+
+Rebuilt the presentation as 19 PowerPoint slides. Slides 5–13 show ten SDS figures. Only the two use case diagrams share a slide. The deck follows the Eclipse example with SigmaAssure colors. Slide 14 answers the SRS feedback and slide 17 shows the complete dashboard. Added a local viewer for all ten diagrams and four full Chrome captures. See [[Session Handover]] and [[Development Setup]].
 
 ## 2026-12-16 · SDS presentation
 

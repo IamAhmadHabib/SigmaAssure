@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - project-memory
@@ -21,6 +21,6 @@ tags:
 | KI-07 | Open | Institutional sign-off on Scope v1.1/SRS v1.3 extensions has not been recorded. The embedded similarity reports are historical. Obtain the current reports required for formal submission. |
 | KI-11 | Open | The original upload `ad82842` placed Scope and SRS at the root. On 2026-12-14 the owner explicitly requested the three current Word reports under `Reports/` in the private repository. The identical root copies went to the local archive on 16 December. Earlier Git history retains those files. Review access and retention of the student identifiers before sharing the repository more widely. See [[Project Scope]]. |
 | KI-08 | Historical | The earlier preview could serve a newer bundle with an older replay API on port 8766. This was verified and resolved at that milestone. The replay routes were retired under ADR-011. See [[Test Cases]] and [[Development Setup]]. |
-| KI-09 | Open | M02 Base64 offset and Unicode windash hit the 4,000 ms fixture budget on the unchanged merge and after integration. One later run also timed out on contains-all. Each resolved as expected in a separate 20 s diagnostic. The 13 December SDS run passed all 58 methods at the original budget. On 16 December a Studio comparison timed out at the separate 1,800 ms UI default and resolved on retry. Keep both outcomes and investigate timing variability. See [[Test Cases]] and [[Development Setup]]. |
+| KI-09 | Open | M02 Base64 offset and Unicode windash hit the 4,000 ms fixture budget on the unchanged merge and after integration. One later run also timed out on contains-all. Each resolved as expected in a separate 20 s diagnostic. The 13 December SDS run passed all 58 methods at the original budget. On 16 December a Studio comparison timed out at the separate 1,800 ms UI default and resolved on retry. On 17 December two backend rehearsals timed out on Base64 offset. It resolved in the longer diagnostic. The separate Studio demo succeeded. See [[Test Cases]] and [[Development Setup]]. |
 
 Add observed reproduction evidence, impact, status and resolving commit or evidence ID as work proceeds. See [[Risk Assessment]], [[Pending Tasks]] and [[Session Handover]].

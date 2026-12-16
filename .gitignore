@@ -12,6 +12,8 @@
 /Reports/*.docx
 /Reports/*.pdf
 /Reports/*.pptx
+/Reports/SigmaAssure Demo Screens.html
+/Reports/SigmaAssure New Chat Prompt.txt
 ~$*
 
 # Local secrets and generated files

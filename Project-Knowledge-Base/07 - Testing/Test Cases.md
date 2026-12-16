@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - testing
@@ -8,6 +8,12 @@ tags:
 ---
 
 # Test Cases
+
+## 2026-12-17 · Presentation rehearsal
+
+From `Code/`, ran `backend/.venv/Scripts/python -B -m unittest discover -s backend/tests -v` twice, each with a separate temporary `SIGMAASSURE_DB`. Both runs passed 57 of 58 methods (27.653 s and 53.383 s). The Base64 offset example in `test_semantic_fixtures_agree_with_finite_evaluator` exceeded the 4,000 ms budget. Its relation was unresolved. In isolation, a 20 s diagnostic produced the expected containment in 7.361 s and passed the finite and witness checks. No test or product limit changed. The earlier 58/58 result still describes the SDS run. See [[Known Issues]] KI-09.
+
+Opened the three temporary demo workspaces in Chrome. The full Overview showed 1,203 rules, 1,194 profile ready and nine outside. Comparing revisions 2 and 1 in Rule Studio returned **Equivalent** with both exclusive regions empty. The synthetic lab report showed all four checks passing. The synthetic detection run kept event 1 and lost event 2. No live guest trial took place. Tested full screen, zoom and navigation in the companion viewer over loopback. The browser reported zero console errors. Verified all four embedded screen captures and ten diagrams against the original images and checked the slide references, including two entries for slide 7. See [[Development Setup]].
 
 ## 2026-12-16 · SDS rehearsal
 

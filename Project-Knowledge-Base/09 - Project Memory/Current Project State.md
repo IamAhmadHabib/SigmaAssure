@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - project-memory
@@ -9,7 +9,7 @@ tags:
 
 # Current Project State
 
-**SDS presentation, 16 December 2026.** The private deck and three temporary demonstration workspaces are ready for team rehearsal. [[Session Handover]] gives presenter timings. [[Development Setup]] describes how to launch the demo and handle a solver timeout. The synthetic examples remain distinct from the Windows controller pilots and planned M12 study.
+**SDS presentation, 17 December 2026.** Use the 19-slide local PowerPoint in `Reports/`. The earlier Spaces revision is superseded. [[Session Handover]] gives the slide order and timings. [[Development Setup]] covers slide 17 and the offline viewer. Both new backend runs passed 57 of 58 methods due to a solver timeout. See [[Test Cases]] and [[Known Issues]] KI-09. The synthetic examples remain distinct from the Windows controller pilots and planned M12 study.
 
 **16 December 2026.** [Code](../../Code/README.md) is the application working directory. [[Development Setup]] describes the default and presentation launchers. The two existing database files in `data/` are unchanged. [[Project Scope]] identifies the current Word documents in `Reports/`. The directory change preserves the implementation status and scope below.
 

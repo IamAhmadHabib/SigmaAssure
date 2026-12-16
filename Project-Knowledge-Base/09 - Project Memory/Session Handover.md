@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - project-memory
@@ -9,11 +9,13 @@ tags:
 
 # Session Handover
 
-## 2026-12-16 · SDS presentation and rehearsal
+## 2026-12-17 · SDS presentation and rehearsal
 
-The private Spaces deck **SigmaAssure — Software Design Specification** has 20 slides for 17 December. It follows the topic order of the local Eclipse example with original layouts, SigmaAssure diagrams and screenshots. Each slide has speaker notes and source references. Before leaving for the presentation, export the deck from Spaces as a PowerPoint file for offline use. Keep the local copy in `Reports/`. Verify the exported slides and notes on the presenting computer.
+Present `Reports/SigmaAssure SDS Presentation.pptx` (19 slides). The local deck supersedes the earlier Spaces versions. The connection to the private deck stopped working before the final design and slide limit were applied. Keep the presentation and `Reports/SigmaAssure Demo Screens.html` on the presenting computer. The local restart brief is `Reports/SigmaAssure New Chat Prompt.txt`. These presentation materials stay local.
 
-The planned talk is 10 min 10 s. Ahmad covers slides 1–4 and 10–12, Zurriat covers 5–9, 14 and 18, and Junaid covers 13, 15, 17 and 19. All three share the 3 min 30 s demonstration on slide 16. Ahmad opens questions on slide 20. That leaves 6 min 20 s of the 20-minute slot for transitions and discussion.
+Allow 10 min 23 s for the talk, 3 min 30 s for the demo and about six minutes for handoffs and discussion. Ahmad covers slides 1–4 and 8–11. Zurriat covers 5–7, 12–13 and 15. Junaid covers 14 and 16. The three members share the demo on 17. On 18 Junaid explains testing and Zurriat walks through the traceability rows. Junaid concludes on 19 and Ahmad invites questions.
+
+Slides 5–13 each contain one diagram except slide 7, which pairs the detection engineer and evaluator use cases at the team’s request. Follow the architecture (3.1, 3.3), two actors (2.1, 2.2), class model (3.20), import activity and sequence (3.4, 3.23), offline states (3.41), logical ERD (3.42) and SQLite tables (3.44). The ERD describes the full design. SQLite shows current records. Slide 14 answers the SRS review. The 1,193-rule SigmaHQ sample on slide 2 differs from the full 1,203-rule library on slide 17. Explain the two 57/58 rehearsal results separately from the SDS run of 58/58.
 
 Double-click `Code/Start-SDS-Demo.cmd` on the prepared laptop. See [[Development Setup]] for the tab order and [[Test Cases]] for the Chrome rehearsal and timeout fallback. The deck cites the 36.7% weighted estimate and the 25% complete-only figure. Live M12 measurements remain pending. The directory move at `42c3add` passed the hosted knowledge-base workflow. The demo records and the reference deck remain local.
 

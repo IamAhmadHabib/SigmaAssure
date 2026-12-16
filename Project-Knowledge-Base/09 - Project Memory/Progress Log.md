@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,12 @@ tags:
 ---
 
 # Progress Log
+
+## 2026-12-17 · Narrowed the design walkthrough
+
+The team requested up to 20 slides with only the two use case figures sharing a slide. The final local deck has 19 slides. Verified all notes, checked the ten diagrams and dashboard against the source files and rendered the slides in PowerPoint. Reopened a disposable copy after changing the shared footer and the editable tables on slides 4 and 18. The layout and package checks returned zero findings. [[Test Cases]] records the Chrome and solver checks.
+
+Compared the Eclipse slide order with the faculty instructions and verified the extracted image bytes against the current SDS. Selected the two main actors, one class view, the UC-01 activity and sequence pair, the offline state diagram and the logical and physical data models. The architecture overview and layer diagram precede those figures. [[Session Handover]] records the presenter assignments. No implementation or benchmark status changed.
 
 ## 2026-12-16 · Rehearsed three SDS examples
 
