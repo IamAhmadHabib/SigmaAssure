@@ -11,7 +11,7 @@ tags:
 
 | Priority | Task | Lead and completion evidence |
 | --- | --- | --- |
-| P0 | Rehearse the SDS presentation together | Team. Use the 19-slide local PowerPoint and companion viewer. Check the projector, especially slides 7, 12 and 13. Time the handoffs in [[Session Handover]] and the demo on 17 using [[Development Setup]]. |
+| P0 | Rehearse the SDS presentation together | Team. Use the revised 19-slide PowerPoint and keep its companion viewer beside it. Confirm the official group slot, then check the projector, especially the requirement IDs on slide 7 and the logical ERD on slide 12. Time the handoffs in [[Session Handover]] and the demo on 17 using [[Development Setup]]. |
 | P0 | Review SDS 1.2 with the supervisor | Team. Use the shared Word file in `Reports/` and refresh the PDF before distributing it. Check the declaration on i and approval page on ii. Confirm the contributions, partial credit and three pilot items in §4.1. Review the supporting evidence in Chapter 5, confirm portal status and follow the required review and submission process. See [[Session Handover]] and [[Testing Strategy]]. |
 | P0 | Confirm module ownership and submit extension changes through the project approval process | All. Record confirmation and decision or feedback. |
 | P0 | Verify the controlled benign Windows baseline for formal scope | M03/M04/M05/M09. The M03 reset and EVTX runs are recorded in [[Windows Lab Controller]]. Next, link attribution and effect evidence and confirm the matcher work with the team. |

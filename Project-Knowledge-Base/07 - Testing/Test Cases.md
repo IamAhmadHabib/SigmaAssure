@@ -9,6 +9,12 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Evaluation PowerPoint verification
+
+Reopened the editable release in PowerPoint and inspected all 19 slides at 1920 × 1080 and in native Slide Show. All ten diagram embeds match SDS 1.2 byte for byte. Slide 7 keeps both full originals embedded and trims the redundant side notes in view. The 1,410 × 980 Overview on slide 17 matches the viewer byte for byte and has no crop. Checked picture proportions, figure references, slide numbers, 19 presenter notes and the relative viewer targets on 7, 12 and 17. Edited cells on slides 4, 14 and 18 and reopened the saved scratch copy to confirm that the tables remain native.
+
+A new `Start-SDS-Demo.cmd --check` run returned all three loopback workspaces from temporary copies. The slide notes follow the documented order and allocate 70 seconds per presenter. The application results below remain the evidence for the walkthrough. Classroom projection and the official group slot remain for team confirmation. See [[Session Handover]].
+
 ## 2026-12-17 · Presentation rehearsal
 
 From `Code/`, ran `backend/.venv/Scripts/python -B -m unittest discover -s backend/tests -v` twice, each with a separate temporary `SIGMAASSURE_DB`. Both runs passed 57 of 58 methods (27.653 s and 53.383 s). The Base64 offset example in `test_semantic_fixtures_agree_with_finite_evaluator` exceeded the 4,000 ms budget. Its relation was unresolved. In isolation, a 20 s diagnostic produced the expected containment in 7.361 s and passed the finite and witness checks. No test or product limit changed. The earlier 58/58 result still describes the SDS run. See [[Known Issues]] KI-09.

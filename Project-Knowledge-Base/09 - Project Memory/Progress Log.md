@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Verified the SDS evaluation deck
+
+Compared the local 19-slide deck and 20-slide Eclipse example in PowerPoint against the faculty guide, formal reports and recorded evidence. Preserved the cover and closing style, native notes, figure order and source assets. Rewrote the feedback and traceability slides, clarified the two progress measures and enlarged the complete Overview. [[Session Handover]] records the release and timings. [[Test Cases]] records the checks. The team’s 17 December deck date is retained pending confirmation of the group slot.
+
 ## 2026-12-17 · Narrowed the design walkthrough
 
 The team requested up to 20 slides with only the two use case figures sharing a slide. The final local deck has 19 slides. Verified all notes, checked the ten diagrams and dashboard against the source files and rendered the slides in PowerPoint. Reopened a disposable copy after changing the shared footer and the editable tables on slides 4 and 18. The layout and package checks returned zero findings. [[Test Cases]] records the Chrome and solver checks.

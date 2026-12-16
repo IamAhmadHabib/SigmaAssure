@@ -9,6 +9,18 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Evaluation PowerPoint revision
+
+Present `Reports/SigmaAssure SDS Presentation - Evaluation.pptx`. Keep `SigmaAssure Demo Screens.html` beside it. Slides 7, 12 and 17 link to the viewer. The figures and slide numbering match the existing viewer. The source deck remains available locally. The cover retains the team’s 17 December date. The faculty guide gives the evaluation start date but does not list the group slot.
+
+Allow 10 min 48 s for the slides, 3 min 30 s for the shared demo and 5 min 42 s for handoffs and questions. Keep the assignments below. Junaid now has 90 seconds on slide 14. Slide 17 notes still give each presenter 70 seconds.
+
+Slide 14 pairs each SRS concern with evidence or planned work. Slide 15 shows the 36.7% weighted and 25% complete-only estimates together. Slide 17 centers the original full Overview capture. Slide 18 links four test IDs and requirements to observed results. The synthetic exhibits, operator-reported Windows pilots, unresolved solver timeout and pending live M12 benchmark retain their separate status.
+
+**Verified.** Inspected 19 PowerPoint renders at 1920 × 1080 and all 19 slides in native Slide Show. Confirmed ten image digests against SDS 1.2, the full Overview capture against the viewer, 19 note bodies, the three relative viewer links and picture proportions. Edited and reopened the first and last populated rows on all three native tables in a disposable copy. The released PowerPoint SHA-256 starts with `2fa104074eb32919`. `Start-SDS-Demo.cmd --check` served the three expected disposable workspaces. See [[Test Cases]] and [[Development Setup]].
+
+**Next.** Rehearse on the classroom projector with all three presenters and confirm the official slot. Keep the PowerPoint, viewer, render files and demo snapshots local. Only the vault changes are published.
+
 ## 2026-12-17 · SDS presentation and rehearsal
 
 Present `Reports/SigmaAssure SDS Presentation.pptx` (19 slides). The local deck supersedes the earlier Spaces versions. The connection to the private deck stopped working before the final design and slide limit were applied. Keep the presentation and `Reports/SigmaAssure Demo Screens.html` on the presenting computer. The local restart brief is `Reports/SigmaAssure New Chat Prompt.txt`. These presentation materials stay local.

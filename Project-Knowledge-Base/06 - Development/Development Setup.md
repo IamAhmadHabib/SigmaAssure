@@ -85,7 +85,7 @@ Run `.\Start-SDS-Demo.cmd --check` for a quick check without opening a browser. 
 
 Z3 can report **Unresolved** if the 1.8 s comparison budget expires. Show the timeout and retry once. If it persists, show the recorded Rule Studio result from `Reports/SigmaAssure Demo Screens.html`. Explain that the current query remains unresolved. See [[Known Issues]] KI-09 and [[Test Cases]].
 
-The viewer contains four full Chrome captures and ten SDS diagrams. Open the HTML in a browser and press **F** for full screen. Use the buttons for the recorded demonstration or select **SDS diagrams** for slides 5–13. Both use case figures are listed under slide 7. Click a picture to zoom. Arrow keys cycle through the selected group. The viewer has no external assets.
+Keep `Reports/SigmaAssure Demo Screens.html` in the same folder as `Reports/SigmaAssure SDS Presentation - Evaluation.pptx`. The viewer links on slides 7, 12 and 17 use that relative location. The viewer contains four full Chrome captures and ten SDS diagrams. Open the HTML in a browser and press **F** for full screen. Use the buttons for the recorded demonstration or select **SDS diagrams** for slides 5–13. Both use case figures are listed under slide 7. Click a picture to zoom. Arrow keys cycle through the selected group. The viewer has no external assets.
 
 ## Run the M03 Windows lab
 
