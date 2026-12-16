@@ -9,6 +9,14 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Studio formal comparisons with a 5-second budget
+
+Compared ten saved pairs at 1,800 ms and 5,000 ms in an isolated copy of the presentation library. The inputs were four semantic fixtures and six saved comparisons from the preview library. At 1,800 ms, three resolved, six were unresolved and one was unsupported. At 5,000 ms, five resolved, four were unresolved and the regex pair was unsupported. The windash and Base64 offset fixtures changed from unresolved to left contains right. The Xwizard rule and its copy were equivalent at both budgets.
+
+Chrome confirmed the Studio POST sends 5,000 ms. The Xwizard case showed **Both rules** has a model and both exclusive regions empty (comparison 55a82288-1668-4f1d-8fe7-793636544235). The Whoami Output versus Groups Discovery case timed out at **Both rules** after 4,396.05 ms. Left only and Right only each showed 0 ms because the deadline had expired (comparison 27df0029-6527-4d76-9e14-2d524343ad8e). In the API run, Parent Anomaly versus Execution From High Privilege Process found a shared model at 5 seconds and exhausted the budget at **Left only** (comparison 7fc452b1-e5cd-4ddc-9604-e9de48a8cb27). See [[Frontend Architecture]] and KI-09 in [[Known Issues]].
+
+The production build, all 58 backend tests and all 10 documentation tests passed in this run.
+
 ## 2026-12-17 · Evaluation PowerPoint verification
 
 Reopened the editable release in PowerPoint and inspected all 19 slides at 1920 × 1080 and in native Slide Show. All ten diagram embeds match SDS 1.2 byte for byte. Slide 7 keeps both full originals embedded and trims the redundant side notes in view. The 1,410 × 980 Overview on slide 17 matches the viewer byte for byte and has no crop. Checked picture proportions, figure references, slide numbers, 19 presenter notes and the relative viewer targets on 7, 12 and 17. Edited cells on slides 4, 14 and 18 and reopened the saved scratch copy to confirm that the tables remain native.

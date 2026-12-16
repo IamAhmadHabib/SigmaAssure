@@ -9,6 +9,12 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Studio solver budget
+
+**Compare rule logic** sends 5,000 ms per selected pair. Chrome verified the updated budget, an equivalent pair, an unsupported regex case and a remaining shared-region timeout. See [[Test Cases]] for paired runs and KI-09 in [[Known Issues]] for follow-up. The approved evaluation target is 25 eligible pair queries under [[Objectives]]. The planned snapshot impact workflow is described in [[Change Assessment]].
+
+**Publishing.** GitHub reports the configured origin as public. The project requires a private publication destination. The verified update is committed locally pending a private destination.
+
 ## 2026-12-17 · Evaluation PowerPoint revision
 
 Present `Reports/SigmaAssure SDS Presentation - Evaluation.pptx`. Keep `SigmaAssure Demo Screens.html` beside it. Slides 7, 12 and 17 link to the viewer. The figures and slide numbering match the existing viewer. The source deck remains available locally. The cover retains the team’s 17 December date. The faculty guide gives the evaluation start date but does not list the group slot.

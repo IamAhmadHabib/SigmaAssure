@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - architecture
@@ -34,6 +34,8 @@ The folder dialog offers a pinned SigmaHQ identity or a local reported identity.
 The [rule dialog](../../Code/frontend/src/RuleEditorDialog.tsx) preserves separate import and authored saves. The [revision diff](../../Code/frontend/src/RevisionCompareDialog.tsx) presents two immutable snapshots with line numbers and change highlights. **Only changed lines** uses CodeMirror's unchanged-block collapse with nearby context. The footer shows changed blocks and a severity difference where applicable.
 
 In **Conditions**, [Compare rule logic](../../Code/frontend/src/FormalCompareDialog.tsx) opens a comparison for the revision on screen. Search across the Library by title, filename or Sigma ID and choose the right revision number. The dialog reports the relationship, individual and shared or exclusive queries, applicable diagnostics and downloadable evidence. Witness fields are shown in disclosures. The profile states the domain and presence assumptions. See [[API Architecture]] and [[Test Cases]].
+
+The [Studio request](../../Code/frontend/src/api.ts) sets a 5,000 ms total budget for each selected pair. Rule compilation and all solver queries share the deadline. Timeouts remain visible as unresolved evidence. See KI-09 in [[Known Issues]].
 
 The [review panel](../../Code/frontend/src/RuleReview.tsx) loads the exact open revision in **Validation**. It shows mapped and unmapped field counts, selector provenance, Sysmon XML paths, and ATT&CK states with text labels. The editor offers the same details in a collapsed disclosure after validation and shows the advisory count. Typing invalidates the prior preview. The panels use shared Light and Dark theme tokens. See [[API Architecture]] and [[Test Cases]].
 

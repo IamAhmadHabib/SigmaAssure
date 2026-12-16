@@ -23,4 +23,6 @@ tags:
 | KI-08 | Historical | The earlier preview could serve a newer bundle with an older replay API on port 8766. This was verified and resolved at that milestone. The replay routes were retired under ADR-011. See [[Test Cases]] and [[Development Setup]]. |
 | KI-09 | Open | M02 Base64 offset and Unicode windash hit the 4,000 ms fixture budget on the unchanged merge and after integration. One later run also timed out on contains-all. Each resolved as expected in a separate 20 s diagnostic. The 13 December SDS run passed all 58 methods at the original budget. On 16 December a Studio comparison timed out at the separate 1,800 ms UI default and resolved on retry. On 17 December two backend rehearsals timed out on Base64 offset. It resolved in the longer diagnostic. The separate Studio demo succeeded. See [[Test Cases]] and [[Development Setup]]. |
 
+**17 December · KI-09 follow-up.** Studio now requests 5,000 ms. Two fixture pairs resolved at the longer budget. Four sampled saved pairs still exhausted it, including at the shared-region query and at individual-rule satisfiability. See [[Test Cases]] for the compared cases.
+
 Add observed reproduction evidence, impact, status and resolving commit or evidence ID as work proceeds. See [[Risk Assessment]], [[Pending Tasks]] and [[Session Handover]].

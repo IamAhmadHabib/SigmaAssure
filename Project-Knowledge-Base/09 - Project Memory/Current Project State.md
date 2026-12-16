@@ -9,6 +9,8 @@ tags:
 
 # Current Project State
 
+**Rule Studio · 17 December 2026.** **Compare rule logic** requests 5 seconds for each selected pair. Solving remains bounded, and individual or region queries can still time out. See [[Test Cases]] and KI-09 in [[Known Issues]].
+
 **SDS presentation, 17 December 2026.** Present `Reports/SigmaAssure SDS Presentation - Evaluation.pptx`. The editable 19-slide deck expands the SRS responses, shows observed results in the traceability table and gives the complete dashboard more space. The previous local deck and earlier Spaces revision are superseded. [[Session Handover]] gives the slide order and timings. [[Development Setup]] covers slide 17 and the offline viewer. Both new backend runs passed 57 of 58 methods due to a solver timeout. See [[Test Cases]] and [[Known Issues]] KI-09. The synthetic examples remain distinct from the Windows controller pilots and planned M12 study.
 
 **16 December 2026.** [Code](../../Code/README.md) is the application working directory. [[Development Setup]] describes the default and presentation launchers. The two existing database files in `data/` are unchanged. [[Project Scope]] identifies the current Word documents in `Reports/`. The directory change preserves the implementation status and scope below.

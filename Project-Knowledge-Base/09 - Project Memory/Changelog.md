@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Studio solver budget
+
+**Compare rule logic** requests a 5-second total budget for each selected pair. See [[Frontend Architecture]] and [[Test Cases]].
+
 ## 2026-12-17 · SDS evaluation deck revision
 
 Saved a new editable local PowerPoint with 19 slides. Added explicit responses to the SRS concerns, actual outcomes for selected tests and viewer links for dense figures and the recorded demo. Preserved the SDS images, separate logical and physical data slides and the original uncropped Overview. See [[Session Handover]].
