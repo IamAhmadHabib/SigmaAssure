@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Default preview recovery
+
+Restarted port 8000 with the current solver API and verified the reported Studio comparison received a recorded result. See [[Test Cases]].
+
 ## 2026-12-17 · Independent Studio time limits
 
 Each formal solver check in Studio has a 15-second limit. The evidence records the budget and its scope. See ADR-028 and [[Test Cases]].

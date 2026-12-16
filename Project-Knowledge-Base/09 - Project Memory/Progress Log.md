@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Default preview recovery
+
+Reproduced the formal request rejection with the old backend on port 8000. Restarted the same preview and verified the reported pair and a supported comparison in Chrome. See [[Test Cases]].
+
 ## 2026-12-17 · Independent Studio time limits
 
 Verified the 15-second limit per query in Chrome. Both exclusive checks ran and found models after the shared check timed out. Recorded ADR-028 and the run under [[Test Cases]].

@@ -9,6 +9,12 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Recover the default preview after a solver API change
+
+Port 8000 reproduced HTTP 422 for the 15-second per-query request while the running Uvicorn served its earlier request schema. The default database had no active detection runs. Restarted only the default preview with `Code/Start-SigmaAssure.cmd` and its existing SQLite library.
+
+On port 8000, Chrome repeated Lab Inventory From Downloads v1 against COM Object Execution via Xwizard.EXE v1. The request returned HTTP 201 and recorded `formal_regex` against the right revision under a 15,000 ms per-query budget (comparison 21b6bd49-d6bc-4c69-8002-8cfa8e4f6796). Comparing Lab Inventory From Downloads v1 with itself also returned HTTP 201 and showed **Equivalent** with both exclusive regions empty (comparison 3e157b06-fb18-4ddf-a448-f606df5043cc).
+
 ## 2026-12-17 · Independent 15-second solver budgets
 
 Chrome reran Whoami Output against Groups Discovery using the saved revision IDs from the presentation library. The Studio request and retrieved evidence identified 15,000 ms per query. **Both rules** timed out after 15,003.15 ms. **Left only** and **Right only** each returned a model, in 1,716.71 ms and 1,023.40 ms respectively. The overall relationship was unresolved (comparison 8c7338a6-cbcf-43da-940f-18dc68b33ba7, isolated preview at port 8772). The earlier 5,000 ms comparison still loaded as a total-budget record. The independent-budget regression tests cover later checks after an individual timeout, evidence retrieval and rejection of a per-query budget above 15,000 ms.

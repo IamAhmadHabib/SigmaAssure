@@ -9,6 +9,12 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Default preview restored
+
+Reproduced the stale request schema on port 8000 and restarted its Uvicorn process against the existing library. Chrome received HTTP 201 for the reported Xwizard comparison and rendered the supported Lab Inventory self-comparison as **Equivalent**. The Xwizard rule has an unsupported raw regex in the formal domain. See [[Test Cases]] and [[Development Setup]].
+
+**Publishing.** The configured GitHub origin still reports public visibility. The recovery evidence is recorded locally pending a private destination.
+
 ## 2026-12-17 · Independent Studio time limits
 
 **Compare rule logic** requests up to 15 seconds per solver check. Chrome verified that both exclusive checks still ran and found models after **Both rules** exhausted its limit on the Whoami pair. The verdict remained unresolved. Earlier evidence still reports its original total budget. See ADR-028 and [[Test Cases]].
