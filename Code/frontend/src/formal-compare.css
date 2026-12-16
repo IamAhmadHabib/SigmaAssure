@@ -58,6 +58,119 @@
 .formal-verdict h3 { font-size: 16px; font-weight: 670; }
 .formal-verdict p, .formal-verdict code { font-size: 11px; overflow-wrap: anywhere; }
 .formal-verdict p { margin-top: 3px; }
+.formal-venn {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.formal-venn figcaption {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.formal-venn-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(132px, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+.formal-venn-plot {
+  --left-circle: radial-gradient(circle closest-side at 36% 50%, #000 96%, transparent 97%);
+  --right-circle: radial-gradient(circle closest-side at 64% 50%, #000 96%, transparent 97%);
+  width: min(100%, 352px);
+  aspect-ratio: 2 / 1;
+  position: relative;
+  justify-self: center;
+}
+.formal-venn-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--raised);
+}
+.formal-venn-fill[data-region=left_only] {
+  mask-image: var(--left-circle), var(--right-circle);
+  mask-composite: subtract;
+}
+.formal-venn-fill[data-region=right_only] {
+  mask-image: var(--right-circle), var(--left-circle);
+  mask-composite: subtract;
+}
+.formal-venn-fill[data-region=shared] {
+  mask-image: var(--left-circle), var(--right-circle);
+  mask-composite: intersect;
+}
+.formal-venn-fill[data-status=sat] {
+  background: var(--accent-soft);
+}
+.formal-venn-fill[data-region=shared][data-status=sat] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+}
+.formal-venn-fill:is([data-status=timeout], [data-status=unknown]) {
+  background: repeating-linear-gradient(135deg, var(--warning-soft) 0 6px,
+    color-mix(in srgb, var(--warning-line) 65%, var(--warning-soft)) 6px 7px);
+}
+.formal-venn-fill[data-status=unchecked] { background: var(--surface); }
+.formal-venn-outline {
+  position: absolute;
+  top: 2%;
+  width: 48%;
+  height: 96%;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+}
+.formal-venn-outline.left { left: 12%; }
+.formal-venn-outline.right { right: 12%; }
+.formal-venn-label {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  width: 19%;
+  text-align: center;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 620;
+}
+.formal-venn-label[data-region=left_only] { left: 25%; }
+.formal-venn-label[data-region=shared] { left: 50%; }
+.formal-venn-label[data-region=right_only] { left: 75%; }
+.formal-venn-results { display: grid; font-size: 11px; color: var(--ink); }
+.formal-venn-results > div {
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 10px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--soft-line);
+}
+.formal-venn-results > div:last-child { border-bottom: 0; }
+.formal-venn-results dt { font-weight: 620; }
+.formal-venn-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--subtle);
+}
+.formal-venn-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.formal-venn-state[data-status=sat] { color: var(--accent-ink); }
+.formal-venn-state[data-status=sat]::before { background: currentColor; }
+.formal-venn-state:is([data-status=timeout], [data-status=unknown]) { color: var(--warning-ink); }
+.formal-venn-state:is([data-status=timeout], [data-status=unknown])::before {
+  border-radius: 0;
+  rotate: 45deg;
+}
+.formal-venn-state[data-status=unchecked]::before { border-style: dashed; }
 .formal-queries li { display: grid; gap: 5px; padding: 8px 10px; font-size: 12px; }
 .formal-queries li > div { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
 .formal-queries li > div small { margin-left: auto; color: var(--muted); }
@@ -73,4 +186,5 @@
 @media (max-width: 480px) {
   .formal-sources { grid-template-columns: minmax(0, 1fr); }
   .formal-revision input { min-height: 33px; }
+  .formal-venn-content { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }

@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Rule comparison Venn diagram
+
+Added a Venn diagram for the shared and exclusive solver results with Light and Dark styling. See [[Frontend Architecture]] and [[Test Cases]].
+
 ## 2026-12-17 · Formal regex support
 
 Added `process-creation-strings-v2` with a bounded Sigma regex subset and independent RE2 checks for returned witnesses. See ADR-029.

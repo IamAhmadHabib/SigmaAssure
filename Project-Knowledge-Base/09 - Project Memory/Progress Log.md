@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Rule comparison Venn diagram
+
+Verified the theme-aware Venn diagram and its status labels in Chrome. Tested overlap, equivalence, empty-rule results and uncertainty. See [[Test Cases]].
+
 ## 2026-12-17 · Formal regex support
 
 Translated 39 previously regex-rejected revisions under v2. Chrome verified **Overlap** for the reported WSL and non-default Xwizard pair, and an explicit unresolved outcome for the separate Xwizard COM object pair. See ADR-029 and [[Test Cases]].

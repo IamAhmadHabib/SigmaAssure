@@ -68,7 +68,7 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 ## Offline rule comparison
 
 1. Open a saved process-creation rule in Studio. Under **Conditions**, select **Compare rule logic** and choose a second rule by title, filename or Sigma ID. Set the right revision number to compare against a historical version.
-2. Compare an exact image-name rule with a suffix rule that covers it. Expect containment. Open **Both rules** and the exclusive results to see the checked abstract event fields. The individual queries also show whether either predicate is empty.
+2. Compare an exact image-name rule with a suffix rule that covers it. Expect containment. Check the Venn diagram for the shared model and the empty exclusive region. Use the solver rows for example event fields and the individual rule checks. Repeat in Light and Dark mode.
 3. Compare a rule with a supported regex, such as an anchored executable name, against a Sigma string rule. Check the v2 profile in the result. A regex with a word boundary still shows **Unsupported**. Download the evidence and retrieve it from **GET /api/rules/formal-comparisons/{comparison_id}**. The profile, exact revisions and query results should match the export. See [[Test Cases]].
 
 ## Offline detection runs

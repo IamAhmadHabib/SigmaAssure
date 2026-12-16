@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Rule comparison Venn diagram
+
+**Compare rule logic** shows a themed Venn diagram based on the recorded solver outcomes, including rules proven empty. Both normal previews serve the new frontend. See [[Frontend Architecture]] and [[Test Cases]] for browser verification and the existing Chainsaw compatibility evidence.
+
 ## 2026-12-17 · Formal regex support
 
 Rule Studio uses the versioned v2 formal domain. The default library census found 1,169 translatable revisions out of 1,194. The WSL and non-default Xwizard pair produced **Overlap** in Chrome. The Xwizard COM object pair still encountered solver timeouts. Earlier results retained their original profile versions. See ADR-029 and [[Test Cases]].

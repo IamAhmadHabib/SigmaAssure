@@ -35,6 +35,8 @@ The [rule dialog](../../Code/frontend/src/RuleEditorDialog.tsx) preserves separa
 
 In **Conditions**, [Compare rule logic](../../Code/frontend/src/FormalCompareDialog.tsx) opens a comparison for the revision on screen. Search across the Library by title, filename or Sigma ID and choose the right revision number. The dialog reports the relationship, individual and shared or exclusive queries, applicable diagnostics and downloadable evidence. Witness fields are shown in disclosures. The profile states the domain and presence assumptions. See [[API Architecture]] and [[Test Cases]].
 
+The Venn diagram maps **Left only**, **Both rules** and **Right only** to their solver statuses. The circles have a fixed layout. Theme tokens distinguish found models, empty regions and unresolved checks. Text labels carry the same statuses for accessible reading. The diagram uses the recorded region queries or derives the regions when an individual rule is proven empty.
+
 The [Studio request](../../Code/frontend/src/api.ts) gives each solver query up to 15 seconds. Later queries receive their own time after an earlier timeout. The comparison can use up to 75 seconds of solver time across the five queries. The result records the applied budget and scope, and timeouts remain visible as unresolved evidence. See ADR-028 and KI-09 in [[Known Issues]].
 
 **Compare rule logic** displays `process-creation-strings-v2` on new evidence, including comparisons with supported regex selectors. A regex outside the subset produces a diagnostic on the affected rule. A solver timeout still appears on the affected query. See ADR-029 and [[Test Cases]].

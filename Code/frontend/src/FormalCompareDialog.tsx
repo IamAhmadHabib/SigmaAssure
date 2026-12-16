@@ -25,6 +25,7 @@ const regions: Record<FormalRegion, string> = {
 const queryLabels: Record<FormalQuery['status'], string> = {
   sat: 'Has a model', unsat: 'Empty', timeout: 'Timed out', unknown: 'Unknown',
 }
+const vennRegions = ['left_only', 'shared', 'right_only'] as const
 
 export default function FormalCompareDialog({ left, onClose }: { left: RuleDetail; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -153,6 +154,7 @@ function ComparisonEvidence({ evidence }: { evidence: FormalComparison }) {
         <span><strong>{issue.side === 'left' ? 'Left rule' : 'Right rule'}</strong> · {issue.message}</span>
       </li>)}
     </ul>}
+    <MatchRegions queries={evidence.queries} />
     {!!evidence.queries.length && <ul className="formal-queries" aria-label="Solver queries">
       {evidence.queries.map(query => <li key={query.region}>
         <div><strong>{regions[query.region]}</strong>
@@ -174,4 +176,41 @@ function ComparisonEvidence({ evidence }: { evidence: FormalComparison }) {
         {' '}{evidence.profile.case_policy}. {evidence.profile.presence_policy}</p>
     </details>
   </section>
+}
+
+function MatchRegions({ queries }: { queries: FormalQuery[] }) {
+  const heading = useId()
+  const left = queries.find(query => query.region === 'left')?.status
+  const right = queries.find(query => query.region === 'right')?.status
+  // If one set is proven empty, the opposite exclusive region equals the other set.
+  const fromEmptyRule = left === 'unsat' ? { left_only: left, shared: left, right_only: right }
+    : right === 'unsat' ? { left_only: left, shared: right, right_only: right } : undefined
+  const matches = vennRegions.map(region => ({
+    region,
+    status: queries.find(query => query.region === region)?.status ?? fromEmptyRule?.[region],
+  }))
+  if (!matches.some(match => match.status)) return null
+
+  return <figure className="formal-venn" aria-labelledby={heading}>
+    <figcaption id={heading}>Match regions</figcaption>
+    <div className="formal-venn-content">
+      <div className="formal-venn-plot" aria-hidden="true">
+        {matches.map(({ region, status }) => <span key={region} className="formal-venn-fill"
+          data-region={region} data-status={status ?? 'unchecked'} />)}
+        <span className="formal-venn-outline left" />
+        <span className="formal-venn-outline right" />
+        {matches.map(({ region }) => <span key={region} className="formal-venn-label" data-region={region}>
+          {regions[region]}
+        </span>)}
+      </div>
+      <dl className="formal-venn-results">
+        {matches.map(({ region, status }) => <div key={region} data-region={region}>
+          <dt>{regions[region]}</dt>
+          <dd className="formal-venn-state" data-status={status ?? 'unchecked'}>
+            {status ? queryLabels[status] : 'Not checked'}
+          </dd>
+        </div>)}
+      </dl>
+    </div>
+  </figure>
 }

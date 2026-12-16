@@ -9,6 +9,10 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Rule comparison Venn diagram
+
+Chrome verified the Venn diagram with an overlap result from the WSL and Xwizard pair (comparison 9df0a775-5173-4c69-a820-fb89ec960add) and a live equivalent result (comparison e2cfc3d4-0944-4f4b-ac4d-d8317780f615). In controlled browser responses at 390 px, a timed-out region and a region without a recorded check had distinct labels, the proven empty left rule yielded two empty regions, and an unsupported comparison displayed its diagnostic. Inspected the Light and Dark diagrams and confirmed the responsive layout. Both regular previews served the updated build. The production build, 62 backend tests and 10 documentation tests passed.
+
 ## 2026-12-17 · Formal regex v2 verification
 
 The read-only census of the default library's 1,194 active revisions found 1,169 translatable under v2, up from 1,130 under v1. Thirty-nine of the 42 previously regex-rejected revisions now translate. The first rejection reason for the remaining 25 was 19 string-domain limits, three regex constructs, two complexity limits and one field outside the domain. Translation is separate from solver completion.
