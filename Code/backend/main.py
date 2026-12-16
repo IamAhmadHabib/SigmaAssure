@@ -175,7 +175,7 @@ RevisionNumber = Annotated[int, PathParam(ge=1, le=2_147_483_647)]
 def create_app(
     database_path: Path | None = None, *, serve_frontend: bool = True, matcher: PinnedMatcher | None = None,
 ) -> FastAPI:
-    path = database_path or Path(os.environ.get("SIGMAASSURE_DB", str(ROOT / "data" / "sigmaassure.db")))
+    path = database_path or Path(os.environ.get("SIGMAASSURE_DB", str(ROOT.parent / "data" / "sigmaassure.db")))
     store = RuleStore(path)
     runner = matcher or PinnedMatcher()
     runs = DetectionStore(store)

@@ -4,7 +4,7 @@ The host controller runs a fixed marker check in the isolated Windows guest, exp
 
 Open **Lab runs** in the local app and import both originals from the same folder. Reviewing evidence needs no VM. The inspector checks file consistency. M04 will handle event attribution.
 
-The owning documentation, lab configuration, run contract and first verified runs are in the vault note [Windows Lab Controller](<../../Project-Knowledge-Base/04 - Modules/Windows Lab Controller.md>).
+The owning documentation, lab configuration, run contract and first verified runs are in the vault note [Windows Lab Controller](<../../../Project-Knowledge-Base/04 - Modules/Windows Lab Controller.md>).
 
 | Path | Purpose |
 | --- | --- |

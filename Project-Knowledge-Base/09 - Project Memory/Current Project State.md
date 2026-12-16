@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-14
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,8 @@ tags:
 ---
 
 # Current Project State
+
+**16 December 2026.** [Code](../../Code/README.md) is the application working directory. [[Development Setup]] describes the default and presentation launchers. The two existing database files in `data/` are unchanged. [[Project Scope]] identifies the current Word documents in `Reports/`. The directory change preserves the implementation status and scope below.
 
 **SDS 1.2, 14 December 2026.** The team shares the current Scope, SRS and SDS Word documents in the private repository under `Reports/`. Use the Word version of SDS 1.2 for the latest revision dates. The local PDF predates those edits. Chapter 3 contains the design models for all 12 modules, Chapter 4 records implementation at `b426b1b` and §5.5 traces all 100 requirements. See [[Session Handover]] for document checks and [[Test Cases]] for the original test observations. The team still needs to review the declaration, confirm the progress calculation with the supervisor and check submission status. No live M12 benchmark results have been reported.
 
@@ -31,6 +33,6 @@ tags:
 
 The baseline coverage estimate is **36.7%** across 60 functional requirements. Fifteen implemented and fourteen partial requirements give 22 equivalents with half credit for the partials. Thirty-one remain pending. Counting all seven extensions in the denominator gives **32.8%** across 67 requirements. The added point since the M03 pilot covers parts of FR-04.4 and FR-04.5. This is an implementation estimate, separate from formal acceptance. See [[Feature Map and Manual Test Guide]].
 
-Start a resumed session at [[Session Handover]]. The app entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] for setup, build and test commands.
+Start a resumed session at [[Session Handover]]. The app entry points are [backend/main.py](../../Code/backend/main.py) and [frontend/src/main.tsx](../../Code/frontend/src/main.tsx). See [[Development Setup]] for setup, build and test commands.
 
 See [[Feature Map and Manual Test Guide]] for the current baseline coverage against all 12 SRS modules and walkthroughs for the runnable features.

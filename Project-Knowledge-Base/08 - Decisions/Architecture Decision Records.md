@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - decisions
@@ -142,3 +142,7 @@ Revisit the decision if the team moves the lab to another hypervisor, if the M05
 **2026-12-13 · Implemented during the requested review of PR #1.** Preserve ADR-025’s VMware transport. The supplied interface accepted command text and a failed restore could leave a completed status. Until a reviewed M05 procedure contract is available, constrain the host and guest to the fixed run-ID marker. Require an explicit VM target, pin the clean snapshot and XML, lock the VM across output directories, and report a failed final reset as an infrastructure error.
 
 M10 accepts a local file pair through M11. The application neither starts a VM nor consumes a guest password. A reviewer can use a separate machine and replay the transfer checks without the guest. Schema 11 stores the unmodified bytes under a unique ID and retains failed attempts for inspection. The parser distinguishes historical marker records from the versioned host format. It checks consistency only. Revisit after live cancellation, reviewed M05 inputs, M04 attribution and a controlled capture-to-matcher experiment. See [[Windows Lab Controller]], [[Database Design]] and [[Test Cases]].
+
+## ADR-027 Group the application in Code and use the shared reports
+
+**16 December 2026 · Implemented at the project owner’s request.** Use `Code/` as the working directory for software, test fixtures, lab scripts and verification tools. This keeps application-relative paths consistent with the recorded offline evidence. Resolve the SQLite and matcher defaults from the existing repository-level `data/` directory so moving the application preserves both workspaces. The current documents live in `Reports/`. [[Project Scope]] records the local baseline archive, and [[Development Setup]] covers startup and validation.

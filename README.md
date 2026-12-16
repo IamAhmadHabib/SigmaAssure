@@ -1,12 +1,27 @@
 # SigmaAssure
 
+## Where to start
+
+| Folder | Contents |
+| --- | --- |
+| **[Code](Code/)** | Application, tests, sample inputs, lab controller and utilities. Run the software from here. |
+| **[Reports](Reports/)** | Current Scope, SRS, SDS and supporting [verification records](Reports/Verification/). |
+| **[Project-Knowledge-Base](Project-Knowledge-Base/)** | Project decisions, requirements and handover. Start at [Home](<Project-Knowledge-Base/00 - Index/Home.md>). |
+| **[Resources](Resources/)** | Project planning and design references. The university guidelines, examples and earlier report copies are local. |
+| **`data/`** | Local databases, backups, tools and archived test work. Excluded from Git. |
+
+On the prepared Windows laptop run `.\Code\Start-SigmaAssure.cmd preview` from the repository root and open [the presentation library](http://127.0.0.1:8766/#library). For the standard workspace use `.\Code\Start-SigmaAssure.cmd` and [port 8000](http://127.0.0.1:8000/). Stop the server with Ctrl+C.
+
+## About the project
+
 SigmaAssure is a local workbench for authoring and reviewing Sigma detection rules in Light or Dark. Overview charts library activity, validation coverage and severity. The Rule Library supports server-side filters, saved views, starred rules and JSON review export. Rule Studio places saved YAML alongside its properties and provides dedicated validation, a clickable condition tree and side-by-side revision comparison.
 
 ## Run the application
 
-Tested with Python 3.13 and Node 22.
+Tested with Python 3.13 and Node 22. Begin in the repository root. Run all subsequent command blocks inside `Code/`.
 
 ```powershell
+Set-Location Code
 python -m venv backend/.venv
 backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
 npm.cmd --prefix frontend ci
@@ -20,7 +35,7 @@ In [Lab runs](http://127.0.0.1:8000/#lab), select the original `run.json` and `s
 
 In **Rule Library → Import folder**, choose the pinned SigmaHQ snapshot to verify the `rules/windows/process_creation` directory. The app checks file paths and hashes before import and checks each file again as it saves it. Other folders can be imported with reported provenance. Select **Check matcher load** when import finishes to measure the saved revisions against pinned Chainsaw. **Download report** exports source verification, static validation and matcher evidence. [Folder import walkthrough](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md#bulk-import-from-sigmahq>)
 
-Install the verified Chainsaw 2.16.5 Windows x64 binary once to enable the matcher load inventory.
+Install the verified Chainsaw 2.16.5 Windows x64 binary once in a separate terminal opened in `Code/` to enable the matcher load inventory.
 
 ```powershell
 backend/.venv/Scripts/python -B -m scripts.install_pinned_matcher
@@ -35,6 +50,8 @@ In **Conditions**, choose **Compare rule logic** to select a second saved rule a
 Select rules using the Library checkboxes. **Delete … selected** appears beside Export. In the unfiltered Library, selecting the page lets you expand the selection to all active rules and confirm one deletion. The remove icon beside a saved view deletes its browser-local filter preset. [Module progress and manual test guide](<Project-Knowledge-Base/07 - Testing/Feature Map and Manual Test Guide.md>)
 
 ## Test and develop
+
+Use a terminal in `Code/`. The application reads its databases and matcher from the repository's existing `data/` directory.
 
 After changing backend code, restart Uvicorn, reload the browser and open **Validation** for a saved rule. The running API documents the revision review route in its [local OpenAPI schema](http://127.0.0.1:8000/openapi.json).
 

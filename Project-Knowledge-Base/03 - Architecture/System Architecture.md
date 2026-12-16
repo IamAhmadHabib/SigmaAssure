@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-13
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - architecture
@@ -21,18 +21,18 @@ Manual edit or local draft → parse/profile check → immutable revision → ev
 
 ## Implementation layout
 
-The directories below are proposed until source scaffolding exists. Record actual paths in [[Current Project State]] when implementation begins.
+Use [Code](../../Code/README.md) as the application working directory. [[Development Setup]] records both Windows launch options. The database and matcher remain in the repository-level `data/` directory.
 
-- Backend package and schema/migrations under **backend/**.
-- React application and API client under **frontend/**.
-- Curated rule examples and labeled test fixtures under a deliberately named fixture directory. Record provenance and avoid committing bulky or sensitive EVTX artifacts.
-- Documentation validator under **scripts/** and GitHub workflow under **.github/workflows/**.
+- Backend package and schema/migrations under **Code/backend/**.
+- React application and API client under **Code/frontend/**.
+- Curated rule examples and labeled test fixtures under **Code/fixtures/**. Record provenance and avoid committing bulky or sensitive EVTX artifacts.
+- Documentation validator under **Code/scripts/** and GitHub workflow under **.github/workflows/**.
 
 See [[Backend Architecture]], [[Frontend Architecture]], [[Database Design]], [[API Architecture]], [[Module Overview]] and [[Security Architecture]].
 
-## Paths established in the first slice
+## Entry points
 
-Application code is in [backend](../../backend/main.py) and [frontend](../../frontend/src/main.tsx). The first benign example lives in [fixtures/rules](../../fixtures/rules/lab-inventory-downloads.yml). The SQLite migration and store are linked from [[Database Design]]. The packaged build runs on a single loopback origin. See [[Development Setup]] for commands.
+Application code is in [backend](../../Code/backend/main.py) and [frontend](../../Code/frontend/src/main.tsx). The first benign example lives in [fixtures/rules](../../Code/fixtures/rules/lab-inventory-downloads.yml). The SQLite migration and store are linked from [[Database Design]]. The packaged build runs on a single loopback origin. See [[Development Setup]] for commands.
 
 ## M03 evidence boundary
 

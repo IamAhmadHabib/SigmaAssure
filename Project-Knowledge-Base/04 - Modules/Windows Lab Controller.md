@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-13
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - modules
@@ -17,7 +17,7 @@ M03 owner: Syed Zurriat Hussain. This note owns the controlled Windows guest, it
 | Requirement | Status | Evidence and gap |
 | --- | --- | --- |
 | FR-03.1 Isolated guest and clean checkpoint | Implemented for the pilot | Zurriat reported two resets before and after runs on the host-only guest. Check the target and network on the lab host before repeating. |
-| FR-03.2 Allowlisted manifests | Partial | The original script accepted free text. Host and [guest](../../lab/m03/guest-runner.ps1) now limit execution to the fixed marker pilot. The approved M05 manifest and verification phase remain open. |
+| FR-03.2 Allowlisted manifests | Partial | The original script accepted free text. Host and [guest](../../Code/lab/m03/guest-runner.ps1) now limit execution to the fixed marker pilot. The approved M05 manifest and verification phase remain open. |
 | FR-03.3 IDs, timeouts, cancellation and sequencing | Partial | Per-VM lock and bounded marker timeout. Offline tests include simulated cancellation and timeout. Live Ctrl+C, a stalled VMware operation and a clean subsequent run still need verification. |
 | FR-03.4 Prerequisites and clean state | Implemented for the pilot | Two reported preflights passed. Recorded infrastructure failures are distinct. Revised checks reject a stale marker or mismatched XML offline. Exercise the negative branch on the VM. |
 | FR-03.5 Export and rollback | Implemented for the pilot | Owner reported two matching EVTX transfers and a clean second run. Failed rollback now records `INFRA_ERROR`. Repeat live on this version. |
@@ -32,10 +32,10 @@ SRS §4.3 requires successive clean runs and safe cancellation. The first two li
 | Guest | Windows 10 Pro 22H2, build 19045.6456, hostname `WIN-LAB01`, 2 vCPU, 4 GB RAM, 50 GB disk |
 | Isolation | Host-only network adapter. Sound card and USB controller removed. Windows Update paused before the snapshot. |
 | Snapshot | `clean-baseline`, captured with the guest running, so a reset takes about 10 s |
-| Run account | Local `labuser` in Administrators and Event Log Readers. Guest operations run elevated. The password stays on the host, DPAPI-encrypted by [save-guest-password.ps1](../../lab/m03/save-guest-password.ps1). |
+| Run account | Local `labuser` in Administrators and Event Log Readers. Guest operations run elevated. The password stays on the host, DPAPI-encrypted by [save-guest-password.ps1](../../Code/lab/m03/save-guest-password.ps1). |
 | Sysmon | v15.30, `Sysmon64.exe` SHA-256 `1A5186D20F3AC172036AE67838DFD2368767EE2FF2BC551E9DFBB8EAFDAAB551` |
-| Sysmon config | SwiftOnSecurity export, schema 4.50, SHA-256 `055FEBC600E6D7448CDF3812307275912927A62B1F94D0D933B64B294BC87162`, confirmed active with `Sysmon64 -c`. [Pinned copy](../../lab/m03/records/sysmonconfig.xml) |
-| Guest record | [lab-config.json](../../lab/m03/records/lab-config.json) |
+| Sysmon config | SwiftOnSecurity export, schema 4.50, SHA-256 `055FEBC600E6D7448CDF3812307275912927A62B1F94D0D933B64B294BC87162`, confirmed active with `Sysmon64 -c`. [Pinned copy](../../Code/lab/m03/records/sysmonconfig.xml) |
+| Guest record | [lab-config.json](../../Code/lab/m03/records/lab-config.json) |
 
 `ProcessCreate` uses `onmatch="exclude"`. Every process start is logged except a fixed list of Windows background images and command lines, for example `conhost.exe`, `audiodg.exe`, `powercfg.exe` and several `svchost -k` services. Approved procedures must not depend on those processes.
 
@@ -43,11 +43,11 @@ The matcher used by M09 remains the project-pinned Chainsaw build from [[Develop
 
 ## Run contract
 
-[run-m03.ps1](../../lab/m03/run-m03.ps1) is host-only. ADR-026 restricts the old command interface. Supply the dedicated lab VM explicitly and confirm isolation before starting. The operation restores a snapshot and discards changes made since it was taken.
+[run-m03.ps1](../../Code/lab/m03/run-m03.ps1) is host-only. ADR-026 restricts the old command interface. Supply the dedicated lab VM explicitly and confirm isolation before starting. The operation restores a snapshot and discards changes made since it was taken.
 
 1. Allocate `RUN-<yyyyMMdd>-<HHmmss>-<6 hex>` from host local time. Hold an exclusive lock beside the selected VMX across all output folders.
 2. Revert to `clean-baseline`, start the guest and wait for guest operations (300 s limit).
-3. Copy the guest runner and [checks](../../lab/m03/controller-checks.ps1) to the guest. The two script hashes are part of the report. The host sends only the marker ID, run ID and bounded timeout as parameters after a successful preflight.
+3. Copy the guest runner and [checks](../../Code/lab/m03/controller-checks.ps1) to the guest. The two script hashes are part of the report. The host sends only the marker ID, run ID and bounded timeout as parameters after a successful preflight.
 4. **Preflight** checks the running service, readable log, clean marker folder, no previous runs and the on-disk Sysmon XML hash. The host checks the ID and prerequisites before execution. Verify the active service configuration separately. A file digest alone cannot establish active settings.
 5. **Execute** writes the current run ID to the fixed marker file. The permitted marker timeout is 1–60 seconds. Record the root PID, marker result and guest UTC start and end. This checks the transport only. Independent outcome evidence belongs to M05.
 6. Wait 10 s for Sysmon to flush. Export `Microsoft-Windows-Sysmon/Operational` with `wevtutil epl` and hash it in the guest.

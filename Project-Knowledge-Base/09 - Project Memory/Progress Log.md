@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-14
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,10 @@ tags:
 ---
 
 # Progress Log
+
+## 2026-12-16 · Organized the workspace
+
+Grouped the application and test tools in `Code/` and references in `Resources/`. Retained current reports and evidence under `Reports/`. Verified the migrated Python environment, test suites, build, controller and both local launch modes. See [[Test Cases]] and [[Development Setup]].
 
 ## 2026-12-14 · Private repository reports
 
@@ -27,7 +31,7 @@ Prepared the institutional Word report and matching PDF from a separate SRS v1.3
 
 ## 2026-12-13 SDS readiness and evidence review
 
-Reviewed the Fall 2026 guidelines, Eclipse sample, Scope v1.1 and SRS v1.3 against `b426b1b`. Reconciled 12 module counts, 16 use cases and the two-event matcher example. Verified the [report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) in Word and checked all 29 local link targets. [[Session Handover]] records the evidence limits and [[Pending Tasks]] tracks submission work.
+Reviewed the Fall 2026 guidelines, Eclipse sample, Scope v1.1 and SRS v1.3 against `b426b1b`. Reconciled 12 module counts, 16 use cases and the two-event matcher example. Verified the [report plan](<../../Resources/Planning/SigmaAssure SDS - Readiness and Report Plan.docx>) in Word and checked all 29 local link targets. [[Session Handover]] records the evidence limits and [[Pending Tasks]] tracks submission work.
 
 ## 2026-12-13 · Review and integrate Zurriat’s M03 handoff
 

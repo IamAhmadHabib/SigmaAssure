@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-13
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - architecture
@@ -65,9 +65,9 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | GET /api/rules/{rule_id}/revisions/{number}/matcher-load | Saved revision number | Pinned matcher capability and stored load assessment for the exact revision, or null assessment when unchecked. |
 | POST /api/rules/{rule_id}/revisions/{number}/duplicate | JSON request_id UUID | Creates an authored copy of the exact revision, or returns 200 for an exact retry. A reused key with different inputs returns 409. |
 
-Rule writes reject non-JSON bodies, invalid filenames and oversize inputs. A well-formed request can return an invalid or excluded rule result. The library preserves those diagnostics. The validation preview leaves the library unchanged. Read the server [entry point](../../backend/main.py) and [integration tests](../../backend/tests/test_rule_import.py).
+Rule writes reject non-JSON bodies, invalid filenames and oversize inputs. A well-formed request can return an invalid or excluded rule result. The library preserves those diagnostics. The validation preview leaves the library unchanged. Read the server [entry point](../../Code/backend/main.py) and [integration tests](../../Code/backend/tests/test_rule_import.py).
 
-The folder endpoint bounds the JSON envelope and enforces the 64 KiB per-file limit. Paths are metadata. A bad path or pinned hash mismatch returns `invalid` and `skipped`. Readable invalid YAML retains its source and diagnostics. The other dispositions are `imported`, `existing` and `restored`. The browser checks the full manifest before starting pinned import. The server recomputes each uploaded file's SHA-256 before recording verification. Proof and rule registration share the batch transaction. See [[Database Design]] and the [corpus evidence tests](../../backend/tests/test_corpus_evidence.py).
+The folder endpoint bounds the JSON envelope and enforces the 64 KiB per-file limit. Paths are metadata. A bad path or pinned hash mismatch returns `invalid` and `skipped`. Readable invalid YAML retains its source and diagnostics. The other dispositions are `imported`, `existing` and `restored`. The browser checks the full manifest before starting pinned import. The server recomputes each uploaded file's SHA-256 before recording verification. Proof and rule registration share the batch transaction. See [[Database Design]] and the [corpus evidence tests](../../Code/backend/tests/test_corpus_evidence.py).
 
 Matcher checks read exact saved YAML and record `loaded`, `skipped` or `error` under a fingerprint of the pinned binary, mapping and synthetic fixture. Run each source as a single input to a bounded local process. A successful load with zero fixture hits remains `loaded`. An explicit loader rejection records the available Chainsaw lint diagnostic. Terminal assessments are reused and execution errors may be retried. See [[Test Cases]] and ADR-022 in [[Architecture Decision Records]].
 
@@ -89,7 +89,7 @@ Review results name their mapping and catalog releases. A mapping lists each dis
 
 ## M03 lab files
 
-`POST /api/lab-runs` accepts multipart file parts `report` (`run.json`, 256 KiB) and `evtx` (`sysmon.evtx`, 64 MiB). A completed marker report requires both. An unsuccessful run can be recorded without a capture. The stream limits include 16 KiB for multipart framing. The [entry point](../../backend/main.py) accepts files only. It never uses a path or command from the record. See [[Windows Lab Controller]] for checks.
+`POST /api/lab-runs` accepts multipart file parts `report` (`run.json`, 256 KiB) and `evtx` (`sysmon.evtx`, 64 MiB). A completed marker report requires both. An unsuccessful run can be recorded without a capture. The stream limits include 16 KiB for multipart framing. The [entry point](../../Code/backend/main.py) accepts files only. It never uses a path or command from the record. See [[Windows Lab Controller]] for checks.
 
 | Route or outcome | Behavior |
 | --- | --- |

@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-14
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - development
@@ -10,7 +10,7 @@ tags:
 
 ## Documentation workspace
 
-Open **Project-Knowledge-Base** as an Obsidian vault and start at [[Home]]. Run the validator from the project root with Python 3.11 or newer.
+Open **Project-Knowledge-Base** as an Obsidian vault and start at [[Home]]. Open a PowerShell terminal at the repository root and run `Set-Location Code` once. Use this working directory for all commands below. The validator requires Python 3.11 or newer.
 
 ```powershell
 python scripts/validate_knowledge_base.py
@@ -23,14 +23,14 @@ The validator uses the standard library. It checks frontmatter, WikiLinks, local
 python scripts/validate_knowledge_base.py --staged
 ```
 
-The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. The owner authorized the three current Word reports listed in [[Project Scope]] for `Reports/` on 14 December 2026. Keep other institutional originals local. The original root Scope and SRS remain in use for validation. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
+The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. The owner authorized the three current Word reports listed in [[Project Scope]] for `Reports/` on 14 December 2026. Keep other institutional originals local. The validator reads the SRS in `Reports/`. [[Project Scope]] also links the historical baseline files in `Resources/Archive/Baseline-Documents/`. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
 
 ```powershell
 python scripts/validate_knowledge_base.py --allow-missing-local-documents
 python -B -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-This mode allows only the four known local Word paths to be absent. It reports when the SRS identifier comparison is skipped. In a workspace with the originals, use the full validator.
+This mode permits only the two archived baseline files to be absent. Both modes require the current SRS and compare its identifiers.
 
 The [first hosted check](https://github.com/IamAhmadHabib/SigmaAssure/actions/runs/48766242856) passed on 2026-12-11 for `acc560e`. Local verification of the same commit checked 40 notes with zero errors or warnings and passed all ten unit tests.
 
@@ -45,7 +45,7 @@ Complete these steps as part of each verified development or documentation task 
 
 ## Run the application
 
-Use Python 3.13 and Node 22 for the verified Windows setup. Start from the repository root.
+Use Python 3.13 and Node 22 for the verified Windows setup. Start in `Code/`. On a configured machine run `.\Start-SigmaAssure.cmd` for port 8000 or `.\Start-SigmaAssure.cmd preview` for the existing presentation database on port 8766. Each launch uses its own saved library. Stop with Ctrl+C. For a fresh checkout, use the following commands.
 
 ```powershell
 python -m venv backend/.venv
@@ -61,9 +61,9 @@ Existing SQLite workspaces migrate to schema 11 on startup. The application reta
 
 Install the pinned backend requirements before starting M02. `z3-solver==4.15.4.0` provides the local Z3 4.15.4 engine. The comparison workflow and semantic fixture tests run on the host against saved rule text. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
 
-For M01 matcher verification on Windows x64, run `backend/.venv/Scripts/python -B -m scripts.install_pinned_matcher`. The setup command verifies the official release ZIP and the executable before installing it under the ignored `data/tools/chainsaw` directory. Use `--archive <zip-path>` to install from the exact saved release asset. The host can select that exact binary from another path using `SIGMAASSURE_CHAINSAW`. Normal API requests use local files and the shipped synthetic probe. See [[API Architecture]] and [[Test Cases]].
+For M01 matcher verification on Windows x64, run `backend/.venv/Scripts/python -B -m scripts.install_pinned_matcher`. The setup command verifies the official release ZIP and the executable before installing it under the repository’s ignored `data/tools/chainsaw` directory. Use `--archive <zip-path>` to install from the exact saved release asset. The host can select that exact binary from another path using `SIGMAASSURE_CHAINSAW`. Normal API requests use local files and the shipped synthetic probe. See [[API Architecture]] and [[Test Cases]].
 
-The same executable supports [[Offline Detection Runs]]. Use **Detection runs** with the [benign Sysmon JSON file](../../fixtures/matcher/sysmon-process-create.json) and a saved rule. The application persists the uploaded file in SQLite. Use a disposable database for QA and keep local evidence exports with the corresponding run records. See [[Feature Map and Manual Test Guide]].
+The same executable supports [[Offline Detection Runs]]. Use **Detection runs** with the [benign Sysmon JSON file](../../Code/fixtures/matcher/sysmon-process-create.json) and a saved rule. The application persists the uploaded file in SQLite. Use a disposable database for QA and keep local evidence exports with the corresponding run records. See [[Feature Map and Manual Test Guide]].
 
 Run `backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v` and the frontend build before publishing. The SQLite file defaults to the ignored data directory. Set `SIGMAASSURE_DB` to an alternate path for isolated test data. Read [[Technology Stack]] for lockfiles and [[Testing Strategy]] for evidence work.
 
@@ -75,7 +75,7 @@ After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. C
 
 **To inspect files only**, update the pinned Python packages, build the frontend and restart the API as above. Open [Lab runs](http://127.0.0.1:8000/#lab) with an operator-provided pair. No VMware installation or guest credentials are needed on the review computer. See [[Feature Map and Manual Test Guide]].
 
-**On the dedicated lab host**, use [the host preparation script](../../lab/m03/setup/0-host-download-sysmon.ps1) to stage the Sysmon archive and checked-in XML in the setup folder. Move the folder to the isolated guest and run [guest setup](../../lab/m03/setup/1-guest-setup.ps1) and [lab account setup](../../lab/m03/setup/2-guest-lab-user.ps1). Installation checks the binary and configuration hashes against the pilot pins. If the upstream ZIP changes, use the recorded release or review and version a new baseline. Confirm the host-only network, VMware Tools, running service, active configuration and clean state before taking `clean-baseline`. See [[Windows Lab Controller]].
+**On the dedicated lab host**, use [the host preparation script](../../Code/lab/m03/setup/0-host-download-sysmon.ps1) to stage the Sysmon archive and checked-in XML in the setup folder. Move the folder to the isolated guest and run [guest setup](../../Code/lab/m03/setup/1-guest-setup.ps1) and [lab account setup](../../Code/lab/m03/setup/2-guest-lab-user.ps1). Installation checks the binary and configuration hashes against the pilot pins. If the upstream ZIP changes, use the recorded release or review and version a new baseline. Confirm the host-only network, VMware Tools, running service, active configuration and clean state before taking `clean-baseline`. See [[Windows Lab Controller]].
 
 ```powershell
 # Offline checks require no VM.

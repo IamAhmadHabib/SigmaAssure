@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - index
@@ -13,11 +13,12 @@ tags:
 
 ## Project root
 
-- Current Word requirements and prior versions under **Baseline-Documents** are linked from [[Project Scope]].
+- Current documents in **Reports/** and local baselines in **Resources/Archive/** are linked from [[Project Scope]]. **Resources/** also holds planning and design material.
 - Root **AGENTS.md**, **CLAUDE.md**, **GEMINI.md** and **.cursor/rules/sigmaassure.mdc** provide agent entry points. [[Documentation Governance]] explains their workflow.
-- **scripts/** contains the validator and its tests. **.github/workflows/knowledge-base.yml** configures hosted checks. [[Development Setup]] records the local commands.
-- **lab/m03/** contains the host-side guest run controller and lab setup. [[Windows Lab Controller]] owns its documentation.
-- **frontend/** contains Overview, the Rule Library and Rule Studio. [[Frontend Architecture]] links the implementation and [[Rule Engineering Studio]] describes authoring, duplication and review.
+- [Code](../../Code/README.md) contains **backend/** for FastAPI, **fixtures/** for examples and the Windows launcher. [[System Architecture]] explains how these fit together. Local databases and tools remain in **data/**.
+- **Code/scripts/** contains the validator and its tests. **.github/workflows/knowledge-base.yml** configures hosted checks. [[Development Setup]] records the local commands.
+- **Code/lab/m03/** contains the host-side guest run controller and lab setup. [[Windows Lab Controller]] owns its documentation.
+- **Code/frontend/** contains Overview, the Rule Library and Rule Studio. [[Frontend Architecture]] links the implementation and [[Rule Engineering Studio]] describes authoring, duplication and review.
 
 ## Index
 

@@ -2,17 +2,17 @@
 /.agent/
 .obsidian/
 
-# Institutional originals contain student identifiers
+# Local reference documents, earlier submissions and university templates
+/Resources/Archive/
+/Resources/Examples/
+/Resources/Guidelines/
+/Resources/Design/Mockups/
 /SigmaAssure Final Scope.docx
 /SigmaAssure Final SRS.docx
-/Baseline-Documents/*.docx
-/Reports/SigmaAssure Final SDS.docx
-/Reports/SigmaAssure Final SDS.pdf
-/Reports/SigmaAssure Final SDS v1.1.docx
-/Reports/SigmaAssure Final SDS v1.1.pdf
-/Reports/SigmaAssure Final SDS v1.2.docx
-/Reports/SigmaAssure Final SDS v1.2.pdf
-/Reports/~$*.docx
+/Reports/*.docx
+/Reports/*.pdf
+/Reports/*.pptx
+~$*
 
 # Local secrets and generated files
 .env
@@ -22,11 +22,11 @@ __pycache__/
 *.py[cod]
 .venv/
 node_modules/
-/frontend/dist/
+/Code/frontend/dist/
 /data/
 *.evtx
 *.dpapi
-/lab/m03/runs/
-/lab/m03/setup/Sysmon.zip
-/lab/m03/setup/sysmonconfig.xml
+/Code/lab/m03/runs/
+/Code/lab/m03/setup/Sysmon.zip
+/Code/lab/m03/setup/sysmonconfig.xml
 /.playwright-cli/

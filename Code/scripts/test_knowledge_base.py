@@ -52,16 +52,18 @@ class KnowledgeBaseTests(unittest.TestCase):
 
     def test_checkout_can_allow_only_known_local_word_documents(self):
         self.write("09 - Project Memory/Pending Tasks.md",
-                   "[[Home]] [SRS](../../SigmaAssure%20Final%20SRS.docx) [other](../../missing.docx)")
+                   "[[Home]] [baseline](../../Resources/Archive/Baseline-Documents/SigmaAssure%20SRS%20v1.2.docx) "
+                   "[current](../../Reports/SigmaAssure%20Final%20SRS.docx) [other](../../missing.docx)")
 
         strict_errors = self.validate()[1]
-        self.assertEqual(2, len(strict_errors))
+        self.assertEqual(3, len(strict_errors))
         _, checkout_errors, _ = note_targets(
             self.vault.resolve(), self.repo.resolve(), 30, date(2026, 12, 11),
             allow_missing_local_documents=True,
         )
-        self.assertEqual(1, len(checkout_errors))
-        self.assertIn("missing.docx", checkout_errors[0])
+        self.assertEqual(2, len(checkout_errors))
+        self.assertIn("missing.docx", " ".join(checkout_errors))
+        self.assertIn("Reports/SigmaAssure", " ".join(checkout_errors))
 
     def test_detects_unreachable_component_even_with_backlinks(self):
         self.write("Disconnected/Island A.md", "[[Island B]]")
@@ -94,9 +96,9 @@ class KnowledgeBaseTests(unittest.TestCase):
         self.assertTrue(any("Session Handover" in item for item in warnings))
 
     def test_reports_source_changes_without_technical_notes(self):
-        self.assertTrue(source_change_warnings(["backend/rules.py"]))
+        self.assertTrue(source_change_warnings(["Code/backend/rules.py"]))
         self.assertEqual([], source_change_warnings([
-            "backend/rules.py", f"{VAULT_NAME}/09 - Project Memory/Current Project State.md",
+            "Code/backend/rules.py", f"{VAULT_NAME}/09 - Project Memory/Current Project State.md",
             f"{VAULT_NAME}/09 - Project Memory/Session Handover.md",
             f"{VAULT_NAME}/09 - Project Memory/Changelog.md",
             f"{VAULT_NAME}/03 - Architecture/Backend Architecture.md",

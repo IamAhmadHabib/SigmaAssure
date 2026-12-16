@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-14
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,12 @@ tags:
 ---
 
 # Session Handover
+
+## 2026-12-16 · Presentation workspace
+
+From the repository root, run `.\Code\Start-SigmaAssure.cmd preview` and open [Rule Library](http://127.0.0.1:8766/#library). It had 1,203 active rules at verification. The default launcher uses port 8000 and showed five. No demo records were inserted. See [[Test Cases]] and [[Development Setup]]. Both launch checks ended with the servers stopped.
+
+Use `Code/` for all project commands, including fixture paths recorded in earlier reports. Use `Reports/` for the three current documents and their unchanged evidence. Local examples and faculty guidelines live in `Resources/Examples/` and `Resources/Guidelines/`. Historical documents and identical extra copies are in `Resources/Archive/`. Existing SQLite backups and the earlier Python environment were retained in `data/backups/`. [[Pending Tasks]] covers review and rehearsal. No lab or benchmark milestone changed.
 
 ## 2026-12-14 · Private report copies
 
@@ -51,7 +57,7 @@ The local reports are `Reports/SigmaAssure Final SDS.docx` and `Reports/SigmaAss
 
 ## 2026-12-13 SDS planning review (earlier session)
 
-The [nine-page report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) covers the five supplied documents and the anonymous SRS remarks. It is a planning draft. Start the final SDS from a separate copy of the SRS. Pages 2–5 map the structure, capabilities and 16 use cases. Pages 6–9 cover [[Testing Strategy]], sample traceability, contributions and release checks.
+The [nine-page report plan](<../../Resources/Planning/SigmaAssure SDS - Readiness and Report Plan.docx>) covers the five supplied documents and the anonymous SRS remarks. It is a planning draft. Start the final SDS from a separate copy of the SRS. Pages 2–5 map the structure, capabilities and 16 use cases. Pages 6–9 cover [[Testing Strategy]], sample traceability, contributions and release checks.
 
 The application snapshot is `b426b1b`. The saved offline comparison `38e78f36-3707-4959-b4a8-1bbfc5c4a986` matched rows 1 and 2 on revision 1 and row 1 on revision 2. It compares rule revisions on fixed events. The M12 live comparison remains a proposal. The prior backend run passed 57 of 58 methods with three timed-out subcases in one method. No application tests were rerun during the planning review.
 
@@ -59,7 +65,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 ## 2026-12-13 · M03 review and Lab runs integration
 
-**State.** PR #1 was already merged as `302e720`. [Host controller](../../lab/m03/run-m03.ps1), [checks](../../lab/m03/controller-checks.ps1) and [guest runner](../../lab/m03/guest-runner.ps1) now restrict the transport pilot to its fixed marker. [Lab intake](../../backend/lab_runs.py), [migration](../../backend/migrations/011_lab_runs.sql) and [workspace](../../frontend/src/LabRuns.tsx) implement **Lab runs**. Install the updated backend requirements and rebuild per [[Development Setup]]. No VMware access is required to inspect files.
+**State.** PR #1 was already merged as `302e720`. [Host controller](../../Code/lab/m03/run-m03.ps1), [checks](../../Code/lab/m03/controller-checks.ps1) and [guest runner](../../Code/lab/m03/guest-runner.ps1) now restrict the transport pilot to its fixed marker. [Lab intake](../../Code/backend/lab_runs.py), [migration](../../Code/backend/migrations/011_lab_runs.sql) and [workspace](../../Code/frontend/src/LabRuns.tsx) implement **Lab runs**. Install the updated backend requirements and rebuild per [[Development Setup]]. No VMware access is required to inspect files.
 
 **Verification.** Five lab tests, six offline controller simulations, both PowerShell checks, build, Chrome and both schema upgrades passed. Full backend run had 57 of 58 methods passing. See KI-09 in [[Known Issues]] and [[Test Cases]]. The original two VMware runs are owner-reported. No raw run pair was available here.
 
@@ -67,9 +73,9 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 ## 2026-12-13 · M03 first repeatable guest run
 
-**Current implementation.** The host runs [run-m03.ps1](../../lab/m03/run-m03.ps1) against the VMware Windows 10 guest. Each run reverts to `clean-baseline`, checks the prerequisites and runs one command with a run ID and timeout. It exports and hashes the original Sysmon EVTX before rollback and writes `run.json`. See [[Windows Lab Controller]] and ADR-025 in [[Architecture Decision Records]].
+**Current implementation.** The host runs [run-m03.ps1](../../Code/lab/m03/run-m03.ps1) against the VMware Windows 10 guest. Each run reverts to `clean-baseline`, checks the prerequisites and runs one command with a run ID and timeout. It exports and hashes the original Sysmon EVTX before rollback and writes `run.json`. See [[Windows Lab Controller]] and ADR-025 in [[Architecture Decision Records]].
 
-**Changed paths.** [Controller](../../lab/m03/run-m03.ps1), [guest runner](../../lab/m03/guest-runner.ps1), [setup scripts](../../lab/m03/setup/1-guest-setup.ps1), [guest record](../../lab/m03/records/lab-config.json), [pinned Sysmon config](../../lab/m03/records/sysmonconfig.xml) and `.gitattributes`.
+**Changed paths.** [Controller](../../Code/lab/m03/run-m03.ps1), [guest runner](../../Code/lab/m03/guest-runner.ps1), [setup scripts](../../Code/lab/m03/setup/1-guest-setup.ps1), [guest record](../../Code/lab/m03/records/lab-config.json), [pinned Sysmon config](../../Code/lab/m03/records/sysmonconfig.xml) and `.gitattributes`.
 
 **Verified.** `RUN-20261213-010858-2c473e` and `RUN-20261213-011023-ae0240` completed with all preflight checks passing. Each EVTX contains the test's Event ID 1 with its PID, and its hash matched in the guest and on the host. Run 2 found no artifact from run 1. Four earlier `INFRA_ERROR` runs show failures are recorded and rolled back. Run evidence is local under `C:\SigmaAssure\runs`. See [[Test Cases]].
 
@@ -79,7 +85,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 **Current implementation.** In **Detection runs**, select a saved revision and a Sysmon Event ID 1 JSON file. Add another revision of the same rule for retained, gained and lost records. Studio **Validation → Run against events** preselects the open revision. Run evidence and exact event bytes are downloadable. Schema 10 records fixed arguments, matcher identity and exact input hashes, and recovers expired attempts as interrupted. See [[Offline Detection Runs]] and ADR-024 in [[Architecture Decision Records]].
 
-**Changed paths.** [Detection execution](../../backend/detection_runs.py), [run storage](../../backend/detection_store.py), [schema 10](../../backend/migrations/010_detection_runs.sql), [workspace](../../frontend/src/DetectionRuns.tsx), [evidence view](../../frontend/src/DetectionRunDetail.tsx) and [backend coverage](../../backend/tests/test_detection_runs.py).
+**Changed paths.** [Detection execution](../../Code/backend/detection_runs.py), [run storage](../../Code/backend/detection_store.py), [schema 10](../../Code/backend/migrations/010_detection_runs.sql), [workspace](../../Code/frontend/src/DetectionRuns.tsx), [evidence view](../../Code/frontend/src/DetectionRunDetail.tsx) and [backend coverage](../../Code/backend/tests/test_detection_runs.py).
 
 **Verified.** Five detection-run tests and the frontend build passed. Chrome 153 completed the comparison, quiet result, rejection, input error and download paths. Both regular previews serve schema 10 with unchanged fingerprints for all eight earlier tables. The full backend regression passed 52 of 53 test methods. M02 had two fixture timeouts. The Base64 offset timeout reproduced on pre-change `32f0265`. See KI-09 in [[Known Issues]], [[Test Cases]] and [[Development Setup]].
 
@@ -89,7 +95,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 **Current implementation.** M01 and M02 are complete for their published domains. Open any saved rule and choose **Conditions → Compare rule logic** to compare it with another saved revision. The result shows exact source identities, the relationship, individual and regional queries, and abstract witnesses or reasons for unresolved results. Schema 9 stores the evidence by comparison UUID. See ADR-023, [[API Architecture]] and [[Frontend Architecture]].
 
-**Changed paths.** [Typed predicate translation](../../backend/formal_ir.py), [Z3 engine](../../backend/formal_solver.py), [schema 9](../../backend/migrations/009_formal_comparisons.sql), [comparison dialog](../../frontend/src/FormalCompareDialog.tsx) and [semantic fixtures](../../backend/tests/test_formal_relationships.py).
+**Changed paths.** [Typed predicate translation](../../Code/backend/formal_ir.py), [Z3 engine](../../Code/backend/formal_solver.py), [schema 9](../../Code/backend/migrations/009_formal_comparisons.sql), [comparison dialog](../../Code/frontend/src/FormalCompareDialog.tsx) and [semantic fixtures](../../Code/backend/tests/test_formal_relationships.py).
 
 **Verified.** All 36 semantic fixtures resolved with the independent evaluator, and 48 backend tests passed. Chrome verified historical revision selection, each main relationship, empty and unsupported states, timeout evidence, and export and retrieval. The M01 evidence regression passed. Backups and table fingerprints verified the schema 9 migration on ports 8000 and 8766. Both regular previews passed the read-only Chrome check. See [[Test Cases]].
 
@@ -99,7 +105,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 **Current implementation.** All five M01 requirements are implemented. Use **Import folder → Corpus identity** to pick the pinned SigmaHQ snapshot, then **Verify and import**. After import, **Check matcher load** checks the exact saved sources with Chainsaw. **Validation** shows the result for an individual revision. See ADR-022, [[API Architecture]] and [[Feature Map and Manual Test Guide]].
 
-**Changed paths.** [Trusted manifest](../../backend/reference/sigmahq-windows-process-creation.json), [manifest verification](../../backend/corpus_snapshot.py), [matcher runner](../../backend/matcher.py), [migration 008](../../backend/migrations/008_corpus_evidence.sql), [folder dialog](../../frontend/src/FolderImportDialog.tsx) and [Studio matcher panel](../../frontend/src/MatcherLoad.tsx).
+**Changed paths.** [Trusted manifest](../../Code/backend/reference/sigmahq-windows-process-creation.json), [manifest verification](../../Code/backend/corpus_snapshot.py), [matcher runner](../../Code/backend/matcher.py), [migration 008](../../Code/backend/migrations/008_corpus_evidence.sql), [folder dialog](../../Code/frontend/src/FolderImportDialog.tsx) and [Studio matcher panel](../../Code/frontend/src/MatcherLoad.tsx).
 
 **Verified.** Chrome 153 verified 1,193 pinned sources and kept every SHA-256 and original revision ID. Chainsaw loaded 1,105 and recorded 88 skips with precise lint diagnostics. Mixed fixtures and mismatch checks passed, along with 43 backend tests and the production build. Backed up previews on ports 8000 and 8766 and verified that schema 8 preserved all rule, revision, provenance, display metadata and profile-assessment fingerprints. See [[Test Cases]].
 
@@ -109,7 +115,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 **Current implementation.** Overview has 7-, 14- and 30-day activity, coverage and severity charts. Library has combined metadata filters and numbered pages. Studio shows wide YAML with Properties and a Windows platform logo. Validation and Conditions open in their own tabs. Comparison can collapse unchanged context. See ADR-021, [[Frontend Architecture]] and [[Rule Engineering Studio]].
 
-**Changed paths.** [Overview](../../frontend/src/LibraryOverview.tsx), [Library](../../frontend/src/RuleLibrary.tsx), [Studio](../../frontend/src/RuleStudio.tsx), [workspace CSS](../../frontend/src/workspace-panels.css), [rule metadata](../../backend/rule_metadata.py) and [migration 007](../../backend/migrations/007_rule_display_metadata.sql). The v4 profile and original rule sources retain their prior validation semantics.
+**Changed paths.** [Overview](../../Code/frontend/src/LibraryOverview.tsx), [Library](../../Code/frontend/src/RuleLibrary.tsx), [Studio](../../Code/frontend/src/RuleStudio.tsx), [workspace CSS](../../Code/frontend/src/workspace-panels.css), [rule metadata](../../Code/backend/rule_metadata.py) and [migration 007](../../Code/backend/migrations/007_rule_display_metadata.sql). The v4 profile and original rule sources retain their prior validation semantics.
 
 **Verified.** Chrome 153 checked both themes with a disposable pinned-corpus copy and read-only smoke checks on local ports 8000 and 8766. Verified backups and SHA-256 fingerprints of the rule, revision, provenance and assessment tables through schema 7. See [[Test Cases]] for counts, the viewport checks and local evidence names.
 
@@ -117,7 +123,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 ## 2026-12-11 · M01 profile v4
 
-**Current implementation.** The static profile is `windows-process-creation-v4` and adds `base64offset|contains` and `fieldref` through the existing parser and eligibility pipeline. Versioned assessments and original revisions remain available. See [the validator](../../backend/validation.py), [the profile identifier](../../backend/models.py), ADR-020 and [[Functional Requirements]].
+**Current implementation.** The static profile is `windows-process-creation-v4` and adds `base64offset|contains` and `fieldref` through the existing parser and eligibility pipeline. Versioned assessments and original revisions remain available. See [the validator](../../Code/backend/validation.py), [the profile identifier](../../Code/backend/models.py), ADR-020 and [[Functional Requirements]].
 
 **Verified.** Chrome 153 reimported all 1,193 files from SigmaHQ commit `97a340da810a1dc0a0f937caf462c912a9923528` in a disposable v3 library copy. All 1,193 passed with zero failed and zero outside profile. All five previous exclusions were promoted and original hashes and revision UUIDs matched the v3 report. Both regular previews now serve v4 and preserve their original revisions and earlier assessments. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
 
@@ -125,7 +131,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 ## 2026-12-11 · M01 profile v3
 
-**Current implementation.** The static profile is `windows-process-creation-v3` and accepts the exact chains `contains|windash`, `re` and `re|i`. Versioned assessment rows preserve validated source and prior findings. Source changes are in [the eligibility validator](../../backend/validation.py) and [the profile identifier](../../backend/models.py). See ADR-019 and [[Functional Requirements]].
+**Current implementation.** The static profile is `windows-process-creation-v3` and accepts the exact chains `contains|windash`, `re` and `re|i`. Versioned assessment rows preserve validated source and prior findings. Source changes are in [the eligibility validator](../../Code/backend/validation.py) and [the profile identifier](../../Code/backend/models.py). See ADR-019 and [[Functional Requirements]].
 
 **Verified.** Chrome 153 reimported the same 1,193 files from SigmaHQ commit `97a340da810a1dc0a0f937caf462c912a9923528`. The counts were 1,188 passed, five outside profile and zero failed. All files used the same source hashes and revision UUIDs as the v2 run. Use a disposable copy of the earlier QA library to reproduce the reimport. Verified backups and restarted both regular previews on v3. Port 8766 shows 1,188 eligible out of 1,193 active rules. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
 
@@ -135,7 +141,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 **Current implementation.** The active profile accepts the `contains|all` chain for lists of at least two strings and unmodified scalar `null`. Schema 6 preserves validation at save and adds current profile assessments. Import progress stays visible at the top of the dialog. Studio searches every active rule through server-side pages. The Overview shows metrics and rule links. Use the sidebar's remove icon for custom views. In the unfiltered Library, check a page and select all rules to confirm one soft deletion. See ADR-017 and ADR-018, [[Feature Map and Manual Test Guide]] and [[API Architecture]].
 
-**Changed paths.** [Validation](../../backend/validation.py), [schema 6](../../backend/migrations/006_rule_profile_validations.sql), [storage](../../backend/store.py), [folder dialog](../../frontend/src/FolderImportDialog.tsx), [Library](../../frontend/src/RuleLibrary.tsx), [Studio](../../frontend/src/RuleStudio.tsx) and [workspace navigation](../../frontend/src/App.tsx).
+**Changed paths.** [Validation](../../Code/backend/validation.py), [schema 6](../../Code/backend/migrations/006_rule_profile_validations.sql), [storage](../../Code/backend/store.py), [folder dialog](../../Code/frontend/src/FolderImportDialog.tsx), [Library](../../Code/frontend/src/RuleLibrary.tsx), [Studio](../../Code/frontend/src/RuleStudio.tsx) and [workspace navigation](../../Code/frontend/src/App.tsx).
 
 **Verified.** Chrome 153 reimported the same 1,193 pinned rules. Passes increased from 698 to 1,065, with 128 outside profile and zero failures. All original hashes and revision UUIDs matched. Tested whole-library deletion only on the disposable 1,196-rule database. All 35 backend tests and the production build passed. Verified backups and fingerprints on both regular previews. Port 8766 has 3,164 active rules and port 8000 has five. See [[Test Cases]].
 
@@ -145,7 +151,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 **Current implementation.** Open **Rule Library → Import folder** to validate nested YAML and inspect **Passed**, **Outside profile** and **Failed**. The live report can be filtered and downloaded before closing. Saved files link to original revision 1, where **Folder provenance** shows recorded source information. Optional commit input is caller-reported. See ADR-016, [[Functional Requirements]] and [[Feature Map and Manual Test Guide]].
 
-**Changed paths.** [Corpus intake](../../backend/corpus.py), [schema 5](../../backend/migrations/005_corpus_sources.sql), [rule API](../../backend/main.py), [folder dialog](../../frontend/src/FolderImportDialog.tsx) and [Studio provenance](../../frontend/src/CorpusSources.tsx). See [[API Architecture]], [[Database Design]] and [[Frontend Architecture]] for contracts and dependencies.
+**Changed paths.** [Corpus intake](../../Code/backend/corpus.py), [schema 5](../../Code/backend/migrations/005_corpus_sources.sql), [rule API](../../Code/backend/main.py), [folder dialog](../../Code/frontend/src/FolderImportDialog.tsx) and [Studio provenance](../../Code/frontend/src/CorpusSources.tsx). See [[API Architecture]], [[Database Design]] and [[Frontend Architecture]] for contracts and dependencies.
 
 **Verified.** All 32 backend tests and the production build passed. Chrome 153 imported 1,193 rules from the pinned SigmaHQ process-creation folder with 698 passed and 495 outside profile. A second folder showed one passed, one outside profile and three failed. Checked every exported upstream hash, pause and resume, duplicate handling and diagnostics. The existing previews on 8000 and 8766 were migrated with verified backups and tested in Chrome without uploading the corpus to them. See [[Test Cases]].
 
@@ -161,7 +167,7 @@ Reviewed every Word-rendered page and checked 29 source targets locally. Vault v
 
 ## 2026-12-11 · Field and ATT&CK diagnostics
 
-**Current implementation.** **Validation** on a saved revision shows declared Sysmon fields and Enterprise ATT&CK 20.1 tag checks. The editor shows the same advisory details after **Validate**. ADR-014 and [[References]] record the static mapping and pinned catalog. The [backend implementation](../../backend/rule_review.py) and [React review panel](../../frontend/src/RuleReview.tsx) own the behavior.
+**Current implementation.** **Validation** on a saved revision shows declared Sysmon fields and Enterprise ATT&CK 20.1 tag checks. The editor shows the same advisory details after **Validate**. ADR-014 and [[References]] record the static mapping and pinned catalog. The [backend implementation](../../Code/backend/rule_review.py) and [React review panel](../../Code/frontend/src/RuleReview.tsx) own the behavior.
 
 **Verified.** Twenty-six backend tests and the production build passed. Chrome 153 exercised three YAML file imports, an invalid draft, advisory findings, revision-specific reports, the condition view and the source diff. The browser checks passed on both local previews with no failed requests. Before and after restart, port 8000 retained four revision fingerprints and port 8766 retained seven. See [[Test Cases]] and [[Development Setup]].
 
@@ -225,7 +231,7 @@ Chrome verified both local previews, including reload persistence, blocked prefe
 
 **Current implementation.** The FastAPI and React application validates and imports one local Sigma rule at a time. SQLite retains filename, original YAML, SHA-256, timestamps and three validation outcomes. Search, outcome filters and the source inspector are working.
 
-**Completed.** Added application and lockfiles, SQLite migration, health/validation/import/library APIs, responsive frontend and the Attio-derived design guidance. The main entry points are [backend/main.py](../../backend/main.py) and [frontend/src/main.tsx](../../frontend/src/main.tsx). See [[Development Setup]] to run it.
+**Completed.** Added application and lockfiles, SQLite migration, health/validation/import/library APIs, responsive frontend and the Attio-derived design guidance. The main entry points are [backend/main.py](../../Code/backend/main.py) and [frontend/src/main.tsx](../../Code/frontend/src/main.tsx). See [[Development Setup]] to run it.
 
 **Under development and pending.** Finish the Studio revision and authoring workflow, mapping and condition diagnostics, reviewed replay and the controlled benign guest baseline. No live matcher or local inference result is recorded. See [[Pending Tasks]] and [[Known Issues]].
 

@@ -1,10 +1,11 @@
-backend/reference/sigmahq-windows-process-creation.json text eol=lf
-fixtures/matcher/*.json text eol=lf
-fixtures/matcher/*.yml text eol=lf
+Code/backend/reference/sigmahq-windows-process-creation.json text eol=lf
+Code/fixtures/matcher/*.json text eol=lf
+Code/fixtures/matcher/*.yml text eol=lf
+Code/*.cmd text eol=crlf
 Reports/Verification/SDS-offline-reference.json text eol=lf
 # Preserve the exact CRLF bytes identified by the report's SHA-256 digests.
 Reports/Verification/SDS-qa.txt -text whitespace=cr-at-eol
 Reports/Verification/SDS-controller.txt -text whitespace=cr-at-eol
 
-lab/m03/records/sysmonconfig.xml -text
-lab/m03/**/*.ps1 text eol=crlf
+Code/lab/m03/records/sysmonconfig.xml -text
+Code/lab/m03/**/*.ps1 text eol=crlf

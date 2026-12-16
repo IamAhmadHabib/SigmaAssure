@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-13
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - testing
@@ -34,7 +34,7 @@ FR-EX.01 has the manual authoring and revision workflow. FR-EX.02 has static sou
 
 ## Imports and validation
 
-1. Open **Rule Library → Import → Choose a file** and select [the bundled lab rule](../../fixtures/rules/lab-inventory-downloads.yml). In the dialog set **Filename** to `manual-qa-inventory.yml` and keep the contents as uploaded. **Validate** should report YAML, Sigma and profile passes. **Import rule** opens the saved record. File drop and pasted YAML use the same editor. **Open sample rule** opens the bundled example from the command palette and applicable empty states.
+1. Open **Rule Library → Import → Choose a file** and select [the bundled lab rule](../../Code/fixtures/rules/lab-inventory-downloads.yml). In the dialog set **Filename** to `manual-qa-inventory.yml` and keep the contents as uploaded. **Validate** should report YAML, Sigma and profile passes. **Import rule** opens the saved record. File drop and pasted YAML use the same editor. **Open sample rule** opens the bundled example from the command palette and applicable empty states.
 2. Repeat with the same filename and source. The existing rule opens with the same local identity and history. Importing changed content under a new filename gives you a separate record.
 3. Use **Import** again and paste `title: [broken` under `manual-qa-invalid.yml`. **Validate** should report a YAML error with a location. The import path can deliberately retain the invalid source for later repair. **New rule** and **Edit YAML** require YAML and Sigma to pass before saving.
 4. Import a fresh copy of the sample under another filename. In the editor change `category: process_creation` to `category: file_event`. **Validate** should pass YAML and Sigma and report **Outside profile**. Library validation filters distinguish this record from **Invalid**. Specific failure reasons appear in **Validation**.
@@ -48,7 +48,7 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 1. Use a disposable preview database for testing and open the Rule Library in Chrome. Extract the [pinned SigmaHQ archive](https://codeload.github.com/SigmaHQ/sigma/zip/97a340da810a1dc0a0f937caf462c912a9923528). Select **Import folder → Choose folder** and choose `rules/windows/process_creation` or another rules subfolder. The chosen folder and its subfolders are scanned for `.yml` and `.yaml`. Other file types are ignored. See [[Development Setup]] for `SIGMAASSURE_DB`.
 2. Optionally enter `97a340da810a1dc0a0f937caf462c912a9923528` when using the pinned archive. Click **Import folder** and watch the progress bar and processed count at the top of the dialog. The current `windows-process-creation-v4` profile reports 1,193 **Passed**, 0 **Outside profile** and 0 **Failed** for the pinned process-creation folder. Use **Outside profile** to verify the empty result. See [[Test Cases]] for comparisons with earlier static profiles.
 3. Filter on each outcome. Open a diagnostic under a file, search by relative path or title, and page through the results. Follow a saved result to revision 1 in Studio. Expand **Folder provenance** in Properties to inspect its reported path, commit and metadata. **Download report** keeps the aggregate counts, SHA-256 fingerprints, per-file reasons and revision IDs after the dialog closes.
-4. To exercise the failure branch, put [the bundled sample](../../fixtures/rules/lab-inventory-downloads.yml) in a nested subfolder of a disposable folder. Add a second copy with `category: file_event` and a third file named `malformed.yml` containing `title: [broken`. Expect one file in each outcome and a YAML diagnostic for the malformed file. Add a text README to check that it is ignored.
+4. To exercise the failure branch, put [the bundled sample](../../Code/fixtures/rules/lab-inventory-downloads.yml) in a nested subfolder of a disposable folder. Add a second copy with `category: file_event` and a third file named `malformed.yml` containing `title: [broken`. Expect one file in each outcome and a YAML diagnostic for the malformed file. Add a text README to check that it is ignored.
 5. For a large import, click **Pause after batch**, then **Resume import**. The finished batch stays saved. Reimport the same folder to see **Existing source** for each unchanged, previously saved file. A matching deleted import is restored. Invalid UTF-8 and files over 64 KiB appear as **Failed** with **File not saved**. Readable invalid YAML stays available in Studio for repair. See [[Test Cases]] for recorded verification.
 
 ## Rule authoring and history
@@ -73,8 +73,8 @@ After import, select **Check matcher load**. Filter results by **Skipped** to in
 
 ## Offline detection runs
 
-1. Import [the benign inventory rule](../../fixtures/rules/lab-inventory-downloads.yml) with a disposable filename. Set its condition to `executable` in the import editor, validate and save it as revision 1. Open **Edit YAML**, set the condition to `executable and downloads`, validate and save revision 2.
-2. Open **Detection runs** or use **Validation → Run against events** on the rule. Select the rule, enable **Compare with another revision**, choose baseline 1 and candidate 2, and upload [the Sysmon JSON fixture](../../fixtures/matcher/sysmon-process-create.json). Click **Compare revisions**.
+1. Import [the benign inventory rule](../../Code/fixtures/rules/lab-inventory-downloads.yml) with a disposable filename. Set its condition to `executable` in the import editor, validate and save it as revision 1. Open **Edit YAML**, set the condition to `executable and downloads`, validate and save revision 2.
+2. Open **Detection runs** or use **Validation → Run against events** on the rule. Select the rule, enable **Compare with another revision**, choose baseline 1 and candidate 2, and upload [the Sysmon JSON fixture](../../Code/fixtures/matcher/sysmon-process-create.json). Click **Compare revisions**.
 3. Confirm that revision 1 matched both events and revision 2 matched one. The chart should show one retained and one lost. Filter to **Lost** to see record 2. Run the comparison in reverse to verify one gained match.
 4. Select **Download evidence** and **Download source events**. The evidence lists both revision UUIDs and hashes, the event and mapping hashes, and match IDs. Reload and open the same run from **Recent runs**. The exported source hash should equal the uploaded file's hash.
 5. For a quiet run, change the image suffix in a disposable saved rule to `QuietSample.exe` and run it on the same event file. Expect **Completed** and zero matches. An invalid saved import is **Skipped**. Uploading an empty array shows an input error and creates no record. See [[Offline Detection Runs]] and [[Test Cases]].
@@ -104,11 +104,11 @@ Open the [API reference](http://127.0.0.1:8000/docs). Use **Try it out** on `GET
 2. Select **Import run**. Compare the ID, controller status, initial snapshot, preflight, final reset, guest UTC window, root PID and recorded channel count with the report. A clean file transfer does not establish attribution. Compare historical hashes with [[Windows Lab Controller]].
 3. Reload. Download both originals and compare their SHA-256 values with the source pair. Reimport the unmodified originals and verify one history row. A different report under that same ID must leave the original intact.
 4. In a disposable workspace, try a mismatched EVTX or omit it on a completed run. Both attempts should fail without a new row. A failed preflight with no capture should retain its report and show **Needs review**.
-5. Run `lab/m03/test-controller.ps1` for offline checks. Reserve real snapshot restoration, timeout, cancellation and clean reruns for the designated guest. See [[Development Setup]] and [[Test Cases]].
+5. Run `Code/lab/m03/test-controller.ps1` for offline checks. Reserve real snapshot restoration, timeout, cancellation and clean reruns for the designated guest. See [[Development Setup]] and [[Test Cases]].
 
 ## Automated verification
 
-Run these from the repository root after [[Development Setup]].
+Run these from the `Code/` directory after [[Development Setup]].
 
 ```powershell
 backend/.venv/Scripts/python.exe -B -m unittest discover -s backend/tests -v

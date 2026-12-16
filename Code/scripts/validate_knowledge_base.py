@@ -17,11 +17,10 @@ from zipfile import BadZipFile, ZipFile
 
 VAULT_NAME = "Project-Knowledge-Base"
 HOME = "00 - Index/Home.md"
-CURRENT_SRS = "SigmaAssure Final SRS.docx"
+CURRENT_SRS = "Reports/SigmaAssure Final SRS.docx"
 LOCAL_DOCUMENTS = {
-    CURRENT_SRS, "SigmaAssure Final Scope.docx",
-    "Baseline-Documents/SigmaAssure Scope v1.0.docx",
-    "Baseline-Documents/SigmaAssure SRS v1.2.docx",
+    "Resources/Archive/Baseline-Documents/SigmaAssure Scope v1.0.docx",
+    "Resources/Archive/Baseline-Documents/SigmaAssure SRS v1.2.docx",
 }
 REQUIRED = {
     HOME, "00 - Index/Knowledge Base Map.md", "09 - Project Memory/Current Project State.md",
@@ -46,7 +45,7 @@ BLOCK = re.compile(r"(?m)(?:^|\s)\^([A-Za-z0-9-]+)\s*$")
 FENCE = re.compile(r"^\s*(\x60{3,}|~{3,})(.*)$")
 KEY = re.compile(r"^([a-z][a-z0-9-]*):\s*(.*?)\s*$")
 CODE_EXTENSIONS = {
-    ".py", ".ts", ".tsx", ".js", ".jsx", ".css", ".sql", ".ps1", ".sh",
+    ".py", ".ts", ".tsx", ".js", ".jsx", ".css", ".sql", ".ps1", ".cmd", ".sh",
     ".rs", ".go", ".yaml", ".yml", ".toml", ".json", ".ini",
 }
 CONTRACT_DOCS = {
@@ -324,9 +323,9 @@ def changed_paths(repo: Path, base: str | None, staged: bool) -> list[str]:
 def source_change_warnings(paths: list[str]) -> list[str]:
     source = [
         p for p in map(PurePosixPath, paths)
-        if p.parts[0] not in (VAULT_NAME, ".github", "Baseline-Documents", ".agent", ".cursor")
+        if p.parts[0] not in (VAULT_NAME, ".github", "Resources", ".agent", ".cursor")
         and p.suffix.casefold() in CODE_EXTENSIONS
-        and p.as_posix() not in ("scripts/validate_knowledge_base.py", "scripts/test_knowledge_base.py")
+        and p.as_posix() not in ("Code/scripts/validate_knowledge_base.py", "Code/scripts/test_knowledge_base.py")
     ]
     if not source:
         return []
@@ -344,14 +343,14 @@ def source_change_warnings(paths: list[str]) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     comparison = parser.add_mutually_exclusive_group()
     comparison.add_argument("--base", help="compare HEAD to a Git commit")
     comparison.add_argument("--staged", action="store_true", help="inspect staged paths")
     parser.add_argument("--freshness-days", type=int, default=30)
     parser.add_argument(
         "--allow-missing-local-documents", action="store_true",
-        help="allow a repository checkout without the institutional Word originals",
+        help="allow a repository checkout without the two archived baseline documents",
     )
     args = parser.parse_args()
     if args.freshness_days < 1:
@@ -362,10 +361,7 @@ def main() -> int:
         vault, repo, args.freshness_days, date.today(),
         allow_missing_local_documents=args.allow_missing_local_documents,
     )
-    if args.allow_missing_local_documents and not (repo / CURRENT_SRS).exists():
-        print("SRS identifier comparison skipped because the local Word original is absent.")
-    else:
-        errors += requirements_errors(repo, vault)
+    errors += requirements_errors(repo, vault)
     if args.base or args.staged:
         try:
             warnings += source_change_warnings(changed_paths(repo, args.base, args.staged))

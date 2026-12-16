@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-14
+last-updated: 2026-12-16
 tags:
   - sigmaassure
   - project-memory
@@ -8,6 +8,10 @@ tags:
 ---
 
 # Changelog
+
+## 2026-12-16 · Application paths
+
+Moved the application, lab controller, fixtures and scripts into `Code/`. Added a Windows launcher and updated workflow paths and document checks. Archived duplicate reports locally and preserved both databases. See [[Knowledge Base Map]] and [[Session Handover]].
 
 ## 2026-12-14 · Team report set
 
@@ -27,7 +31,7 @@ Completed the design, implementation, testing and traceability chapters. Added t
 
 ## 2026-12-13 SDS planning draft
 
-Added a [report plan](<../../Reports/SigmaAssure SDS - Readiness and Report Plan.docx>) and proposed the unchanged Chainsaw comparison and automated verification register in [[Testing Strategy]]. Current software, formal requirements and historical test results are unchanged.
+Added a [report plan](<../../Resources/Planning/SigmaAssure SDS - Readiness and Report Plan.docx>) and proposed the unchanged Chainsaw comparison and automated verification register in [[Testing Strategy]]. Current software, formal requirements and historical test results are unchanged.
 
 ## 2026-12-13 · M03 evidence integration
 

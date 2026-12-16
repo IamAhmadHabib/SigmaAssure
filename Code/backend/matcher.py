@@ -15,7 +15,7 @@ from .store import RevisionSource, RuleStore, now
 ROOT = Path(__file__).resolve().parents[1]
 PINNED_VERSION = "2.16.5"
 PINNED_BINARY_SHA256 = "d500ff7325ecb6a12ee8cf1e3717d232ba5a522ea0473a4931381b7efbff8ec6"
-DEFAULT_EXECUTABLE = ROOT / "data/tools/chainsaw/chainsaw.exe"
+DEFAULT_EXECUTABLE = ROOT.parent / "data/tools/chainsaw/chainsaw.exe"
 PROBE_MAPPING = ROOT / "fixtures/matcher/sysmon-process-create.yml"
 PROBE_EVENTS = ROOT / "fixtures/matcher/sysmon-process-create.json"
 PROBE_CONTRACT = "chainsaw-sysmon-json-load-v2"

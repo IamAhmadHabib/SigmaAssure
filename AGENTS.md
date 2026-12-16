@@ -31,7 +31,7 @@ After each verified change, including documentation-only work, automatically com
 - [ ] Update affected technical notes, current state, tasks, progress, changelog and handover. Add or link a decision record when needed.
 - [ ] Reconcile implementation, test evidence, Scope, SRS and vault. Record approval status and dates honestly.
 - [ ] Preserve existing knowledge, link new notes into the graph and check for broken links or orphaned documents.
-- [ ] Run `python scripts/validate_knowledge_base.py` and the relevant checks. Review freshness and source-change warnings when using Git.
+- [ ] From `Code/`, run `python scripts/validate_knowledge_base.py` and the relevant checks. Review freshness and source-change warnings when using Git.
 - [ ] Keep documentation with the change. A significant task is complete when implementation and its relevant documentation are both verified.
 - [ ] Publish the verified change and its vault updates to GitHub, then verify the remote commit.
 
