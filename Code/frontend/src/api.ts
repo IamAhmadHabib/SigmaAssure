@@ -228,6 +228,7 @@ export type FormalComparison = {
   queries: FormalQuery[]
   issues: { side: 'left' | 'right'; code: string; message: string }[]
   budget_ms: number
+  budget_scope: 'total' | 'per_query'
 }
 export type DetectionEvent = {
   row: number
@@ -389,7 +390,7 @@ export const api = {
   matcherLoad: (revision_ids: string[]) => request<MatcherReport>('/rules/matcher-load', json({ revision_ids })),
   compareRuleLogic: (left_revision_id: string, right_revision_id: string) =>
     request<FormalComparison>('/rules/formal-comparisons', json({
-      left_revision_id, right_revision_id, budget_ms: 5000,
+      left_revision_id, right_revision_id, budget_ms: 15000, budget_scope: 'per_query',
     })),
   startDetectionRun: (input: DetectionRunInput) => request<DetectionRun>('/detection-runs', json(input)),
   detectionRuns: (offset: number, signal: AbortSignal) =>

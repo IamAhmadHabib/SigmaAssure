@@ -7,7 +7,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import z3
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sigma.types import SpecialChars
 
 from .formal_ir import (
@@ -19,6 +19,9 @@ from .models import SHA256
 from .store import RevisionSource, now
 
 DEFAULT_BUDGET_MS = 1800
+MAX_TOTAL_BUDGET_MS = 5000
+MAX_QUERY_BUDGET_MS = 15000
+BudgetScope = Literal["total", "per_query"]
 Relation = Literal[
     "equivalent", "left_contains_right", "right_contains_left", "overlap", "disjoint",
     "left_empty", "right_empty", "both_empty", "unknown", "unsupported",
@@ -31,7 +34,14 @@ class FormalComparisonInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     left_revision_id: UUID
     right_revision_id: UUID
-    budget_ms: int = Field(default=DEFAULT_BUDGET_MS, ge=1, le=5000)
+    budget_ms: int = Field(default=DEFAULT_BUDGET_MS, ge=1, le=MAX_QUERY_BUDGET_MS)
+    budget_scope: BudgetScope = "total"
+
+    @model_validator(mode="after")
+    def check_total_budget(self) -> "FormalComparisonInput":
+        if self.budget_scope == "total" and self.budget_ms > MAX_TOTAL_BUDGET_MS:
+            raise ValueError(f"The total budget cannot exceed {MAX_TOTAL_BUDGET_MS} ms.")
+        return self
 
 
 class FormalProfile(BaseModel):
@@ -83,6 +93,7 @@ class FormalComparison(BaseModel):
     left: FormalRuleRef
     right: FormalRuleRef
     budget_ms: int
+    budget_scope: BudgetScope = "total"
     relation: Relation
     queries: list[FormalQuery] = Field(default_factory=list)
     issues: list[FormalIssue] = Field(default_factory=list)
@@ -96,7 +107,9 @@ def formal_rule_ref(rule: RevisionSource) -> FormalRuleRef:
     )
 
 
-def compare_revisions(left: RevisionSource, right: RevisionSource, budget_ms: int) -> FormalComparison:
+def compare_revisions(
+    left: RevisionSource, right: RevisionSource, budget_ms: int, *, budget_scope: BudgetScope = "total",
+) -> FormalComparison:
     compiled = []
     issues = []
     started_at = perf_counter()
@@ -110,34 +123,39 @@ def compare_revisions(left: RevisionSource, right: RevisionSource, budget_ms: in
     if issues:
         relation, queries = "unsupported", []
     else:
-        relation, queries = compare_predicates(compiled[0], compiled[1], budget_ms, started_at=started_at)
+        relation, queries = compare_predicates(
+            compiled[0], compiled[1], budget_ms, started_at=started_at, budget_scope=budget_scope,
+        )
     return FormalComparison(
         id=uuid4(), recorded_at=now(), profile=FormalProfile(), relation=relation, queries=queries, issues=issues,
-        left=formal_rule_ref(left), right=formal_rule_ref(right), budget_ms=budget_ms,
+        left=formal_rule_ref(left), right=formal_rule_ref(right), budget_ms=budget_ms, budget_scope=budget_scope,
     )
 
 
 def compare_predicates(
-    left: RulePredicate, right: RulePredicate, budget_ms: int = DEFAULT_BUDGET_MS, *, started_at: float | None = None,
+    left: RulePredicate, right: RulePredicate, budget_ms: int = DEFAULT_BUDGET_MS, *,
+    started_at: float | None = None, budget_scope: BudgetScope = "total",
 ) -> tuple[Relation, list[FormalQuery]]:
-    deadline = (perf_counter() if started_at is None else started_at) + budget_ms / 1000
-    problem = ComparisonProblem(left, right, deadline)
+    start = perf_counter() if started_at is None else started_at
+    deadline = start + budget_ms / 1000 if budget_scope == "total" else None
+    problem = ComparisonProblem(left, right, deadline=deadline, query_budget_ms=budget_ms)
     queries = [problem.query("left", True, None), problem.query("right", None, True)]
     individual = tuple(query.status for query in queries)
-    if any(state not in {"sat", "unsat"} for state in individual):
+    individual_resolved = all(state in {"sat", "unsat"} for state in individual)
+    if not individual_resolved and budget_scope == "total":
         return "unknown", queries
     if individual == ("unsat", "unsat"):
         return "both_empty", queries
-    if individual[0] == "unsat":
+    if individual_resolved and individual[0] == "unsat":
         return "left_empty", queries
-    if individual[1] == "unsat":
+    if individual_resolved and individual[1] == "unsat":
         return "right_empty", queries
 
     shared = problem.query("shared", True, True)
     left_only = problem.query("left_only", True, False)
     right_only = problem.query("right_only", False, True)
     queries.extend((shared, left_only, right_only))
-    if any(query.status not in {"sat", "unsat"} for query in (shared, left_only, right_only)):
+    if not individual_resolved or any(query.status not in {"sat", "unsat"} for query in (shared, left_only, right_only)):
         return "unknown", queries
     if shared.status == "unsat":
         return "disjoint", queries
@@ -156,9 +174,10 @@ def solver_string(text: str, context: z3.Context) -> z3.SeqRef:
 
 
 class ComparisonProblem:
-    def __init__(self, left: RulePredicate, right: RulePredicate, deadline: float):
+    def __init__(self, left: RulePredicate, right: RulePredicate, *, deadline: float | None, query_budget_ms: int):
         self.left, self.right = left, right
         self.deadline = deadline
+        self.query_budget_ms = query_budget_ms
         self.context = z3.Context()
         self.solver = z3.Solver(ctx=self.context)
         self.fields = sorted(left.fields | right.fields)
@@ -214,7 +233,7 @@ class ComparisonProblem:
 
     def query(self, name: Region, left: bool | None, right: bool | None) -> FormalQuery:
         started = perf_counter()
-        timeout = math.floor((self.deadline - started) * 1000)
+        timeout = self.query_budget_ms if self.deadline is None else math.floor((self.deadline - started) * 1000)
         if timeout < 1:
             return FormalQuery(region=name, status="timeout", elapsed_ms=0, reason="The total comparison budget expired.")
         self.solver.push()

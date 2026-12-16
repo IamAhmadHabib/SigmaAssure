@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - decisions
@@ -37,5 +37,6 @@ tags:
 | ADR-025 | Use VMware Workstation guest operations and a clean snapshot | Two owner-reported pilots. See ADR-026 for the subsequent restriction and integration. |
 | ADR-026 | Restrict the marker pilot and integrate data-only M03 evidence | Implemented offline. Live requalification and M05 approvals pending. |
 | ADR-027 | Separate the application from reports and reference material | Implemented with existing data paths and current SRS checks. |
+| ADR-028 | Give Studio solver checks independent time limits | Implemented at the project owner's request. |
 
 [[Architecture Decision Records]] contains context, consequences and revisit triggers. Open selections also appear in [[Pending Tasks]]. Historical context and document changes are recorded in [[Changelog]].

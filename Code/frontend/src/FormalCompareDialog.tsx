@@ -133,7 +133,7 @@ export default function FormalCompareDialog({ left, onClose }: { left: RuleDetai
         <div>
           <button className="button secondary" type="button" onClick={onClose} disabled={busy}>Close</button>
           <button className="button primary" type="submit" disabled={!right || busy}>
-            {busy ? 'Comparing…' : 'Compare'}
+            {busy ? 'Comparing… up to 15 s per check' : 'Compare'}
           </button>
         </div>
       </footer>
@@ -169,6 +169,7 @@ function ComparisonEvidence({ evidence }: { evidence: FormalComparison }) {
     </ul>}
     <details className="formal-domain">
       <summary>Formal domain</summary>
+      <p>Solver budget · {evidence.budget_ms / 1000} s {evidence.budget_scope === 'per_query' ? 'per check' : 'total'}</p>
       <p>{evidence.profile.alphabet}, with up to {evidence.profile.max_length} characters per field.
         {' '}{evidence.profile.case_policy}. {evidence.profile.presence_policy}</p>
     </details>

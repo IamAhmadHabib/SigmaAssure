@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - architecture
@@ -47,7 +47,7 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | GET /api/rules/matcher | None | Pinned matcher profile, binary, mapping and fixture SHA-256 values, and availability. |
 | POST /api/rules/matcher-load | JSON `revision_ids` contains 1–24 distinct saved revision UUIDs. | Ordered load assessments with state, reason and versioned evidence. Returns 404 for unknown revisions and 503 when the pinned binary is unavailable. |
 | GET /api/rules/formal-profile | None | Formal Windows process-creation field domain, case and presence semantics, and pinned Z3 version. |
-| POST /api/rules/formal-comparisons | JSON `left_revision_id`, `right_revision_id` and optional `budget_ms` (1–5,000, default 1,800). | 201 with a persisted relationship, revision hashes, region statuses, witnesses and applicability or uncertainty reasons. Unknown revision returns 404. |
+| POST /api/rules/formal-comparisons | JSON `left_revision_id`, `right_revision_id` and optional `budget_ms` and `budget_scope`. The default `total` scope accepts 1–5,000 ms and defaults to 1,800 ms. The `per_query` scope accepts 1–15,000 ms per solver check. | 201 with a persisted relationship, budget and scope, revision hashes, region statuses, witnesses and uncertainty reasons. Unknown revision returns 404. |
 | GET /api/rules/formal-comparisons/{comparison_id} | Comparison UUID | Returns the complete recorded comparison, including source hashes and query results, or 404. |
 | POST /api/rules/create | JSON filename and yaml, with optional request_id UUID | 201 for a new authored rule. An exact request retry returns 200. A reused key with different content returns 409. |
 | GET /api/rules | Optional `q`, `status`, `level`, `high_severity`, `platform`, `sigma_status`, `attack_tag`, `origin`, `starred`, `needs_attention`, `created_on`, `sort`, `limit`, `offset` and `activity_days` | Active latest-revision page, filtered match count, global validation and severity totals, available facets and UTC creation buckets |

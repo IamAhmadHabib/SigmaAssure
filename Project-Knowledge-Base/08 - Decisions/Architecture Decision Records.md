@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - decisions
@@ -146,3 +146,7 @@ M10 accepts a local file pair through M11. The application neither starts a VM n
 ## ADR-027 Group the application in Code and use the shared reports
 
 **16 December 2026 · Implemented at the project owner’s request.** Use `Code/` as the working directory for software, test fixtures, lab scripts and verification tools. This keeps application-relative paths consistent with the recorded offline evidence. Resolve the SQLite and matcher defaults from the existing repository-level `data/` directory so moving the application preserves both workspaces. The current documents live in `Reports/`. [[Project Scope]] records the local baseline archive, and [[Development Setup]] covers startup and validation.
+
+## ADR-028 Independent time limits for Studio solver checks
+
+**17 December 2026 · Implemented at the project owner's request.** Give each solver check in Studio up to 15 seconds, so a timeout on one check leaves time for the remaining regions. Preserve the ADR-023 domain and uncertainty rules. Record the budget scope with new evidence and interpret older records as total-budget comparisons. See [[Frontend Architecture]], [[API Architecture]] and [[Test Cases]].

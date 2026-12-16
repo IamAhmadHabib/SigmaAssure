@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Independent Studio time limits
+
+Verified the 15-second limit per query in Chrome. Both exclusive checks ran and found models after the shared check timed out. Recorded ADR-028 and the run under [[Test Cases]].
+
 ## 2026-12-17 · Studio solver budget
 
 Set Studio comparisons to 5 seconds. Verified both a resolved comparison and the remaining timeout path in Chrome. Recorded the two-budget sample in [[Test Cases]].

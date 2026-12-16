@@ -9,6 +9,12 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Independent 15-second solver budgets
+
+Chrome reran Whoami Output against Groups Discovery using the saved revision IDs from the presentation library. The Studio request and retrieved evidence identified 15,000 ms per query. **Both rules** timed out after 15,003.15 ms. **Left only** and **Right only** each returned a model, in 1,716.71 ms and 1,023.40 ms respectively. The overall relationship was unresolved (comparison 8c7338a6-cbcf-43da-940f-18dc68b33ba7, isolated preview at port 8772). The earlier 5,000 ms comparison still loaded as a total-budget record. The independent-budget regression tests cover later checks after an individual timeout, evidence retrieval and rejection of a per-query budget above 15,000 ms.
+
+The production build, ten documentation tests and 60 backend tests passed on the final run. The first backend run passed 59 of 60. The existing Base64 offset fixture timed out under its 4,000 ms total budget, then passed at the same budget on rerun. See KI-09 in [[Known Issues]].
+
 ## 2026-12-17 · Studio formal comparisons with a 5-second budget
 
 Compared ten saved pairs at 1,800 ms and 5,000 ms in an isolated copy of the presentation library. The inputs were four semantic fixtures and six saved comparisons from the preview library. At 1,800 ms, three resolved, six were unresolved and one was unsupported. At 5,000 ms, five resolved, four were unresolved and the regex pair was unsupported. The windash and Base64 offset fixtures changed from unresolved to left contains right. The Xwizard rule and its copy were equivalent at both budgets.

@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - architecture
@@ -14,6 +14,8 @@ tags:
 [Detection execution](../../Code/backend/detection_runs.py) validates the upload, joins each hit back to the exact file, and computes pair differences. It reuses the shared [Chainsaw runner](../../Code/backend/matcher.py) with a verified mapping, fixed arguments, a two-second slot wait and an eight-second hunt limit per revision. A rejected load can add a separate three-second lint attempt. [Detection storage](../../Code/backend/detection_store.py) registers inputs before execution and commits the terminal results together. See [[Offline Detection Runs]], [[API Architecture]] and [[Database Design]].
 
 ## M02 formal comparison
+
+The solver supports a shared deadline or a fresh budget for each query. Under a per-query budget, an unresolved individual check leaves the relationship unresolved and the solver still records results from the three region queries. A conclusive empty-rule result can finish the comparison early. See ADR-028 in [[Architecture Decision Records]].
 
 [Predicate translation](../../Code/backend/formal_ir.py) consumes pySigma's postprocessed condition, giving named selectors, list quantifiers, wildcard values and Boolean groups shared parsing semantics. [Z3 encoding](../../Code/backend/formal_solver.py) uses separate contexts for each comparison. Each declared optional field has a presence bit and a bounded string. An independent evaluator checks every SAT model before recording it. Raw regex and out-of-domain values produce structured unsupported outcomes. The API persists each completed comparison with exact revision identifiers, source hashes, the profile, the solver version and the query budget. See [[API Architecture]], [[Database Design]] and ADR-023 in [[Architecture Decision Records]].
 

@@ -3,13 +3,14 @@ import unittest
 from itertools import product
 from pathlib import Path
 from time import perf_counter
+from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
 import yaml
 
 from backend.formal_ir import compile_rule, evaluate
-from backend.formal_solver import compare_predicates
+from backend.formal_solver import ComparisonProblem, FormalQuery, compare_predicates
 from backend.main import create_app
 from backend.validation import validate_rule
 
@@ -145,6 +146,26 @@ class FormalSemanticsTests(unittest.TestCase):
         self.assertEqual([(query.region, query.status) for query in queries], [("left", "timeout"), ("right", "timeout")])
         self.assertTrue(all(query.witness is None for query in queries))
 
+    def test_per_query_budget_keeps_later_regions_available(self):
+        left, right = compiled(EXACT), compiled(SUFFIX)
+        run_query = ComparisonProblem.query
+        budgets = []
+
+        def query(problem, name, require_left, require_right):
+            budgets.append((name, problem.query_budget_ms, problem.deadline))
+            if name == "right":
+                return FormalQuery(region=name, status="timeout", elapsed_ms=15000)
+            return run_query(problem, name, require_left, require_right)
+
+        with patch.object(ComparisonProblem, "query", query):
+            relation, queries = compare_predicates(left, right, 15000, budget_scope="per_query")
+
+        self.assertEqual(relation, "unknown")
+        self.assertEqual([query.status for query in queries], ["sat", "timeout", "sat", "unsat", "sat"])
+        self.assertEqual(budgets, [
+            (name, 15000, None) for name in ("left", "right", "shared", "left_only", "right_only")
+        ])
+
 
 class FormalRoutesTests(unittest.TestCase):
     def setUp(self):
@@ -203,3 +224,17 @@ class FormalRoutesTests(unittest.TestCase):
             "left_revision_id": rule["revision"]["id"], "right_revision_id": rule["revision"]["id"], "budget_ms": 9000,
         }).status_code, 422)
         self.assertEqual(self.compare(rule, rule).json()["relation"], "equivalent")
+
+    def test_per_query_budget_is_bounded_and_persisted(self):
+        left, right = self.saved("exact.yml", EXACT), self.saved("suffix.yml", SUFFIX)
+        payload = {"left_revision_id": left["revision"]["id"], "right_revision_id": right["revision"]["id"],
+                   "budget_ms": 15000, "budget_scope": "per_query"}
+        response = self.client.post("/api/rules/formal-comparisons", json=payload)
+        self.assertEqual(response.status_code, 201, response.text)
+        evidence = response.json()
+        self.assertEqual((evidence["budget_ms"], evidence["budget_scope"]), (15000, "per_query"))
+        self.assertEqual(evidence["relation"], "right_contains_left")
+        self.assertEqual(self.client.get(f"/api/rules/formal-comparisons/{evidence['id']}").json(), evidence)
+        self.assertEqual(self.client.post("/api/rules/formal-comparisons", json={
+            **payload, "budget_ms": 15001,
+        }).status_code, 422)

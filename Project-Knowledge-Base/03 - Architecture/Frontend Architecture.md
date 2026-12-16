@@ -35,7 +35,7 @@ The [rule dialog](../../Code/frontend/src/RuleEditorDialog.tsx) preserves separa
 
 In **Conditions**, [Compare rule logic](../../Code/frontend/src/FormalCompareDialog.tsx) opens a comparison for the revision on screen. Search across the Library by title, filename or Sigma ID and choose the right revision number. The dialog reports the relationship, individual and shared or exclusive queries, applicable diagnostics and downloadable evidence. Witness fields are shown in disclosures. The profile states the domain and presence assumptions. See [[API Architecture]] and [[Test Cases]].
 
-The [Studio request](../../Code/frontend/src/api.ts) sets a 5,000 ms total budget for each selected pair. Rule compilation and all solver queries share the deadline. Timeouts remain visible as unresolved evidence. See KI-09 in [[Known Issues]].
+The [Studio request](../../Code/frontend/src/api.ts) gives each solver query up to 15 seconds. Later queries receive their own time after an earlier timeout. The comparison can use up to 75 seconds of solver time across the five queries. The result records the applied budget and scope, and timeouts remain visible as unresolved evidence. See ADR-028 and KI-09 in [[Known Issues]].
 
 The [review panel](../../Code/frontend/src/RuleReview.tsx) loads the exact open revision in **Validation**. It shows mapped and unmapped field counts, selector provenance, Sysmon XML paths, and ATT&CK states with text labels. The editor offers the same details in a collapsed disclosure after validation and shows the advisory count. Typing invalidates the prior preview. The panels use shared Light and Dark theme tokens. See [[API Architecture]] and [[Test Cases]].
 

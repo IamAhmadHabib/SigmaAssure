@@ -256,7 +256,7 @@ def create_app(
     @app.post("/api/rules/formal-comparisons", status_code=201, openapi_extra=json_body(FormalComparisonInput))
     def compare_rules(payload: FormalInput) -> FormalComparison:
         left, right = store.revision_sources_by_id([str(payload.left_revision_id), str(payload.right_revision_id)])
-        result = compare_revisions(left, right, payload.budget_ms)
+        result = compare_revisions(left, right, payload.budget_ms, budget_scope=payload.budget_scope)
         store.record_formal_comparison(str(result.id), left.revision_id, right.revision_id, result.model_dump_json())
         return result
 

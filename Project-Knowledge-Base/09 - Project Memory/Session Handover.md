@@ -9,6 +9,12 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Independent Studio time limits
+
+**Compare rule logic** requests up to 15 seconds per solver check. Chrome verified that both exclusive checks still ran and found models after **Both rules** exhausted its limit on the Whoami pair. The verdict remained unresolved. Earlier evidence still reports its original total budget. See ADR-028 and [[Test Cases]].
+
+**Publishing.** The configured GitHub origin reports public visibility. Local verification and commits are recorded while the private publication destination is pending.
+
 ## 2026-12-17 · Studio solver budget
 
 **Compare rule logic** sends 5,000 ms per selected pair. Chrome verified the updated budget, an equivalent pair, an unsupported regex case and a remaining shared-region timeout. See [[Test Cases]] for paired runs and KI-09 in [[Known Issues]] for follow-up. The approved evaluation target is 25 eligible pair queries under [[Objectives]]. The planned snapshot impact workflow is described in [[Change Assessment]].

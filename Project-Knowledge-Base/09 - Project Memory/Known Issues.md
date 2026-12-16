@@ -25,4 +25,6 @@ tags:
 
 **17 December · KI-09 follow-up.** Studio now requests 5,000 ms. Two fixture pairs resolved at the longer budget. Four sampled saved pairs still exhausted it, including at the shared-region query and at individual-rule satisfiability. See [[Test Cases]] for the compared cases.
 
+**17 December · ADR-028 follow-up.** Studio now gives each query 15,000 ms. In Chrome the Whoami shared-region check still timed out. Both exclusive checks returned verified abstract models with their own limits. KI-09 remains open. See [[Test Cases]].
+
 Add observed reproduction evidence, impact, status and resolving commit or evidence ID as work proceeds. See [[Risk Assessment]], [[Pending Tasks]] and [[Session Handover]].

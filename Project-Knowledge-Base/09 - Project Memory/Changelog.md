@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Independent Studio time limits
+
+Each formal solver check in Studio has a 15-second limit. The evidence records the budget and its scope. See ADR-028 and [[Test Cases]].
+
 ## 2026-12-17 · Studio solver budget
 
 **Compare rule logic** requests a 5-second total budget for each selected pair. See [[Frontend Architecture]] and [[Test Cases]].
