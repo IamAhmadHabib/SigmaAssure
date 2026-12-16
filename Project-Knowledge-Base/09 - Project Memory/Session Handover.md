@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · GitHub publication policy
+
+The owner authorized verified and scoped changes to be published to the configured GitHub repository whether public or private. The public origin is approved for the queued Rule Studio updates through `c598c18`. Reviewed the outgoing changes and validated the 43-note vault against the remote baseline. Follow [[Development Setup]] for future publication. KI-11 in [[Known Issues]] records the historical report review.
+
 ## 2026-12-17 · Default preview restored
 
 Reproduced the stale request schema on port 8000 and restarted its Uvicorn process against the existing library. Chrome received HTTP 201 for the reported Xwizard comparison and rendered the supported Lab Inventory self-comparison as **Equivalent**. The Xwizard rule has an unsupported raw regex in the formal domain. See [[Test Cases]] and [[Development Setup]].

@@ -23,7 +23,7 @@ The validator uses the standard library. It checks frontmatter, WikiLinks, local
 python scripts/validate_knowledge_base.py --staged
 ```
 
-The private [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. The owner authorized the three current Word reports listed in [[Project Scope]] for `Reports/` on 14 December 2026. Keep other institutional originals local. The validator reads the SRS in `Reports/`. [[Project Scope]] also links the historical baseline files in `Resources/Archive/Baseline-Documents/`. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
+The [SigmaAssure repository](https://github.com/IamAhmadHabib/SigmaAssure) uses `main`. The owner authorized the three current Word reports listed in [[Project Scope]] for `Reports/` on 14 December 2026, when the repository was private. Keep institutional originals local for future publication. The validator reads the existing SRS in `Reports/`. [[Project Scope]] also links the historical baseline files in `Resources/Archive/Baseline-Documents/`. See KI-11 in [[Known Issues]]. Use the following checks in a checkout missing the local originals.
 
 ```powershell
 python scripts/validate_knowledge_base.py --allow-missing-local-documents
@@ -38,7 +38,7 @@ The [first hosted check](https://github.com/IamAhmadHabib/SigmaAssure/actions/ru
 
 1. Update the affected Obsidian notes as part of the task. Review the staged diff for task scope, credentials and sensitive project material.
 2. Run the relevant tests and the staged knowledge-base validator. Review the results before committing the change and its notes together. Apply this step to documentation-only work too.
-3. Fetch the configured remote, check for new commits and preserve remote history. Push through the repository's branch rules. If the target branch requires a pull request, push the working branch and open the required pull request.
+3. Fetch the configured remote, check for new commits and preserve remote history. The owner permits either public or private repository visibility. Review every outgoing commit for public suitability when the remote is public. Push through the repository's branch rules. If the target branch requires a pull request, push the working branch and open the required pull request.
 4. Confirm the pushed commit on GitHub and check the knowledge-base workflow. Record any failed check, pending review or sync blocker in [[Session Handover]] and the task report.
 
 Complete these steps as part of each verified development or documentation task without a separate reminder. The GitHub workflow validates the published checkout on pushes and pull requests.

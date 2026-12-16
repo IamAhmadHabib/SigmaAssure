@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · GitHub publication policy
+
+The owner approved automatic publication of verified changes and their vault notes to the configured public or private GitHub repository. See [[Development Setup]] and [[Documentation Governance]].
+
 ## 2026-12-17 · Default preview recovery
 
 Restarted port 8000 with the current solver API and verified the reported Studio comparison received a recorded result. See [[Test Cases]].

@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · GitHub publication policy
+
+Confirmed the owner permits the public GitHub origin. Updated the canonical agent workflow and Obsidian policy. Reviewed the queued Rule Studio commits for publication and validated the vault against the remote baseline.
+
 ## 2026-12-17 · Default preview recovery
 
 Reproduced the formal request rejection with the old backend on port 8000. Restarted the same preview and verified the reported pair and a supported comparison in Chrome. See [[Test Cases]].

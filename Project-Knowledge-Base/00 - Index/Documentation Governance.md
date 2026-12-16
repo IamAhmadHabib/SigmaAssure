@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-11
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - governance
@@ -24,6 +24,6 @@ Use YAML properties at the top of every note. Required keys are status, last-upd
 3. Log architectural changes in [[Architecture Decision Records]], and use a new linked entry to preserve superseded history.
 4. Run the validator bundled with [[Development Setup]]. Fix broken links and orphans. Check stale-note and source-change warnings. Review the diff against working code and documents.
 5. Put code and its documentation in the same version-controlled change. Preserve evidence of approvals and exclude credentials, secret prompts and sensitive logs from the vault.
-6. Automatically commit and publish each verified change to the private GitHub repository with its vault updates. Apply the same process to documentation-only tasks. [[Development Setup]] owns the publication steps and the rules for local institutional originals.
+6. Automatically commit and publish each verified change to the configured GitHub repository with its vault updates. Apply the same process to documentation-only tasks. [[Development Setup]] owns the steps for public and private remotes and the rules for local institutional originals.
 
 [[Knowledge Base Map]] lists canonical notes. [[Project Context]] provides context recovery.

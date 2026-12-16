@@ -35,3 +35,5 @@ The reference-led Light and Dark workspace is complete under ADR-021, with brows
 M01 and M02 completed the initial offline milestone. M09 and M10 now have the local JSON run, two-revision comparison and evidence export. See [[Current Project State]] and [[Progress Log]].
 
 Use [[Feature Map and Manual Test Guide]] to distinguish the current baseline module coverage from the pending experiment, evaluation and local drafting work.
+
+The owner approved the public GitHub origin for scoped updates on 17 December. See [[Development Setup]] for publication checks and KI-11 in [[Known Issues]] for the historical report review.

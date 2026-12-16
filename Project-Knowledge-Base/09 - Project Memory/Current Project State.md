@@ -31,7 +31,7 @@ tags:
 | M09 offline matching | 2 baseline requirements implemented, 2 partial and 1 pending. Run pinned Chainsaw on one exact saved revision or compare two of the same rule. | [[Offline Detection Runs]] and [[Test Cases]] |
 | M10 evidence repository | All five baseline requirements partially covered. Schema 11 retains exact lab reports and captures in addition to offline detection evidence. M11 shows both workflows separately. | [[Database Design]] and [[API Architecture]] |
 | Knowledge base and validator | Implemented locally | [[Documentation Governance]] and [[Progress Log]] |
-| GitHub workflow | Private `main` published and the first hosted check passed. Verified changes and vault updates are published together after each task. | [[Development Setup]] and [[Known Issues]] |
+| GitHub workflow | Verified changes and scoped vault updates publish together after each task. The project owner authorized the configured public origin on 17 December. | [[Development Setup]] and [[Known Issues]] |
 | Original live and formal experiments | Guest pilot runs recorded. Oracle, attribution and detected baseline pending. | [[Testing Strategy]] and [[Windows Lab Controller]] |
 | Hardware and local model | Proposal 8 GB baseline and one 16 GB-class workstation observed. The M03 guest (2 vCPU, 4 GB) runs on the lab laptop under VMware. Inference measurements pending. | [[AI Integration]] and [[Windows Lab Controller]] |
 
