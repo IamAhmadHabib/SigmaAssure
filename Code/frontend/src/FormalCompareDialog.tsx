@@ -2,7 +2,7 @@ import { ArrowDownToLine, ArrowLeftRight, FileCode2, Search, X } from 'lucide-re
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from './api'
-import type { FormalComparison, FormalConditionCheck, FormalQuery, FormalRegion, FormalRelation, RuleDetail, RuleSummary } from './api'
+import type { FormalComparison, FormalConditionCheck, FormalQuery, FormalRelation, RuleDetail, RuleSummary } from './api'
 import { useLibraryPage } from './useLibraryPage'
 import { downloadFile } from './workspace'
 import './formal-compare.css'
@@ -19,8 +19,12 @@ const resultLabels: Record<FormalRelation, string> = {
   unknown: 'Unresolved',
   unsupported: 'Unsupported',
 }
-const regions: Record<FormalRegion, string> = {
-  left: 'Left rule', right: 'Right rule', shared: 'Both rules', left_only: 'Left only', right_only: 'Right only',
+const vennRegions = ['left_only', 'shared', 'right_only'] as const
+type MatchRegion = typeof vennRegions[number]
+const regions: Record<MatchRegion, { label: string; description: string; left: boolean; right: boolean }> = {
+  left_only: { label: 'Left only', description: 'matches the left rule only', left: true, right: false },
+  shared: { label: 'Both rules', description: 'matches both rules', left: true, right: true },
+  right_only: { label: 'Right only', description: 'matches the right rule only', left: false, right: true },
 }
 const queryLabels: Record<FormalQuery['status'], string> = {
   sat: 'Example found', unsat: 'No possible match', timeout: 'Timed out', unknown: 'Unresolved',
@@ -37,19 +41,11 @@ const verdictSummaries: Record<FormalRelation, string> = {
   unknown: 'One or more checks could not be resolved. The results below show what was established.',
   unsupported: 'The affected rule uses logic outside the formal comparison profile. See the diagnostic below.',
 }
-const matchDescriptions: Record<FormalRegion, string> = {
-  left: 'matches the left rule',
-  right: 'matches the right rule',
-  shared: 'matches both rules',
-  left_only: 'matches the left rule only',
-  right_only: 'matches the right rule only',
-}
 const conditionVerbs: Record<FormalConditionCheck['operator'], string> = {
   equals: 'equals', starts_with: 'starts with', ends_with: 'ends with', contains: 'contains',
   wildcard: 'matches pattern', regex: 'matches regex', missing: 'is absent', field_equals: 'equals the field',
 }
-const vennRegions = ['left_only', 'shared', 'right_only'] as const
-type RegionCheck = { region: FormalRegion; query?: FormalQuery; derived?: 'left' | 'right' }
+type RegionCheck = { region: MatchRegion; query?: FormalQuery; derived?: 'left' | 'right' }
 
 function regionChecks(evidence: FormalComparison): RegionCheck[] {
   const emptySide = evidence.relation === 'right_empty' ? 'right'
@@ -180,15 +176,14 @@ export default function FormalCompareDialog({ left, onClose }: { left: RuleDetai
 
 function ComparisonEvidence({ evidence }: { evidence: FormalComparison }) {
   const matchRegions = regionChecks(evidence)
-  const checks = [
-    ...evidence.queries.filter(query => query.region === 'left' || query.region === 'right')
-      .map(query => ({ region: query.region, query })),
-    ...matchRegions,
-  ]
+  const stoppedEarly = evidence.relation === 'unknown' && matchRegions.every(({ query }) => !query)
+  const summary = stoppedEarly && evidence.queries.some(query => query.status === 'timeout')
+    ? 'The time limit expired before Z3 could check the shared and exclusive regions.'
+    : verdictSummaries[evidence.relation]
   return <section className="formal-evidence" aria-label="Relationship result">
     <div className="formal-verdict" aria-live="polite">
       <div><h3>{resultLabels[evidence.relation]}</h3>
-        <p className="formal-verdict-summary">{verdictSummaries[evidence.relation]}</p>
+        <p className="formal-verdict-summary">{summary}</p>
         <p className="formal-verdict-profile">{evidence.profile.id} · Z3 {evidence.profile.solver_version}</p></div>
       <code title={evidence.id}>{evidence.id.slice(0, 8)}</code>
     </div>
@@ -198,9 +193,9 @@ function ComparisonEvidence({ evidence }: { evidence: FormalComparison }) {
       </li>)}
     </ul>}
     <MatchRegions matches={matchRegions} />
-    {!!evidence.queries.length && <section className="formal-checks" aria-label="Why each check has this result">
-      <header><h4>Why each check has this result</h4><p>Examples are hypothetical process events constructed by Z3.</p></header>
-      <ul className="formal-queries">{checks.map(check => <QueryResult key={check.region} check={check} />)}</ul>
+    {!!evidence.queries.length && <section className="formal-checks" aria-label="How the two rules match">
+      <header><h4>How the two rules match</h4><p>Each hypothetical event below is tested against both rules.</p></header>
+      <ul className="formal-queries">{matchRegions.map(check => <QueryResult key={check.region} check={check} />)}</ul>
     </section>}
     <details className="formal-domain">
       <summary>Formal domain</summary>
@@ -213,8 +208,8 @@ function ComparisonEvidence({ evidence }: { evidence: FormalComparison }) {
 
 function QueryResult({ check: { region, query, derived } }: { check: RegionCheck }) {
   const status = query?.status
-  const match = matchDescriptions[region]
-  const summary = status === 'sat' ? `Z3 found an example that ${match}.`
+  const match = regions[region].description
+  const summary = status === 'sat' ? `An example was recorded that ${match}.`
     : status === 'unsat' ? `No event in the supported domain ${match}.`
     : status === 'timeout' ? `The time limit expired while checking whether an event ${match}.`
     : status === 'unknown' ? `The solver could not establish whether an event ${match}.`
@@ -222,28 +217,62 @@ function QueryResult({ check: { region, query, derived } }: { check: RegionCheck
   const derivedFromOther = (derived === 'left' && region === 'right_only') || (derived === 'right' && region === 'left_only')
   return <li>
     <div className="formal-query-heading">
-      <strong>{regions[region]}</strong>
+      <strong>{regions[region].label}</strong>
       <span className={'formal-query-state ' + (status ?? '')}>{status ? queryLabels[status] : 'Not checked'}</span>
       {query && !derived && <small>{query.elapsed_ms} ms</small>}
     </div>
-    <p>{summary}{derived && (derivedFromOther
+    {query?.witness ? <EventMatch region={region} query={query} witness={query.witness} emptySide={derived} /> : <p>{summary}{derived && (derivedFromOther
       ? <> With the {derived} rule empty, this region follows the other rule’s result.</>
-      : <> The {derived} rule is empty, so this region is empty too.</>)}</p>
+      : <> The {derived} rule is empty, so this region is empty too.</>)}</p>}
     {status === 'unknown' && query?.reason && <p>{query.reason}</p>}
-    {query?.witness_checks?.map(rule => <div className="formal-witness-rule" key={rule.side}>
-      <strong>{regions[rule.side]} {rule.matched ? 'matched' : 'did not match'}</strong>
-      <WitnessConditions conditions={rule.conditions.slice(0, 3)} absentFields={query.witness?.absent_fields} />
-      {rule.conditions.length > 3 && <details><summary>Show {rule.conditions.length - 3} more checks</summary>
-        <WitnessConditions conditions={rule.conditions.slice(3)} absentFields={query.witness?.absent_fields} />
-      </details>}
-    </div>)}
-    {query?.witness && <details><summary>Example event fields</summary>
-      <dl>{Object.entries(query.witness.fields).map(([field, value]) => <div key={field}>
-        <dt>{field}</dt><dd><code>{JSON.stringify(value)}</code></dd>
-      </div>)}</dl>
-      {!!query.witness.absent_fields.length && <p>Absent · {query.witness.absent_fields.join(', ')}</p>}
-    </details>}
   </li>
+}
+
+function EventMatch({ region, query, witness, emptySide }: {
+  region: MatchRegion; query: FormalQuery; witness: NonNullable<FormalQuery['witness']>; emptySide?: 'left' | 'right'
+}) {
+  const checks = query.witness_checks ?? []
+  const decisiveFields = [...new Set(checks.flatMap(({ conditions }) => conditions.flatMap(({ field, operator, expected }) =>
+    operator === 'field_equals' && expected ? [field, expected] : [field],
+  )))]
+  const allFields = [...Object.keys(witness.fields), ...witness.absent_fields]
+  const visibleFields = (decisiveFields.length ? decisiveFields : allFields).slice(0, 4)
+  const otherFields = allFields.filter(field => !visibleFields.includes(field))
+
+  return <>
+    <div className="formal-example">
+      <strong>Example event</strong>
+      {visibleFields.length ? <EventFields names={visibleFields} values={witness.fields} />
+        : <p>The example has no populated fields referenced by these checks.</p>}
+      {!!otherFields.length && <details><summary>Show other generated fields</summary>
+        <EventFields names={otherFields} values={witness.fields} />
+      </details>}
+    </div>
+    <div className="formal-witness-rules">
+      {(['left', 'right'] as const).map(side => {
+        const matched = regions[region][side]
+        const conditions = checks.find(check => check.side === side)?.conditions ?? []
+        return <div className="formal-witness-rule" key={side}>
+          <div className="formal-witness-heading">
+            <strong>{side === 'left' ? 'Left rule' : 'Right rule'}</strong>
+            <span className={'formal-query-state ' + (matched ? 'sat' : 'unsat')}>{matched ? 'Matches' : 'Does not match'}</span>
+          </div>
+          {side === emptySide && <p>This rule cannot match an event in the supported domain.</p>}
+          {!!conditions.length && <WitnessConditions conditions={conditions.slice(0, 3)} absentFields={witness.absent_fields} />}
+          {conditions.length > 3 && <details><summary>Show {conditions.length - 3} more checks</summary>
+            <WitnessConditions conditions={conditions.slice(3)} absentFields={witness.absent_fields} />
+          </details>}
+        </div>
+      })}
+    </div>
+  </>
+}
+
+function EventFields({ names, values }: { names: string[]; values: Record<string, string> }) {
+  return <dl>{names.map(field => <div key={field}>
+    <dt>{field}</dt>
+    <dd>{Object.hasOwn(values, field) ? <code>{values[field] || '""'}</code> : <span>Absent</span>}</dd>
+  </div>)}</dl>
 }
 
 function WitnessConditions({ conditions, absentFields }: { conditions: FormalConditionCheck[]; absentFields?: string[] }) {
@@ -267,12 +296,12 @@ function MatchRegions({ matches }: { matches: RegionCheck[] }) {
         <span className="formal-venn-outline left" />
         <span className="formal-venn-outline right" />
         {matches.map(({ region }) => <span key={region} className="formal-venn-label" data-region={region}>
-          {regions[region]}
+          {regions[region].label}
         </span>)}
       </div>
       <dl className="formal-venn-results">
         {matches.map(({ region, query }) => <div key={region} data-region={region}>
-          <dt>{regions[region]}</dt>
+          <dt>{regions[region].label}</dt>
           <dd className="formal-venn-state" data-status={query?.status ?? 'unchecked'}>
             {query ? queryLabels[query.status] : 'Not checked'}
           </dd>

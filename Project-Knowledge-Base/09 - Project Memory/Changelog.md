@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Compare two rules on one example at a time
+
+Rule Studio displays the shared and exclusive regions, each with the example event and its left and right outcomes. Individual solver checks remain available in the evidence.
+
 ## 2026-12-17 · Rule comparison explanations
 
 Rule Studio now labels possible matches **Example found** and explains each region. New evidence retains the rule condition checks used to validate each hypothetical example. See [[Frontend Architecture]] and [[API Architecture]].

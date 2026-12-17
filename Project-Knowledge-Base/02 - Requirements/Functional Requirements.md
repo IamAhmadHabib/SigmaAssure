@@ -59,7 +59,7 @@ FR-02.1 translates the pySigma-expanded Boolean condition and supported field pr
 
 ADR-029 broadens implementation support for FR-02.1, FR-02.2 and FR-02.5 with a bounded regex subset and RE2 witness checks. The approved requirement text remains in the SRS. See [[Backend Architecture]] and [[Test Cases]].
 
-For FR-02.4 and FR-02.5, Rule Studio now explains each reported region and displays the field checks that determined the result for its verified hypothetical event. See [[Frontend Architecture]] and [[Test Cases]].
+For FR-02.4 and FR-02.5, Rule Studio explains the shared and exclusive regions and displays the same verified hypothetical event with the left and right outcomes side by side. The evidence still records individual rule satisfiability checks. See [[Frontend Architecture]] and [[Test Cases]].
 
 ## M03 integration and M04 handoff
 

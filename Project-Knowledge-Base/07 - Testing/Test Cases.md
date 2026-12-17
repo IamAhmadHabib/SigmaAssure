@@ -9,6 +9,11 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Compare the same event against both rules
+
+- Chromium displayed only the three pair results for Inventory (two paths) versus Downloads or Notes. The Program Files example matched left only, the Downloads example matched both, and the Notes example matched right only. Each card displayed the shared example's `Image` and the two rule outcomes.
+- Verified the derived right-only example for a proven empty left rule in Dark mode at 390 px, the Unsupported diagnostic, and an actual timeout from a 1 ms API budget. The production build passed. This presentation change keeps the solver contracts for FR-02.3–FR-02.5.
+
 ## 2026-12-17 · Formal comparison explanations
 
 - FR-02.4 and FR-02.5. Chromium compared the user-reported Vshadow rule against the bundled Downloads or Notes rule. It showed Overlap and explained all three regions. The shared example independently satisfied the two left-side conditions and one right-side condition. Verified the example field disclosure, a proven empty rule and its derived regions at 390 px in Dark mode, Unsupported, and an actual timeout using a 1 ms total test request. Prior evidence still loads via the API without condition checks.

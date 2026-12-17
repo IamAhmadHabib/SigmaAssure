@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Compare both rules against the same event
+
+In the default workspace, compare Inventory (two paths) with Downloads or Notes. Program Files appears under **Left only**, Downloads under **Both rules**, and Notes under **Right only**. Each example shows the same fields above the two rule outcomes. Refresh an older browser tab to load the new frontend. See [[Frontend Architecture]] and [[Test Cases]].
+
 ## 2026-12-17 · Explain the formal comparison results
 
 The default preview was restarted with its existing library. Rerun a comparison to generate field checks and use the **Both rules** row to explain why the same hypothetical event matches both rules. The original solver budgets and formal profile still apply. Previously saved records retain their evidence and can be reopened. See [[Frontend Architecture]] and [[Test Cases]].

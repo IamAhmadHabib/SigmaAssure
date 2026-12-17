@@ -196,21 +196,29 @@
 }
 .formal-venn-state[data-status=unchecked]::before { border-style: dashed; }
 .formal-checks { display: grid; gap: 8px; }
-.formal-checks h4 { font-size: 13px; }
+.formal-checks h4 { margin: 0 0 4px; font-size: 13px; }
 .formal-checks header p { color: var(--muted); font-size: 12px; }
 .formal-queries > li { display: grid; gap: 6px; padding: 10px 12px; font-size: 12px; }
 .formal-query-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; }
 .formal-query-heading small { margin-left: auto; color: var(--muted); }
+.formal-example { display: grid; gap: 4px; padding: 4px 0; }
+.formal-example dl { font-size: 11px; }
+.formal-example dd { min-width: 0; overflow-wrap: anywhere; }
+.formal-example dl code { white-space: pre-wrap; }
+.formal-example dd > span { color: var(--muted); }
+.formal-witness-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .formal-witness-rule {
   min-width: 0;
   display: grid;
+  align-content: start;
   gap: 5px;
   padding: 7px 9px;
   border: 1px solid var(--soft-line);
   border-radius: 6px;
   background: var(--raised);
 }
-.formal-witness-rule > strong { font-size: 11px; }
+.formal-witness-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 6px; }
+.formal-witness-heading strong { font-size: 11px; }
 .formal-witness-conditions { display: grid; gap: 4px; padding: 0; list-style: none; font-size: 11px; }
 .formal-witness-conditions li {
   display: grid;
@@ -224,7 +232,7 @@
 .formal-witness-conditions [data-met=true] { color: var(--ready-ink); }
 .formal-queries details, .formal-queries p, .formal-domain { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .formal-queries details[open], .formal-domain[open] { display: grid; gap: 5px; }
-.formal-queries dl div { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr); gap: 8px; }
+.formal-queries dl div { display: grid; grid-template-columns: minmax(96px, 24%) minmax(0, 1fr); gap: 8px; }
 .formal-query-state { padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: 10px; }
 .formal-query-state.sat { color: var(--ready-ink); background: var(--ready-soft); border-color: var(--ready-line); }
 .formal-query-state.unsat { color: var(--subtle); background: var(--raised); }
@@ -235,4 +243,5 @@
   .formal-sources { grid-template-columns: minmax(0, 1fr); }
   .formal-revision input { min-height: 33px; }
   .formal-venn-content { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .formal-witness-rules { grid-template-columns: minmax(0, 1fr); }
 }
