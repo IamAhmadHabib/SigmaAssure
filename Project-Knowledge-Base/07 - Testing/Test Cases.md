@@ -9,6 +9,11 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Windows presentation test menu and workspace startup
+
+- Opened [Start-SDS-Tests.cmd](../../Code/Start-SDS-Tests.cmd) through Windows Command Prompt. Verified the formal comparison, Chainsaw, Lab evidence and deterministic timeout shortcuts, a single test selected from a module, and invalid menu input. The timeout option verified an Unresolved result with timed-out checks and no example event. The full suite passed all 67 methods in 38.438 seconds. Runs used temporary test databases. The historical 57-of-58 rehearsal remains a separate result.
+- Reproduced the old default launcher's Windows 10048 bind error with a healthy workspace already on port 8000. The updated launcher opened that workspace. A fresh server on a disposable port served both health and HTML before the browser-opening callback. An occupied port without SigmaAssure returned an actionable error. An invalid Windows launcher argument kept the console open at the pause prompt.
+
 ## 2026-12-17 · Compare the same event against both rules
 
 - Chromium displayed only the three pair results for Inventory (two paths) versus Downloads or Notes. The Program Files example matched left only, the Downloads example matched both, and the Notes example matched right only. Each card displayed the shared example's `Image` and the two rule outcomes.

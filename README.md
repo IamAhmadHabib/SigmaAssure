@@ -12,7 +12,7 @@
 
 **SDS demonstration on the prepared laptop.** Double-click [Start-SDS-Demo.cmd](Code/Start-SDS-Demo.cmd) for Rule Studio, a synthetic lab report and a synthetic event comparison. Edits last until you press Enter in the launcher. See the [team walkthrough](<Project-Knowledge-Base/06 - Development/Development Setup.md#rehearse-the-sds-demonstration>).
 
-**Regular use.** Run `.\Code\Start-SigmaAssure.cmd` from the repository root and open [the default workspace](http://127.0.0.1:8000/). Use `.\Code\Start-SigmaAssure.cmd preview` to work with the [saved presentation library](http://127.0.0.1:8766/#library). Both modes save edits. Stop the server with Ctrl+C.
+**Regular use.** Double-click [Start-SigmaAssure.cmd](Code/Start-SigmaAssure.cmd) to open [the default workspace](http://127.0.0.1:8000/). Run `.\Code\Start-SigmaAssure.cmd preview` for the [saved presentation library](http://127.0.0.1:8766/). Both modes save edits. Stop a newly launched server with Ctrl+C in its terminal.
 
 ## About the project
 

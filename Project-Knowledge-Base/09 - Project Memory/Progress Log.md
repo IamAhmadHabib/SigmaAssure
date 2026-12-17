@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Verify the presentation launchers
+
+Reproduced the default launcher's duplicate port bind failure while SigmaAssure was already healthy on port 8000. Added workspace reuse and browser launch after startup. The presentation test menu runs the existing unittest suite with temporary databases. See [[Development Setup]] and [[Test Cases]].
+
 ## 2026-12-17 · Pair-only comparison view
 
 Verified the three pair regions with the benign Inventory and Downloads or Notes rules. Each example shows its fields and both rules' outcomes. The standalone rule checks remain in the evidence. See [[Test Cases]].

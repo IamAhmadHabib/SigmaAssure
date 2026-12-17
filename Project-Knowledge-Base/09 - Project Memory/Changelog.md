@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Windows test and workspace launchers
+
+Added a double-click menu for the presentation's automated tests. The main launcher now opens the selected workspace in the browser, reuses a running instance, and keeps startup errors visible.
+
 ## 2026-12-17 · Compare two rules on one example at a time
 
 Rule Studio displays the shared and exclusive regions, each with the example event and its left and right outcomes. Individual solver checks remain available in the evidence.

@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Present tests and reopen the workspace
+
+Double-click [Start-SDS-Tests.cmd](../../Code/Start-SDS-Tests.cmd) for live panel questions. Choose the deterministic timeout check for a quick demonstration of Unresolved. The full suite runs the current checkout's tests. The historical 57/58 rehearsal remains its own result. On this machine port 8000 was already serving SigmaAssure, so the old launcher failed to bind a second server. The updated default launcher opens that workspace. See [[Development Setup]] and [[Test Cases]].
+
 ## 2026-12-17 · Compare both rules against the same event
 
 In the default workspace, compare Inventory (two paths) with Downloads or Notes. Program Files appears under **Left only**, Downloads under **Both rules**, and Notes under **Right only**. Each example shows the same fields above the two rule outcomes. Refresh an older browser tab to load the new frontend. See [[Frontend Architecture]] and [[Test Cases]].

@@ -9,6 +9,8 @@ tags:
 
 # Current Project State
 
+**Presentation and workspace launchers · 17 December 2026.** The Windows test menu supports individual backend methods, a controlled timeout demonstration, and the full suite. The main launcher reopens a healthy workspace on the selected port or opens the browser after a fresh startup. See [[Development Setup]] and [[Test Cases]].
+
 **Rule comparison explanations · 17 December 2026.** Rule Studio shows **Both rules**, **Left only** and **Right only**. For each possible region it displays one hypothetical event and both rules' outcomes and decisive conditions. The saved evidence still includes the solver's internal checks. See [[Frontend Architecture]] and [[Test Cases]].
 
 **Demo workflows · 17 December 2026.** The Library displays saved Chainsaw load counts. Rule Studio has distinct Light and Dark Venn colors and a set of [verified comparison pairs](<../07 - Testing/Feature Map and Manual Test Guide.md#verified-demo-pairs>). Both complete M03 report and EVTX pairs are saved in the default local workspace. Detection runs can use the built-in synthetic sample or JSON derived on Windows from a private pilot capture. See [[Windows Lab Controller]], [[Offline Detection Runs]] and [[Test Cases]].

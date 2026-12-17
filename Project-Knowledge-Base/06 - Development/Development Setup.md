@@ -45,7 +45,7 @@ Complete these steps as part of each verified development or documentation task 
 
 ## Run the application
 
-Use Python 3.13 and Node 22 for the verified Windows setup. Start in `Code/`. On a configured machine run `.\Start-SigmaAssure.cmd` for port 8000 or `.\Start-SigmaAssure.cmd preview` for the existing presentation database on port 8766. Each launch uses its own saved library. Stop with Ctrl+C. For a fresh checkout, use the following commands.
+Use Python 3.13 and Node 22 for the verified Windows setup. Start in `Code/`. Double-click [Start-SigmaAssure.cmd](../../Code/Start-SigmaAssure.cmd) for port 8000 or run `.\Start-SigmaAssure.cmd preview` for the existing presentation database on port 8766. The launcher opens the browser after startup or reuses a workspace already running on the selected port. Startup errors remain visible in the console. Each mode uses its own saved library. Stop a newly launched server with Ctrl+C in its terminal. For a fresh checkout, use the following commands.
 
 ```powershell
 python -m venv backend/.venv
@@ -78,6 +78,8 @@ After a profile upgrade, wait for Uvicorn to finish assessing saved revisions. C
 On the prepared laptop run `.\Start-SDS-Demo.cmd` from `Code/`. The launcher opens three browser tabs backed by disposable copies of the local SDS records. It needs the Python environment, the built client and `data/sds-final/dbsig.db`, `dbm03.db` and `dbm09.db` at the repository root. The snapshots stay off GitHub. The launcher uses three free loopback ports and prints the URLs. If a browser tab does not open, use its printed URL. Keep the terminal open until discussion ends. Press Enter there to stop the servers and discard the copies. No VM is needed.
 
 Run `.\Start-SDS-Demo.cmd --check` for a quick check without opening a browser. The regular `preview` launcher has the rule library but separate run histories. Use the three demo tabs for slide 17.
+
+For panel questions about automated testing, double-click [Start-SDS-Tests.cmd](../../Code/Start-SDS-Tests.cmd). Choose a shortcut, browse the tests by backend module, or run the full current backend suite. **Show timeout handling** runs the deterministic expired-budget test and explains the expected Unresolved result. The historical 58-method rehearsal remains recorded in [[Test Cases]]. Test runs use fresh temporary databases. The Chainsaw shortcut uses the pinned local executable.
 
 | Presenter | Tab | What to show in 70 seconds |
 | --- | --- | --- |
