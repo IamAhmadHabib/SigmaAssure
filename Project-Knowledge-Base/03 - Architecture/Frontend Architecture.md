@@ -29,6 +29,8 @@ The folder dialog offers a pinned SigmaHQ identity or a local reported identity.
 
 **Loaded via compatibility** denotes a successful check of a temporary rule form. The total loaded count includes these checks, with an adapted subtotal. The JSON export records the adaptation version, input hash and original rejection. See ADR-030 in [[Architecture Decision Records]].
 
+The Library's **Chainsaw** disclosure summarizes existing load assessments for the latest active revisions under the pinned matcher. It shows direct and adapted loads, skipped checks, errors and unchecked revisions. The folder dialog retains its selected-corpus counts and diagnostics.
+
 ## Rule Studio
 
 [Rule Studio](../../Code/frontend/src/RuleStudio.tsx) opens a full-width YAML pane in its main column beside Properties. Properties shows the Windows logo and a text platform label for Windows rules, ATT&CK facets, copyable identifiers and folder provenance where recorded. **Conditions** opens the expanded Boolean graph. Selector nodes expand and focus their corresponding source-value disclosure. **Validation** and **History** keep detailed results and saved versions accessible. Validation review and condition results load when their own tab opens. Narrow layouts stack panels and contain wide graphs and diffs within their own scroll area. See ADR-021 in [[Architecture Decision Records]].
@@ -37,7 +39,7 @@ The [rule dialog](../../Code/frontend/src/RuleEditorDialog.tsx) preserves separa
 
 In **Conditions**, [Compare rule logic](../../Code/frontend/src/FormalCompareDialog.tsx) opens a comparison for the revision on screen. Search across the Library by title, filename or Sigma ID and choose the right revision number. The dialog reports the relationship, individual and shared or exclusive queries, applicable diagnostics and downloadable evidence. Witness fields are shown in disclosures. The profile states the domain and presence assumptions. See [[API Architecture]] and [[Test Cases]].
 
-The Venn diagram maps **Left only**, **Both rules** and **Right only** to their solver statuses. The circles have a fixed layout. Theme tokens distinguish found models, empty regions and unresolved checks. Text labels carry the same statuses for accessible reading. The diagram uses the recorded region queries or derives the regions when an individual rule is proven empty.
+The Venn diagram maps **Left only**, **Both rules** and **Right only** to their solver statuses. The circles have a fixed layout. Blue, indigo and violet distinguish found models in the left, shared and right regions across both themes. Empty regions use the muted surface and unresolved checks use amber hatching. Text labels carry the same statuses for accessible reading. The diagram uses the recorded region queries or derives the regions when an individual rule is proven empty.
 
 The [Studio request](../../Code/frontend/src/api.ts) gives each solver query up to 15 seconds. Later queries receive their own time after an earlier timeout. The comparison can use up to 75 seconds of solver time across the five queries. The result records the applied budget and scope, and timeouts remain visible as unresolved evidence. See ADR-028 and KI-09 in [[Known Issues]].
 
@@ -51,8 +53,8 @@ In the unfiltered Library, checking a complete page offers an expanded selection
 
 ## Detection runs
 
-[Detection runs](../../Code/frontend/src/DetectionRuns.tsx) provides a sidebar entry and links to uploaded-event evidence by run UUID. Studio's **Validation → Run against events** prefills the exact revision. The form resolves saved revision UUIDs and uploads the unmodified event bytes. [Run details](../../Code/frontend/src/DetectionRunDetail.tsx) shows outcome badges, links back to saved YAML, the match change chart, event identity filters and downloads. On narrow screens, the event timestamp sits below the computer name. See [[Offline Detection Runs]] and [[Test Cases]].
+[Detection runs](../../Code/frontend/src/DetectionRuns.tsx) provides a sidebar entry and links to uploaded-event evidence by run UUID. Studio's **Validation → Run against events** prefills the exact revision. The form resolves saved revision UUIDs and uploads the unmodified event bytes. **Use sample events** selects the bundled synthetic fixture through the same file flow. [Run details](../../Code/frontend/src/DetectionRunDetail.tsx) shows outcome badges, links back to saved YAML, the match change chart, event identity filters and downloads. On narrow screens, the event timestamp sits below the computer name. See [[Offline Detection Runs]] and [[Test Cases]].
 
 ## Lab runs
 
-[LabRuns](../../Code/frontend/src/LabRuns.tsx) is lazy-loaded at `#lab` via the sidebar or Commands. `#lab/<run_id>` reopens a saved report without VM access. The page separates controller status, transfer checks and limitations. Light and Dark layouts share the existing run components’ styling. Downloads link to the exact, hash-checked originals. See [[Windows Lab Controller]] and [[Test Cases]].
+[Lab runs](../../Code/frontend/src/LabRuns.tsx) opens at `#lab` via the sidebar or Commands. `#lab/<run_id>` reopens a saved report without VM access. Both run screens load with the application entry bundle so switching to them from an open tab needs no separate route bundle. The lab page separates controller status, transfer checks and limitations. Downloads link to the exact, hash-checked originals. See [[Windows Lab Controller]] and [[Test Cases]].

@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, CircleAlert, CircleSlash } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { api } from './api'
-import type { MatcherAssessment, MatcherLoadState, RevisionMatcherStatus, RuleDetail } from './api'
+import type { MatcherAssessment, MatcherLoadState, MatcherSummary, RevisionMatcherStatus, RuleDetail } from './api'
 import { newDetectionRunHref } from './workspace'
 
 export const matcherLabels: Record<MatcherLoadState, string> = {
@@ -20,6 +20,34 @@ export function MatcherLoadBadge({ assessment }: { assessment: MatcherAssessment
     ? 'Loaded via compatibility'
     : matcherLabels[assessment.state]
   return <span className={'outcome outcome-' + tone}><Icon size={12} aria-hidden="true" />{label}</span>
+}
+
+export function LibraryMatcherSummary({ refresh }: { refresh: number }) {
+  const [summary, setSummary] = useState<MatcherSummary>()
+  const [problem, setProblem] = useState(false)
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    setProblem(false)
+    void api.matcherSummary(signal).then(result => {
+      if (!signal.aborted) setSummary(result)
+    }).catch(() => {
+      if (!signal.aborted) { setSummary(undefined); setProblem(true) }
+    })
+    return () => controller.abort()
+  }, [refresh, retry])
+
+  if (problem) return <button type="button" className="button ghost small-button"
+    onClick={() => setRetry(value => value + 1)}>Retry Chainsaw counts</button>
+  if (!summary) return null
+  const { loaded, adapted, skipped, error, unchecked } = summary
+  return <details className="library-matcher-summary">
+    <summary>Chainsaw · {loaded.toLocaleString()} loaded</summary>
+    <p>{(loaded + skipped + error).toLocaleString()} checked · {unchecked.toLocaleString()} unchecked</p>
+    <p>{(loaded - adapted).toLocaleString()} direct · {adapted.toLocaleString()} via compatibility · {skipped.toLocaleString()} skipped · {error.toLocaleString()} errors</p>
+    <p>Counts cover the latest active revisions. Use Import folder → Check matcher load for a selected corpus.</p>
+  </details>
 }
 
 export function RevisionMatcherLoad({ rule }: { rule: RuleDetail }) {

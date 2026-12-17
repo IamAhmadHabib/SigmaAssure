@@ -1,0 +1,14 @@
+title: 'Demo · Inventory (equivalent)'
+id: f7132dff-2fc9-44c6-b3b7-307ef490a36c
+status: test
+description: Benign demonstration fixture for SigmaAssure.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image:
+      - 'c:\program files\labinventory\labinventory.exe'
+      - 'c:\users\lab\downloads\labinventory.exe'
+  condition: selection
+level: informational

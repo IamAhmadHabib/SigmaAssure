@@ -1,0 +1,12 @@
+title: 'Demo · Empty match set'
+id: 969d6801-72d7-4a17-8ccb-181336b39940
+status: test
+description: Benign demonstration fixture for SigmaAssure.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image: 'C:\Demo\Notes.exe'
+  condition: selection and not selection
+level: informational

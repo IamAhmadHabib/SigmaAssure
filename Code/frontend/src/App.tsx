@@ -8,6 +8,8 @@ import type { RuleDetail, RuleQuery, RuleSummary, RuleWrite } from './api'
 import { CommandPalette } from './CommandPalette'
 import type { CommandItem } from './CommandPalette'
 import { Dashboard } from './LibraryOverview'
+import DetectionRuns from './DetectionRuns'
+import LabRuns from './LabRuns'
 import { RuleDeleteDialog } from './RuleDeleteDialog'
 import type { DeleteTarget } from './RuleDeleteDialog'
 import { RuleLibrary } from './RuleLibrary'
@@ -19,8 +21,6 @@ const RuleEditorDialog = lazy(() => import('./RuleEditorDialog'))
 const FolderImportDialog = lazy(() => import('./FolderImportDialog'))
 const RevisionCompareDialog = lazy(() => import('./RevisionCompareDialog'))
 const RuleStudio = lazy(() => import('./RuleStudio'))
-const DetectionRuns = lazy(() => import('./DetectionRuns'))
-const LabRuns = lazy(() => import('./LabRuns'))
 type Modal = EditorMode | { kind: 'folder' } | { kind: 'compare'; rule: RuleDetail; before: number } | { kind: 'delete'; target: DeleteTarget }
 
 export function App({ initialTheme }: { initialTheme: Theme }) {
@@ -242,13 +242,9 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
           onCompare={(rule, before) => openModal({ kind: 'compare', rule, before })}
           onDuplicate={rule => visitSaved(rule, 'Rule duplicated.')} onNotice={setAnnouncement} {...stars} />
       </Suspense>}
-      {route.page === 'lab' && <Suspense fallback={<p className="page status-line" role="status">Loading lab runs…</p>}>
-        <LabRuns key={hash} runId={route.runId} />
-      </Suspense>}
-      {route.page === 'runs' && <Suspense fallback={<p className="page status-line" role="status">Loading detection runs…</p>}>
-        <DetectionRuns key={hash} runId={route.runId} ruleId={route.ruleId} revision={route.revision}
-          refresh={refresh} onOpenRun={go} />
-      </Suspense>}
+      {route.page === 'lab' && <LabRuns key={hash} runId={route.runId} />}
+      {route.page === 'runs' && <DetectionRuns key={hash} runId={route.runId} ruleId={route.ruleId} revision={route.revision}
+        refresh={refresh} onOpenRun={go} />}
     </main>
     {announcement && <div className="toast" role={announcement.error ? 'alert' : 'status'}>
       {announcement.error ? <CircleAlert size={17} className="error-text" /> : <Check size={17} />}
@@ -259,7 +255,7 @@ export function App({ initialTheme }: { initialTheme: Theme }) {
     {modal?.kind === 'delete' && <RuleDeleteDialog target={modal.target} onClose={() => setModal(null)}
       onDeleted={onDeleted} onConflict={() => setRefresh(value => value + 1)} />}
     {modal && modal.kind !== 'delete' && <Suspense fallback={<div className="toast" role="status"><LoaderCircle size={16} className="spin" /> Loading {modal.kind === 'folder' ? 'folder import' : 'editor'}…</div>}>
-      {modal.kind === 'folder' && <FolderImportDialog onClose={() => setModal(null)}
+      {modal.kind === 'folder' && <FolderImportDialog onClose={() => { setModal(null); setRefresh(value => value + 1) }}
         onImported={() => setRefresh(value => value + 1)} />}
       {modal.kind === 'compare' && <RevisionCompareDialog rule={modal.rule} initialBefore={modal.before} onClose={() => setModal(null)} />}
       {modal.kind !== 'folder' && modal.kind !== 'compare' && <RuleEditorDialog mode={modal} onClose={() => setModal(null)}

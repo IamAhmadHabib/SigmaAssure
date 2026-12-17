@@ -333,6 +333,14 @@ class MatcherLoadReport(BaseModel):
     items: list[MatcherAssessment]
 
 
+class MatcherSummary(BaseModel):
+    loaded: int
+    adapted: int
+    skipped: int
+    error: int
+    unchecked: int
+
+
 class RevisionMatcherStatus(BaseModel):
     matcher: MatcherAvailability
     assessment: MatcherAssessment | None

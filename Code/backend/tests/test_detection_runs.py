@@ -59,6 +59,12 @@ class DetectionRunTests(unittest.TestCase):
         if not self.matcher.availability().available:
             self.skipTest("The pinned Windows binary is needed for this end-to-end test.")
 
+    def test_sample_endpoint_serves_the_pinned_events(self):
+        response = self.client.get(RUNS + "/sample-events")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "application/json")
+        self.assertEqual(response.content, EVENTS)
+
     def test_real_matcher_retains_exact_bytes_and_compares_saved_revisions(self):
         self.require_binary()
         broad = self.save(SOURCE.replace("condition: executable and downloads", "condition: executable"))

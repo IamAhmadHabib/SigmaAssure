@@ -1,0 +1,12 @@
+title: 'Demo · Unsupported word boundary'
+id: 39f4be4e-6d90-47ce-8340-c84a652f5b18
+status: test
+description: Benign demonstration fixture for SigmaAssure.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|re: '\bLabInventory'
+  condition: selection
+level: informational

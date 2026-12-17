@@ -1,0 +1,14 @@
+title: 'Demo · Inventory (two paths)'
+id: 68110a57-cbe2-4157-8a28-fd8439ba52f1
+status: test
+description: Benign demonstration fixture for SigmaAssure.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image:
+      - 'C:\Users\Lab\Downloads\LabInventory.exe'
+      - 'C:\Program Files\LabInventory\LabInventory.exe'
+  condition: selection
+level: informational

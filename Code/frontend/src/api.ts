@@ -175,6 +175,7 @@ export type MatcherProfile = {
   fixture_sha256: string
 }
 export type MatcherAvailability = { profile: MatcherProfile; available: boolean; reason: string | null }
+export type MatcherSummary = { loaded: number; adapted: number; skipped: number; error: number; unchecked: number }
 type MatcherAdaptation = { version: string; input_sha256: string; original_rejection: string }
 export type MatcherAssessment = {
   revision_id: string
@@ -396,6 +397,7 @@ export const api = {
   verifyCorpus: (snapshot: string, files: Record<string, string>) =>
     request<CorpusVerification>('/rules/corpus-snapshots/' + encodeURIComponent(snapshot) + '/verify', json({ files })),
   matcherAvailability: (signal: AbortSignal) => request<MatcherAvailability>('/rules/matcher', { signal }),
+  matcherSummary: (signal: AbortSignal) => request<MatcherSummary>('/rules/matcher-summary', { signal }),
   matcherLoad: (revision_ids: string[]) => request<MatcherReport>('/rules/matcher-load', json({ revision_ids })),
   compareRuleLogic: (left_revision_id: string, right_revision_id: string) =>
     request<FormalComparison>('/rules/formal-comparisons', json({

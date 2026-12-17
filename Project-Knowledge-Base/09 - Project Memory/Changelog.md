@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Demo run workflows
+
+Added current Chainsaw counts, per-region Venn colors, benign comparison examples, built-in synthetic detection input and a Windows helper for deriving Process Create JSON. Both run screens now load with the application entry. See [[Frontend Architecture]], [[API Architecture]] and [[Offline Detection Runs]].
+
 ## 2026-12-17 · Chainsaw modifier compatibility
 
 Added a bounded retry for selected modifier rejections and recorded temporary input hashes in load and scan evidence. The pinned 1,193-rule probe loaded 1,192 rules, including 87 via compatibility. See ADR-030 and [[Test Cases]].

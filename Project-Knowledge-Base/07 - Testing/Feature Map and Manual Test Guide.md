@@ -1,6 +1,6 @@
 ---
 status: current
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - testing
@@ -71,7 +71,28 @@ After import, select **Check matcher load**. Filter by **Skipped** to inspect pa
 2. Compare an exact image-name rule with a suffix rule that covers it. Expect containment. Check the Venn diagram for the shared model and the empty exclusive region. Use the solver rows for example event fields and the individual rule checks. Repeat in Light and Dark mode.
 3. Compare a rule with a supported regex, such as an anchored executable name, against a Sigma string rule. Check the v2 profile in the result. A regex with a word boundary still shows **Unsupported**. Download the evidence and retrieve it from **GET /api/rules/formal-comparisons/{comparison_id}**. The profile, exact revisions and query results should match the export. See [[Test Cases]].
 
+### Verified demo pairs
+
+Use **Import folder** to select `Code/fixtures/rules/formal-demo` as a local corpus. In Rule Studio, open the left rule's revision 1, select **Conditions → Compare rule logic**, then search for the right rule by filename and select revision 1. The starting [Inventory rule](../../Code/fixtures/rules/formal-demo/demo-inventory.yml) matches two exact executable paths.
+
+| Expected verdict | Left YAML | Right YAML |
+| --- | --- | --- |
+| Equivalent | `demo-inventory.yml` | `demo-equivalent.yml` |
+| Left contains Right | `demo-inventory.yml` | `demo-downloads.yml` |
+| Right contains Left | `demo-downloads.yml` | `demo-inventory.yml` |
+| Overlap | `demo-inventory.yml` | `demo-overlap.yml` |
+| Disjoint | `demo-inventory.yml` | `demo-notes.yml` |
+| Left rule is empty | `demo-empty.yml` | `demo-inventory.yml` |
+| Right rule is empty | `demo-inventory.yml` | `demo-empty.yml` |
+| Both rules are empty | `demo-empty.yml` | `demo-empty.yml` |
+| Unsupported | `demo-inventory.yml` | `demo-unsupported.yml` |
+| Unresolved with a deliberately short API budget | `demo-inventory.yml` | `demo-overlap.yml` |
+
+The nine normal Studio examples finished within 3.2 seconds each in the verification run. For **Unresolved**, send the same overlap pair to `POST /api/rules/formal-comparisons` with `budget_ms: 1` and `budget_scope: "total"` using the two saved revision UUIDs. One way to find them is to search `GET /api/rules?q=demo-inventory.yml` and `GET /api/rules?q=demo-overlap.yml` and copy each `items[0].revision.id`. Studio continues using a 15-second budget per query. See [[Test Cases]] for the observed results.
+
 ## Offline detection runs
+
+For a single-rule demo, choose **Demo · Inventory (two paths)** and **Use sample events** in **Detection runs**, then click **Run detection**. Expect two matches. Choose **Demo · Inventory (Downloads only)** to see one match from the same sample.
 
 1. Import [the benign inventory rule](../../Code/fixtures/rules/lab-inventory-downloads.yml) with a disposable filename. Set its condition to `executable` in the import editor, validate and save it as revision 1. Open **Edit YAML**, set the condition to `executable and downloads`, validate and save revision 2.
 2. Open **Detection runs** or use **Validation → Run against events** on the rule. Select the rule, enable **Compare with another revision**, choose baseline 1 and candidate 2, and upload [the Sysmon JSON fixture](../../Code/fixtures/matcher/sysmon-process-create.json). Click **Compare revisions**.
@@ -80,6 +101,8 @@ After import, select **Check matcher load**. Filter by **Skipped** to inspect pa
 5. For a quiet run, change the image suffix in a disposable saved rule to `QuietSample.exe` and run it on the same event file. Expect **Completed** and zero matches. An invalid saved import is **Skipped**. Uploading an empty array shows an input error and creates no record. See [[Offline Detection Runs]] and [[Test Cases]].
 
 ## Library, charts and navigation
+
+Expand **Chainsaw · … loaded** below the Library heading for stored load counts. A successful load means Chainsaw accepted the revision for evaluation on the probe. A loaded rule can have zero hits. For one selected corpus, use **Import folder → Check matcher load** and download the report for the per-rule outcomes.
 
 1. Search by title, filename or Sigma ID. Combine validation, severity, origin, platform, Sigma status and **MITRE ATT&CK** filters. Check **Sort rules**. Choose 15, 30 or 50 rows per page and use the numbered pages. **Clear filters** returns the unfiltered view within the current Library context.
 2. Use **Save view** to name a filter combination. Open the named view from the sidebar and reload. It should retain the filters and sort in the same browser. Use the trash icon beside a custom view's name to remove its preset. Verify that removing the active view opens the unfiltered Library, and that removing another view keeps the current page. Select rows and use **Export … selected** to download a JSON file with rule IDs, revisions and SHA-256 metadata.
@@ -105,6 +128,12 @@ Open the [API reference](http://127.0.0.1:8000/docs). Use **Try it out** on `GET
 3. Reload. Download both originals and compare their SHA-256 values with the source pair. Reimport the unmodified originals and verify one history row. A different report under that same ID must leave the original intact.
 4. In a disposable workspace, try a mismatched EVTX or omit it on a completed run. Both attempts should fail without a new row. A failed preflight with no capture should retain its report and show **Needs review**.
 5. Run `Code/lab/m03/test-controller.ps1` for offline checks. Reserve real snapshot restoration, timeout, cancellation and clean reruns for the designated guest. See [[Development Setup]] and [[Test Cases]].
+
+For a detection demo using a completed pilot pair, run the following on Windows from `Code/`, using your private run folder and output path. In **Detection runs**, choose **Demo · Windows lab marker** and upload the derived JSON.
+
+```powershell
+.\scripts\export_sysmon_process_create.ps1 -RunFolder 'C:\path\to\run-folder' -OutputFile 'C:\path\to\process-create.json'
+```
 
 ## Automated verification
 

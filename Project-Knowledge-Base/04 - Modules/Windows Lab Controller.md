@@ -1,6 +1,6 @@
 ---
 status: in-progress
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 tags:
   - sigmaassure
   - modules
@@ -82,6 +82,8 @@ The API accepts the original marker reports and the updated `sigmaassure-m03-mar
 
 See [[API Architecture]], [[Database Design]] and [[Feature Map and Manual Test Guide]]. Never commit a VM, lab login, raw run folder or log.
 
+On 17 December, both completed pilot pairs were verified and saved in the default local workspace. Both downloads matched each original byte for byte. The [local export helper](../../Code/scripts/export_sysmon_process_create.ps1) produced separate window-filtered Process Create JSON files for [[Offline Detection Runs]]. Each yielded one marker-rule match among two events. Keep the derived JSON private with the original capture.
+
 ## Handoffs
 
 **M04.** Use `sysmon.evtx` with `run.json`. The export contains the whole Sysmon channel, so filter by `time_window_utc` plus the 10 s flush. `execution.root_process_id` is the test's `cmd.exe`, whose parent is the runner's `powershell.exe`. Controller helper processes also carry the run ID (`vmtoolsd.exe → cmd.exe /c C:\Lab\runner\<RUN_ID>-<phase>.cmd → powershell.exe … guest-runner.ps1`). They identify the run but are not test behavior.
@@ -94,4 +96,4 @@ See [[API Architecture]], [[Database Design]] and [[Feature Map and Manual Test 
 - Implement the approved M05 manifest contract and record independent effect evidence (FR-03.2, SEC-01).
 - Add the M05 `verify` phase and run both approved cases twice from `clean-baseline`.
 - Optionally export only the run window. The export currently takes about 45 s because it also counts events.
-- Import both original evidence pairs and reconcile the owner-reported hashes. See [[Pending Tasks]].
+- Establish process attribution and link independent effect evidence for the verified pilot pairs. See [[Pending Tasks]].

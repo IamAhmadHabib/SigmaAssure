@@ -15,6 +15,7 @@ tags:
 | --- | --- | --- |
 | POST /api/detection-runs | JSON `request_id`, `baseline_revision_id`, optional `candidate_revision_id`, `filename` and `events_base64` | 201 with the recorded attempt. The same ID and inputs return 200. Unknown revisions return 404, changed inputs for an existing ID return 409, invalid input returns 422 and an oversized request returns 413. |
 | GET /api/detection-runs | Optional `limit` 1–30 and nonnegative `offset` | Recent run summaries and total. |
+| GET /api/detection-runs/sample-events | None | Raw bytes of the bundled public synthetic Sysmon JSON fixture. |
 | GET /api/detection-runs/{id} | Run UUID | Input and revision refs, execution state and result evidence. |
 | GET /api/detection-runs/{id}/export | Run UUID | JSON evidence attachment. |
 | GET /api/detection-runs/{id}/input | Run UUID | Original event JSON bytes as an attachment after SHA-256 verification. |
@@ -45,6 +46,7 @@ Return typed invalid-input errors, explicit conflict handling for stale revision
 | GET /api/rules/corpus-snapshots | None | Trusted snapshot descriptor with commit, subtree, Git tree, file count and manifest SHA-256. |
 | POST /api/rules/corpus-snapshots/{snapshot_id}/verify | JSON `files` maps selected subtree-relative paths to SHA-256 hashes. | Read-only comparison with the trusted manifest, including matching count and missing, unexpected and changed paths. |
 | GET /api/rules/matcher | None | Pinned matcher profile, binary, mapping and fixture SHA-256 values, and availability. |
+| GET /api/rules/matcher-summary | None | Uncached counts of loaded, adapted, skipped, errored and unchecked latest active revisions under the pinned matcher fingerprint. Adapted is a subset of loaded. |
 | POST /api/rules/matcher-load | JSON `revision_ids` contains 1–24 distinct saved revision UUIDs. | Ordered load assessments with state, reason and versioned evidence. Returns 404 for unknown revisions and 503 when the pinned binary is unavailable. |
 | GET /api/rules/formal-profile | None | Current `process-creation-strings-v2` domain, case and presence semantics, and pinned Z3 version. Previously recorded comparisons retain their original profile. |
 | POST /api/rules/formal-comparisons | JSON `left_revision_id`, `right_revision_id` and optional `budget_ms` and `budget_scope`. The default `total` scope accepts 1–5,000 ms and defaults to 1,800 ms. The `per_query` scope accepts 1–15,000 ms per solver check. | 201 with a persisted relationship, budget and scope, revision hashes, region statuses, witnesses and uncertainty reasons. Unknown revision returns 404. |

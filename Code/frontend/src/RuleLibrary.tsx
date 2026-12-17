@@ -7,6 +7,7 @@ import { levels, ruleParams } from './api'
 import type { Outcome, RuleOrigin, RuleLevel, RulePage, RuleQuery, RuleSort, RuleSummary } from './api'
 import type { DeleteTarget } from './RuleDeleteDialog'
 import { OutcomeBadge, SeverityBadge, outcomes } from './Validation'
+import { LibraryMatcherSummary } from './MatcherLoad'
 import { attackTagLabel, downloadFile, studioHref } from './workspace'
 import type { SavedView } from './workspace'
 import { useLibraryPage } from './useLibraryPage'
@@ -225,6 +226,7 @@ export function RuleLibrary({ initialQuery, title, starredOnly, refresh, savedVi
           <span>{number.format(counts.total)} {counts.total === 1 ? 'rule' : 'rules'}</span>
           <span><i aria-hidden="true" />{number.format(counts.eligible)} profile ready</span>
         </p> : <p>{starredOnly ? 'Rules marked for quick access.' : 'Find and review your saved Sigma rules.'}</p>}
+        {!starredOnly && <LibraryMatcherSummary refresh={refresh} />}
       </div>
       <div className="actions">
         <button type="button" className="button secondary" onClick={onImport}><FileUp size={15} aria-hidden="true" /> Import</button>

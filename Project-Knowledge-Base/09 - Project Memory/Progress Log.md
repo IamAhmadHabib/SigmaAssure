@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Demo run workflows
+
+Verified ten formal comparison outcomes, both Venn color schemes, the current Library load count and the two run routes. Imported and checked both completed M03 pairs locally. The synthetic sample produced two inventory hits and each private derived file produced one marker hit. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].
+
 ## 2026-12-17 · Chainsaw modifier compatibility
 
 Reran all 1,193 manifest-matched revisions against the same two synthetic records. Chainsaw loaded 1,105 original inputs and 87 compatible inputs. The remaining `fieldref` rule was rejected. Recorded the results and original diagnoses in [[Test Cases]].

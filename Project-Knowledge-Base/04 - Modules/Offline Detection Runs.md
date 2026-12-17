@@ -18,6 +18,10 @@ The `chainsaw-sysmon-json-v1` contract accepts one UTF-8 JSON array up to 1 MiB 
 
 The browser sends the exact file bytes. The API rejects malformed or ambiguous input before creating a run. Both revisions use the same bytes and pinned mapping. Chainsaw reads the event strings as data. The workspace stores the uploaded file locally and exposes its SHA-256 with an exact download. Attribution is recorded as **Unattributed** for this contract. See [[Security Architecture]] and [[API Architecture]].
 
+Use **Use sample events** to load the pinned two-event synthetic fixture. [Demo · Inventory (two paths)](../../Code/fixtures/rules/formal-demo/demo-inventory.yml) matches both events. [Demo · Inventory (Downloads only)](../../Code/fixtures/rules/formal-demo/demo-downloads.yml) matches one.
+
+For a completed M03 capture on Windows, [export_sysmon_process_create.ps1](../../Code/scripts/export_sysmon_process_create.ps1) verifies the report's EVTX hash and derives JSON from the recorded guest UTC window plus the flush interval. Save the JSON locally and upload it with [Demo · Windows lab marker](../../Code/fixtures/rules/formal-demo/demo-lab-marker.yml). Keep the paired originals in **Lab runs**. Window filtering and a rule hit establish a bounded offline matcher result. Formal process attribution and independent effect verification remain open. See [[Windows Lab Controller]] and [[Test Cases]].
+
 ## Outcome and evidence
 
 Chainsaw first receives the saved YAML. After a recognized modifier rejection, it can retry with a temporary rule that expands the supported `contains|windash` or `re|i` selector. A successful adapted run records the original rejection, adaptation version and hash of the input Chainsaw read. The saved YAML, rule ID and uploaded event bytes retain their original identities. See ADR-030 in [[Architecture Decision Records]].

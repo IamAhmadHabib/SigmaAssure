@@ -101,7 +101,7 @@ function ImportRun() {
   return <form className="panel" onSubmit={submit}>
     <header className="section-head"><h2>Import lab evidence</h2><MonitorCheck size={18} /></header>
     <div className="run-form">
-      <p className="lab-intro">Choose both files from the same M03 run folder. If a failed run has no capture, select its report alone.</p>
+      <p className="lab-intro">Choose both files from the same M03 run folder. For a failed run without a capture, choose its report alone.</p>
       {files.map(({ name, help, icon: Icon, file, set, limit }) => <div key={name} className="lab-file">
         <label className="run-upload">
           <span className="run-upload-icon">{file ? <CheckCircle2 size={19} /> : <Icon size={19} />}</span>
@@ -185,7 +185,7 @@ function LabDetail({ run }: { run: LabRun }) {
             {Object.entries(run.checks).map(([key, ok]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{ok ? 'Passed' : 'Failed'}</dd></div>)}
           </dl>
         </details>
-        <footer><p className="run-hint">Matching hashes check the file transfer. They cannot establish who produced the files.</p></footer>
+        <footer><p className="run-hint">Matching hashes verify the file transfer. Use <a href="#runs">Detection runs</a> to match rules against a Sysmon Process Create JSON export.</p></footer>
       </section>
     </div>
   </>

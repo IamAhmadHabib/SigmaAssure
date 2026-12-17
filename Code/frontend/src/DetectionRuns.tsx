@@ -51,6 +51,7 @@ function NewRun({ ruleId, revision, refresh, onOpenRun }: Omit<Props, 'runId'>) 
   const [candidate, setCandidate] = useState(1)
   const [compare, setCompare] = useState(false)
   const [file, setFile] = useState<File>()
+  const [loadingSample, setLoadingSample] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const requestId = useRef<string | undefined>(undefined)
@@ -92,9 +93,24 @@ function NewRun({ ruleId, revision, refresh, onOpenRun }: Omit<Props, 'runId'>) 
   const ready = Boolean(file && selected && revisionNumber(baseline, last)
     && (!compare || (candidate !== baseline && revisionNumber(candidate, last))))
 
+  async function useSample() {
+    resetRequest()
+    setLoadingSample(true)
+    try {
+      const response = await fetch('/api/detection-runs/sample-events')
+      if (!response.ok) throw new Error('Could not load the sample events.')
+      const content = await response.blob()
+      if (mounted.current) setFile(new File([content], 'sysmon-process-create.json', { type: 'application/json' }))
+    } catch {
+      if (mounted.current) setProblem('Could not load the sample events. Try again or choose a local JSON file.')
+    } finally {
+      if (mounted.current) setLoadingSample(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!ready || !selected || !file || busy) return
+    if (!ready || !selected || !file || busy || loadingSample) return
     setProblem('')
     setBusy(true)
     const controller = new AbortController()
@@ -166,7 +182,7 @@ function NewRun({ ruleId, revision, refresh, onOpenRun }: Omit<Props, 'runId'>) 
           {!choices.loading && choices.page?.items.length === 0 && <p className="run-hint">No matching saved rules.</p>}
         </>}
       </fieldset>
-      <fieldset disabled={busy}>
+      <fieldset disabled={busy || loadingSample}>
         <legend>Event file</legend>
         <label className="run-upload" htmlFor={upload}>
           <span className="run-upload-icon"><FileUp size={19} aria-hidden="true" /></span>
@@ -184,13 +200,18 @@ function NewRun({ ruleId, revision, refresh, onOpenRun }: Omit<Props, 'runId'>) 
               setFile(next)
             }} />
         </label>
-        <p className="run-hint">The workspace keeps an exact local copy of the uploaded file.</p>
+        <div className="actions">
+          <button type="button" className="button secondary small-button" onClick={() => void useSample()}>
+            {loadingSample ? 'Loading sample…' : 'Use sample events'}
+          </button>
+          <a className="button ghost small-button" href="#lab">Import EVTX in Lab runs</a>
+        </div>
       </fieldset>
       {problem && <p className="alert" role="alert">{problem}</p>}
     </div>
     <footer className="run-form-footer">
       {busy && <span role="status">Checking the event file with Chainsaw…</span>}
-      <button className="button primary" type="submit" disabled={busy || !ready}>
+      <button className="button primary" type="submit" disabled={busy || loadingSample || !ready}>
         {busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
         {busy ? 'Running…' : compare ? 'Compare revisions' : 'Run detection'}
       </button>

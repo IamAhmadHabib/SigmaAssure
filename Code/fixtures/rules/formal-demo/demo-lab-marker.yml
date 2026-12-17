@@ -1,0 +1,13 @@
+title: 'Demo · Windows lab marker'
+id: 548c44d7-de01-4776-8883-27628f53eea0
+status: test
+description: Benign demonstration fixture for SigmaAssure.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\cmd.exe'
+    CommandLine|contains: '\Lab\marker\run.txt'
+  condition: selection
+level: informational

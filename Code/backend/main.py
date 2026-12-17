@@ -25,7 +25,7 @@ from .models import (
     CORPUS_BATCH_SIZE, MAX_YAML_BYTES, PROFILE_VERSION, Check, CorpusInput, CorpusReport, CorpusSnapshotInfo,
     CorpusSourcePage, CorpusVerification, CorpusVerificationInput,
     DeleteAllInput, DeleteRulesInput, DuplicateInput, LibraryDeletionSnapshot, MatcherAvailability, MatcherLoadInput,
-    MatcherLoadReport, NewRuleInput, RevisionInput, RevisionMatcherStatus, RevisionPage, RuleDetail, RuleFilters,
+    MatcherLoadReport, MatcherSummary, NewRuleInput, RevisionInput, RevisionMatcherStatus, RevisionPage, RuleDetail, RuleFilters,
     RuleInput, RulePage, RuleWrite, StarState, Validation,
 )
 from .rule_review import RulePreview, RuleReview, preview_rule
@@ -243,6 +243,11 @@ def create_app(
     def matcher_status() -> MatcherAvailability:
         return runner.availability()
 
+    @app.get("/api/rules/matcher-summary")
+    def matcher_summary(response: Response) -> MatcherSummary:
+        response.headers["Cache-Control"] = "no-store"
+        return store.matcher_summary(runner.profile.fingerprint)
+
     @app.post("/api/rules/matcher-load", openapi_extra=json_body(MatcherLoadInput))
     def check_matcher_load(payload: MatcherInput) -> MatcherLoadReport:
         return MatcherLoadReport(
@@ -342,6 +347,10 @@ def create_app(
     ) -> DetectionRunPage:
         response.headers["Cache-Control"] = "no-store"
         return runs.list(limit, offset)
+
+    @app.get("/api/detection-runs/sample-events", response_class=Response)
+    def sample_detection_events() -> Response:
+        return Response(runner.events, media_type="application/json")
 
     @app.get("/api/detection-runs/{run_id}")
     def detection_run(run_id: UUID, response: Response) -> DetectionRun:

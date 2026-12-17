@@ -59,11 +59,29 @@
 .formal-verdict p, .formal-verdict code { font-size: 11px; overflow-wrap: anywhere; }
 .formal-verdict p { margin-top: 3px; }
 .formal-venn {
+  --venn-left: #dbe8ff;
+  --venn-left-line: #5682d2;
+  --venn-left-ink: #244984;
+  --venn-right: #eadfff;
+  --venn-right-line: #9268c7;
+  --venn-right-ink: #613893;
+  --venn-shared: #c9d4ff;
+  --venn-shared-ink: #303b87;
   margin: 0;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
+}
+:root[data-theme=dark] .formal-venn {
+  --venn-left: #23385e;
+  --venn-left-line: #7aa2f4;
+  --venn-left-ink: #bed4ff;
+  --venn-right: #3e2c58;
+  --venn-right-line: #b090df;
+  --venn-right-ink: #ddc7f9;
+  --venn-shared: #34447c;
+  --venn-shared-ink: #d8ddff;
 }
 .formal-venn figcaption {
   color: var(--ink);
@@ -103,10 +121,13 @@
   mask-composite: intersect;
 }
 .formal-venn-fill[data-status=sat] {
-  background: var(--accent-soft);
+  background: var(--venn-left);
+}
+.formal-venn-fill[data-region=right_only][data-status=sat] {
+  background: var(--venn-right);
 }
 .formal-venn-fill[data-region=shared][data-status=sat] {
-  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  background: var(--venn-shared);
 }
 .formal-venn-fill:is([data-status=timeout], [data-status=unknown]) {
   background: repeating-linear-gradient(135deg, var(--warning-soft) 0 6px,
@@ -118,11 +139,11 @@
   top: 2%;
   width: 48%;
   height: 96%;
-  border: 1px solid var(--accent-line);
+  border: 1px solid;
   border-radius: 50%;
 }
-.formal-venn-outline.left { left: 12%; }
-.formal-venn-outline.right { right: 12%; }
+.formal-venn-outline.left { left: 12%; border-color: var(--venn-left-line); }
+.formal-venn-outline.right { right: 12%; border-color: var(--venn-right-line); }
 .formal-venn-label {
   position: absolute;
   top: 50%;
@@ -163,7 +184,9 @@
   border: 1px solid currentColor;
   border-radius: 50%;
 }
-.formal-venn-state[data-status=sat] { color: var(--accent-ink); }
+.formal-venn-state[data-status=sat] { color: var(--venn-left-ink); }
+[data-region=right_only] > .formal-venn-state[data-status=sat] { color: var(--venn-right-ink); }
+[data-region=shared] > .formal-venn-state[data-status=sat] { color: var(--venn-shared-ink); }
 .formal-venn-state[data-status=sat]::before { background: currentColor; }
 .formal-venn-state:is([data-status=timeout], [data-status=unknown]) { color: var(--warning-ink); }
 .formal-venn-state:is([data-status=timeout], [data-status=unknown])::before {

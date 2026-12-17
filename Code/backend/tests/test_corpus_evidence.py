@@ -137,6 +137,9 @@ class MatcherInventoryTests(unittest.TestCase):
         outside = self.save("outside.yml", outside_source)
         malformed = self.save("invalid.yml", "title: [")
         linux = self.save("linux.yml", SOURCE.replace("product: windows", "product: linux"))
+        summary = "/api/rules/matcher-summary"
+        counts = {"loaded": 0, "adapted": 0, "skipped": 0, "error": 0, "unchecked": 3}
+        self.assertEqual(self.client.get(summary).json(), counts)
         outcome = subprocess.CompletedProcess([], 0, stdout="[]", stderr="[+] Loaded 1 detection rules\n")
         with patch.object(self.runner, "run_probe", return_value=HuntExecution(outcome)) as probe:
             first = self.load(outside, malformed, linux)
@@ -150,6 +153,7 @@ class MatcherInventoryTests(unittest.TestCase):
             self.assertEqual(items[0]["probe_matches"], 0)
             self.assertEqual(self.load(outside, malformed, linux).json(), first.json())
             probe.assert_called_once_with(outside_source.encode())
+        self.assertEqual(self.client.get(summary).json(), {**counts, "loaded": 1, "skipped": 2, "unchecked": 0})
         revised = self.client.post(f"/api/rules/{outside['id']}/revisions", json={
             "filename": "outside.yml", "yaml": SOURCE, "base_revision_id": outside["revision"]["id"],
         })
@@ -157,6 +161,7 @@ class MatcherInventoryTests(unittest.TestCase):
         base = f"/api/rules/{outside['id']}/revisions"
         self.assertEqual(self.client.get(f"{base}/1/matcher-load").json()["assessment"], items[0])
         self.assertIsNone(self.client.get(f"{base}/2/matcher-load").json()["assessment"])
+        self.assertEqual(self.client.get(summary).json(), {**counts, "skipped": 2, "unchecked": 1})
 
     def test_matcher_timeout_can_be_retried_and_loader_rejection_has_reason(self):
         self.enable_test_matcher()
@@ -204,3 +209,5 @@ class MatcherInventoryTests(unittest.TestCase):
             self.assertEqual(row["source_sha256"], digest(source))
             self.assertNotEqual(row["source_sha256"], row["adaptation"]["input_sha256"])
             self.assertEqual(row["adaptation"]["original_rejection"], "unsupported modifiers - i")
+            self.assertEqual(client.get("/api/rules/matcher-summary").json(),
+                             {"loaded": 1, "adapted": 1, "skipped": 0, "error": 0, "unchecked": 0})

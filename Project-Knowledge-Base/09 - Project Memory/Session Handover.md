@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Live demo workflows
+
+Use the default workspace at [port 8000](http://127.0.0.1:8000/). The [manual guide](<../07 - Testing/Feature Map and Manual Test Guide.md#verified-demo-pairs>) points to the bundled revisions and explains the deliberately bounded Unresolved result. Start with Inventory (two paths) versus Downloads or Notes to show all three Venn regions. Open **Lab runs** for the two completed original pairs. In **Detection runs**, use the synthetic sample with the Inventory rule, or use the saved lab marker scans for the private derived inputs. The preview and default services were restarted with their existing databases. No VM is needed to revisit these results. See [[Test Cases]] for measured outcomes and [[Pending Tasks]] for attribution and acceptance work.
+
 ## 2026-12-17 · Chainsaw modifier compatibility
 
 The pinned corpus rerun measured 1,192 loaded of 1,193. The default workspace stores the new probe results for the verified revision IDs and hashes. The `fieldref` rule remains skipped. The original baseline and v3 results use distinct fingerprints. See ADR-030 and [[Test Cases]] for the corpus, synthetic match checks and local report.

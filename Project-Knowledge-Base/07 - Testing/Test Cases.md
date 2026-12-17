@@ -9,6 +9,14 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Demo pairs and run screens
+
+- Playwright opened the current workspace in Chromium, expanded the Library counts, navigated to both run pages from the sidebar in one session, ran the built-in fixture and compared the overlap pair in Light and Dark. All three populated Venn regions used distinct fills in both themes.
+- Posted each [demo pair](<Feature Map and Manual Test Guide.md#verified-demo-pairs>) to the default local API. The observed elapsed times, including HTTP and persistence, were 2.73 s for Equivalent, 3.11 s for Left contains Right, 2.93 s for Right contains Left, 3.11 s for Overlap, 2.17 s for Disjoint, 2.44 s for Left empty, 1.83 s for Right empty, 0.046 s for Both empty and 0.043 s for Unsupported (word boundary). At 1 ms total, the overlap pair returned Unresolved in 0.021 s, with both individual rule checks timing out. These are local measurements under the current profile.
+- The Library returned 1,191 loaded (1,104 directly and 87 via compatibility), one skipped and zero errors. Ten latest revisions were unchecked after importing the eight demo rules. One previously assessed corpus rule had a new active revision. The historical pinned corpus measurement remains 1,192 of 1,193.
+- Two completed M03 pairs imported successfully (HTTP 200 on the existing pair and 201 on the second). Both report and EVTX downloads matched the originals byte for byte. Swapping the EVTX between the reports returned HTTP 422. The Windows exporter selected two Process Create records per run. The pinned matcher loaded the marker rule and found one hit in each derived file. The same fixture endpoint supplied two synthetic events, with two hits for the broad inventory rule and one for the Downloads-only rule. Both real capture scans retain **Unattributed** status. The verification covers the local run screens and bounded matcher flow. FR-04 attribution, behavioral oracle and controlled experiment acceptance remain open.
+- Chromium also reimported one original pair using the Lab runs file inputs and ran its derived JSON through the Detection runs upload form. It displayed **1 of 2 events matched**. The production frontend build, ten validator tests and all 66 backend tests passed on the final run. The first backend run passed 65 of 66 because the existing Base64 offset fixture exhausted its 4,000 ms budget. The fixture passed the isolated retry at the same budget. See KI-09 in [[Known Issues]].
+
 ## 2026-12-17 · Chainsaw modifier compatibility rerun
 
 Checked all 1,193 rules from the pinned SigmaHQ commit `97a340da810a1dc0a0f937caf462c912a9923528`. Verified the saved source hashes against the manifest and reused the Chainsaw 2.16.5 binary, Sysmon mapping and two-event probe from the original inventory. The v3 fingerprint is `609dd481c2099e8dca4c394dfbfb9dff423f792028d69c11b9e8ec8c4d78fe9f`.

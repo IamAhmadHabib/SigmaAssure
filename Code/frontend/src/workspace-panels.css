@@ -356,3 +356,10 @@ a.tag-chip:hover { color: var(--accent-ink); border-color: var(--accent-line); }
   .comparison-dialog .dialog-header h2 { font-size: 15px; }
   .compare-choice { padding-inline: 8px; }
 }
+.library-matcher-summary {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.library-matcher-summary summary { width: fit-content; color: var(--accent-ink); font-weight: 640; }
+.library-matcher-summary[open] p { margin-top: 4px; font-size: 11px; }

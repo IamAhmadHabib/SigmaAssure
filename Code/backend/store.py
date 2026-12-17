@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from .models import (
     PROFILE_VERSION, CorpusMetadata, CorpusOutcome, CorpusSource, CorpusSourcePage, Counts, LibraryDeletionSnapshot, NewRuleInput,
-    MatcherAssessment, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
+    MatcherAssessment, MatcherSummary, Outcome, RevisionIdentity, RevisionInput, RevisionPage, RevisionSummary,
     RuleActivityDay, RuleDerivation, RuleDetail, RuleDisplayMetadata, RuleFacets, RuleFilters, RuleInput,
     RuleLevel, RuleOrigin, RulePage, RuleSort, RuleSummary, RuleWrite, Validation,
 )
@@ -317,6 +317,23 @@ class RuleStore:
                     (fingerprint, *revision_ids),
                 )
             }
+
+    def matcher_summary(self, fingerprint: str) -> MatcherSummary:
+        with closing(self.connect()) as connection:
+            row = connection.execute(f"""
+                SELECT
+                    count(*) FILTER (WHERE json_extract(assessment.data, '$.state') = 'loaded') AS loaded,
+                    count(*) FILTER (WHERE json_extract(assessment.data, '$.state') = 'loaded'
+                        AND json_type(assessment.data, '$.adaptation') = 'object') AS adapted,
+                    count(*) FILTER (WHERE json_extract(assessment.data, '$.state') = 'skipped') AS skipped,
+                    count(*) FILTER (WHERE json_extract(assessment.data, '$.state') = 'error') AS error,
+                    count(*) FILTER (WHERE assessment.revision_id IS NULL) AS unchecked
+                {LATEST_REVISIONS}
+                LEFT JOIN matcher_assessments AS assessment ON assessment.revision_id = rev.id
+                    AND assessment.matcher_fingerprint = ?
+                WHERE root.deleted_at IS NULL
+            """, (fingerprint,)).fetchone()
+            return MatcherSummary(**dict(row))
 
     def record_matcher_assessments(self, results: list[MatcherAssessment]) -> None:
         with closing(self.connect()) as connection, connection:
