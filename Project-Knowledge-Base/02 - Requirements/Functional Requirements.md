@@ -59,6 +59,8 @@ FR-02.1 translates the pySigma-expanded Boolean condition and supported field pr
 
 ADR-029 broadens implementation support for FR-02.1, FR-02.2 and FR-02.5 with a bounded regex subset and RE2 witness checks. The approved requirement text remains in the SRS. See [[Backend Architecture]] and [[Test Cases]].
 
+For FR-02.4 and FR-02.5, Rule Studio now explains each reported region and displays the field checks that determined the result for its verified hypothetical event. See [[Frontend Architecture]] and [[Test Cases]].
+
 ## M03 integration and M04 handoff
 
 FR-03.1, FR-03.4 and FR-03.5 have owner-reported pilot evidence. FR-03.2 and FR-03.3 remain partial pending approved M05 support and safe cancellation on the guest. The fixed marker and evidence handoff are documented in [[Windows Lab Controller]]. FR-04.4 has initial export health checks and FR-04.5 stores immutable original EVTX. Parsed event references, missing-root checks and attribution are pending. M10 and M11 expose this evidence through [[API Architecture]] and [[Frontend Architecture]]. This implementation record leaves the formal requirements unchanged.

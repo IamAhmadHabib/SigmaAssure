@@ -9,6 +9,10 @@ tags:
 
 # Progress Log
 
+## 2026-12-17 · Plain-language formal comparisons
+
+Verified verdict explanations and decisive example checks with the reported overlap pair. Tested empty, unsupported and timed-out outcomes in Chromium, including a narrow Dark layout. The independent evaluation appendix to the evidence is recorded for new comparisons. See [[Test Cases]].
+
 ## 2026-12-17 · Demo run workflows
 
 Verified ten formal comparison outcomes, both Venn color schemes, the current Library load count and the two run routes. Imported and checked both completed M03 pairs locally. The synthetic sample produced two inventory hits and each private derived file produced one marker hit. See [[Test Cases]] and [[Feature Map and Manual Test Guide]].

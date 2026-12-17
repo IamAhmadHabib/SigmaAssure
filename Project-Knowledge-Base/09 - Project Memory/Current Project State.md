@@ -9,6 +9,8 @@ tags:
 
 # Current Project State
 
+**Rule comparison explanations · 17 December 2026.** Rule Studio shows **Example found** for a hypothetical match and explains each check in plain language. The saved evaluation records decisive field checks for each verified example. See [[Frontend Architecture]] and [[Test Cases]].
+
 **Demo workflows · 17 December 2026.** The Library displays saved Chainsaw load counts. Rule Studio has distinct Light and Dark Venn colors and a set of [verified comparison pairs](<../07 - Testing/Feature Map and Manual Test Guide.md#verified-demo-pairs>). Both complete M03 report and EVTX pairs are saved in the default local workspace. Detection runs can use the built-in synthetic sample or JSON derived on Windows from a private pilot capture. See [[Windows Lab Controller]], [[Offline Detection Runs]] and [[Test Cases]].
 
 **Rule Studio · 17 December 2026.** **Compare rule logic** uses `process-creation-strings-v2` and supports a bounded subset of Sigma regex. Each solver query has a 15-second limit. The comparison shows a themed Venn diagram of the recorded shared and exclusive results. See ADR-028, ADR-029, [[Test Cases]] and KI-09 in [[Known Issues]].

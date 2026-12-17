@@ -38,6 +38,7 @@ class FieldPattern:
 class FieldRegex:
     field: str
     search: RegexSearch
+    pattern: str
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,15 @@ class Negated:
 
 
 Predicate = FieldPattern | FieldRegex | MissingField | SameValue | BooleanGroup | Negated
+ConditionOperator = Literal["equals", "starts_with", "ends_with", "contains", "wildcard", "regex", "missing", "field_equals"]
+
+
+@dataclass(frozen=True)
+class ConditionCheck:
+    field: str
+    operator: ConditionOperator
+    expected: str | None
+    met: bool
 
 
 @dataclass(frozen=True)
@@ -144,27 +154,65 @@ class PredicateCompiler:
                 raise UnsupportedRule("formal_regex", str(exc)) from exc
             if search.needs_original_case:
                 self.original_case_fields.add(field)
-            return FieldRegex(field, search)
+            modifier_flags = "".join(sorted(value.sigma_to_re_flag[flag] for flag in value.flags))
+            pattern = f"/{value.regexp}/{modifier_flags}" if modifier_flags else str(value.regexp)
+            return FieldRegex(field, search, pattern)
         raise UnsupportedRule("formal_value", "This selector value is outside the formal string and presence profile.")
 
 
-def evaluate(predicate: Predicate, event: Mapping[str, str]) -> bool:
-    """Evaluate an abstract event without using solver operations."""
-    if isinstance(predicate, FieldPattern):
-        value = event.get(predicate.field)
-        return value is not None and glob_accepts(predicate.tokens, value.lower())
-    if isinstance(predicate, FieldRegex):
-        value = event.get(predicate.field)
-        return value is not None and predicate.search.matches(value)
-    if isinstance(predicate, MissingField):
-        return predicate.field not in event
-    if isinstance(predicate, SameValue):
-        left, right = event.get(predicate.field), event.get(predicate.other_field)
-        return left is not None and right is not None and left.lower() == right.lower()
+def evaluate(predicate: Predicate, event: Mapping[str, str], checks: list[ConditionCheck] | None = None) -> bool:
+    """Evaluate without solver operations and optionally retain decisive leaf checks."""
     if isinstance(predicate, Negated):
-        return not evaluate(predicate.term, event)
-    values = (evaluate(term, event) for term in predicate.terms)
-    return all(values) if predicate.operation == "and" else any(values)
+        return not evaluate(predicate.term, event, checks)
+    if isinstance(predicate, BooleanGroup):
+        continue_on = predicate.operation == "and"
+        start = len(checks) if checks is not None else 0
+        for term in predicate.terms:
+            branch_start = len(checks) if checks is not None else 0
+            if evaluate(term, event, checks) != continue_on:
+                # A failed AND branch or a successful OR branch determines the group.
+                if checks is not None:
+                    del checks[start:branch_start]
+                return not continue_on
+        return continue_on
+
+    field = predicate.field
+    value = event.get(field)
+    if isinstance(predicate, FieldPattern):
+        met = value is not None and glob_accepts(predicate.tokens, value.lower())
+        if checks is not None:
+            operator, expected = describe_pattern(predicate.tokens)
+    elif isinstance(predicate, FieldRegex):
+        met = value is not None and predicate.search.matches(value)
+        operator, expected = "regex", predicate.pattern
+    elif isinstance(predicate, MissingField):
+        met = field not in event
+        operator, expected = "missing", None
+    else:
+        other = event.get(predicate.other_field)
+        met = value is not None and other is not None and value.lower() == other.lower()
+        operator, expected = "field_equals", predicate.other_field
+    if checks is not None:
+        checks.append(ConditionCheck(field, operator, expected, met))
+    return met
+
+
+def describe_pattern(tokens: tuple[Token, ...]) -> tuple[ConditionOperator, str]:
+    star = SpecialChars.WILDCARD_MULTI
+    match tokens:
+        case (prefix, SpecialChars.WILDCARD_MULTI) if isinstance(prefix, str):
+            return "starts_with", prefix
+        case (SpecialChars.WILDCARD_MULTI, suffix) if isinstance(suffix, str):
+            return "ends_with", suffix
+        case (SpecialChars.WILDCARD_MULTI, needle, SpecialChars.WILDCARD_MULTI) if isinstance(needle, str):
+            return "contains", needle
+    if all(isinstance(token, str) for token in tokens):
+        return "equals", "".join(token for token in tokens if isinstance(token, str))
+    return "wildcard", "".join(
+        "".join("\\" + char if char in r"\*?" else char for char in token)
+        if isinstance(token, str) else "*" if token is star else "?"
+        for token in tokens
+    )
 
 
 def glob_accepts(tokens: tuple[Token, ...], value: str) -> bool:

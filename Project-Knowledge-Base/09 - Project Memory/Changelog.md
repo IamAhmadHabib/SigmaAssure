@@ -9,6 +9,10 @@ tags:
 
 # Changelog
 
+## 2026-12-17 · Rule comparison explanations
+
+Rule Studio now labels possible matches **Example found** and explains each region. New evidence retains the rule condition checks used to validate each hypothetical example. See [[Frontend Architecture]] and [[API Architecture]].
+
 ## 2026-12-17 · Demo run workflows
 
 Added current Chainsaw counts, per-region Venn colors, benign comparison examples, built-in synthetic detection input and a Windows helper for deriving Process Create JSON. Both run screens now load with the application entry. See [[Frontend Architecture]], [[API Architecture]] and [[Offline Detection Runs]].

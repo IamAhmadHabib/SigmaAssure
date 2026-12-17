@@ -245,6 +245,18 @@ class FormalRoutesTests(unittest.TestCase):
         self.assertEqual(result["right"]["sha256"], right["sha256"])
         self.assertEqual([query["region"] for query in result["queries"]], ["left", "right", "shared", "left_only", "right_only"])
         self.assertEqual(result["queries"][2]["witness"]["fields"], {"Image": "demo.exe"})
+        self.assertEqual(result["queries"][2]["witness_checks"], [
+            {"side": "left", "matched": True, "conditions": [
+                {"field": "Image", "operator": "equals", "expected": "demo.exe", "met": True},
+            ]},
+            {"side": "right", "matched": True, "conditions": [
+                {"field": "Image", "operator": "ends_with", "expected": ".exe", "met": True},
+            ]},
+        ])
+        self.assertEqual(result["queries"][3]["witness_checks"], [])
+        self.assertEqual([(check["side"], check["matched"], check["conditions"][0]["met"])
+                          for check in result["queries"][4]["witness_checks"]],
+                         [("left", False, False), ("right", True, True)])
         revision = self.client.post(f"/api/rules/{left['id']}/revisions", json={
             "filename": "exact.yml", "yaml": pick("viewer.dll"), "base_revision_id": left["revision"]["id"],
         })
@@ -252,6 +264,23 @@ class FormalRoutesTests(unittest.TestCase):
         with TestClient(create_app(self.path, serve_frontend=False)) as reopened:
             self.assertEqual(reopened.get(f"/api/rules/formal-comparisons/{result['id']}").json(), result)
         self.assertEqual(self.compare(revision.json()["rule"], right).json()["relation"], "disjoint")
+
+    def test_witness_explanation_keeps_the_decisive_branch_and_negated_check(self):
+        source = conditions(
+            "(alternate or exact) and not excluded",
+            alternate={"Image": "example.exe"}, exact={"Image": "demo.exe"},
+            excluded={"CommandLine|contains": "--dry-run"},
+        )
+        left, right = self.saved("source.yml", source), self.saved("exact.yml", EXACT)
+        result = self.compare(left, right).json()
+        shared = next(query for query in result["queries"] if query["region"] == "shared")
+        self.assertEqual(shared["status"], "sat")
+        self.assertEqual(shared["witness_checks"][0], {
+            "side": "left", "matched": True, "conditions": [
+                {"field": "Image", "operator": "equals", "expected": "demo.exe", "met": True},
+                {"field": "CommandLine", "operator": "contains", "expected": "--dry-run", "met": False},
+            ],
+        })
 
     def test_unsupported_sources_are_recorded_without_solver_claim(self):
         regular = self.saved("regex.yml", pick(r"\bdemo", "Image|re"))

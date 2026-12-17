@@ -9,6 +9,11 @@ tags:
 
 # Test Cases
 
+## 2026-12-17 · Formal comparison explanations
+
+- FR-02.4 and FR-02.5. Chromium compared the user-reported Vshadow rule against the bundled Downloads or Notes rule. It showed Overlap and explained all three regions. The shared example independently satisfied the two left-side conditions and one right-side condition. Verified the example field disclosure, a proven empty rule and its derived regions at 390 px in Dark mode, Unsupported, and an actual timeout using a 1 ms total test request. Prior evidence still loads via the API without condition checks.
+- The API tests verify decisive OR and AND branches, a negated condition, field checks for both sides, empty-region evidence, and persisted comparisons after an edit and restart. The production frontend build and all 67 backend tests passed.
+
 ## 2026-12-17 · Demo pairs and run screens
 
 - Playwright opened the current workspace in Chromium, expanded the Library counts, navigated to both run pages from the sidebar in one session, ran the built-in fixture and compared the overlap pair in Light and Dark. All three populated Venn regions used distinct fills in both themes.

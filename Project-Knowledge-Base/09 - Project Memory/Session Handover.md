@@ -9,6 +9,10 @@ tags:
 
 # Session Handover
 
+## 2026-12-17 · Explain the formal comparison results
+
+The default preview was restarted with its existing library. Rerun a comparison to generate field checks and use the **Both rules** row to explain why the same hypothetical event matches both rules. The original solver budgets and formal profile still apply. Previously saved records retain their evidence and can be reopened. See [[Frontend Architecture]] and [[Test Cases]].
+
 ## 2026-12-17 · Live demo workflows
 
 Use the default workspace at [port 8000](http://127.0.0.1:8000/). The [manual guide](<../07 - Testing/Feature Map and Manual Test Guide.md#verified-demo-pairs>) points to the bundled revisions and explains the deliberately bounded Unresolved result. Start with Inventory (two paths) versus Downloads or Notes to show all three Venn regions. Open **Lab runs** for the two completed original pairs. In **Detection runs**, use the synthetic sample with the Inventory rule, or use the saved lab marker scans for the private derived inputs. The preview and default services were restarted with their existing databases. No VM is needed to revisit these results. See [[Test Cases]] for measured outcomes and [[Pending Tasks]] for attribution and acceptance work.

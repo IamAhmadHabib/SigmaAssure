@@ -13,7 +13,7 @@ from sigma.types import SpecialChars
 
 from .formal_ir import (
     FORMAL_FIELDS, FORMAL_PROFILE, MAX_FIELD_LENGTH, MAX_PREDICATES,
-    BooleanGroup, FieldPattern, FieldRegex, MissingField, Negated, Predicate, RulePredicate,
+    BooleanGroup, ConditionCheck, FieldPattern, FieldRegex, MissingField, Negated, Predicate, RulePredicate,
     SameValue, UnsupportedRule, compile_rule, domain_text, evaluate,
 )
 from .formal_regex import CHARACTERS, DASH_VARIANTS, FOLDED_CHARACTERS, CharacterSet, encode_regex, expand_case
@@ -74,11 +74,18 @@ class AbstractEvent(BaseModel):
     absent_fields: list[str]
 
 
+class WitnessRuleCheck(BaseModel):
+    side: Literal["left", "right"]
+    matched: bool
+    conditions: list[ConditionCheck]
+
+
 class FormalQuery(BaseModel):
     region: Region
     status: QueryState
     elapsed_ms: float
     witness: AbstractEvent | None = None
+    witness_checks: list[WitnessRuleCheck] = Field(default_factory=list)
     reason: str | None = None
 
 
@@ -298,15 +305,32 @@ class ComparisonProblem:
                 status = "timeout" if reason in {"timeout", "canceled"} else "unknown"
                 return FormalQuery(region=name, status=status, elapsed_ms=elapsed, reason=reason)
             event = self.abstract_event(self.solver.model())
-            left_matches = evaluate(self.left.expression, event.fields)
-            right_matches = evaluate(self.right.expression, event.fields)
-            if ((left is not None and left_matches != left) or (right is not None and right_matches != right)
-                    or any(not domain_text(value) for value in event.fields.values())):
+            checks = self.check_witness(event, left, right)
+            if checks is None:
                 return FormalQuery(region=name, status="unknown", elapsed_ms=elapsed,
                                    reason="The independent evaluator did not confirm this model.")
-            return FormalQuery(region=name, status="sat", elapsed_ms=elapsed, witness=event)
+            return FormalQuery(region=name, status="sat", elapsed_ms=elapsed, witness=event, witness_checks=checks)
         finally:
             self.solver.pop()
+
+    def check_witness(
+        self, event: AbstractEvent, left: bool | None, right: bool | None,
+    ) -> list[WitnessRuleCheck] | None:
+        if any(not domain_text(value) for value in event.fields.values()):
+            return None
+        sides: tuple[tuple[Literal["left", "right"], RulePredicate, bool | None], ...] = (
+            ("left", self.left, left), ("right", self.right, right),
+        )
+        checks = []
+        for side, rule, expected in sides:
+            if expected is None:
+                continue
+            conditions: list[ConditionCheck] = []
+            matched = evaluate(rule.expression, event.fields, conditions)
+            if matched != expected:
+                return None
+            checks.append(WitnessRuleCheck(side=side, matched=matched, conditions=conditions))
+        return checks
 
     def abstract_event(self, model: z3.ModelRef) -> AbstractEvent:
         values: dict[str, str] = {}

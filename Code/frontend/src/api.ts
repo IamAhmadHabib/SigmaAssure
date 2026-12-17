@@ -194,11 +194,18 @@ export type RevisionMatcherStatus = { matcher: MatcherAvailability; assessment: 
 export type FormalRelation = 'equivalent' | 'left_contains_right' | 'right_contains_left' | 'overlap' | 'disjoint'
   | 'left_empty' | 'right_empty' | 'both_empty' | 'unknown' | 'unsupported'
 export type FormalRegion = 'left' | 'right' | 'shared' | 'left_only' | 'right_only'
+export type FormalConditionCheck = {
+  field: string
+  operator: 'equals' | 'starts_with' | 'ends_with' | 'contains' | 'wildcard' | 'regex' | 'missing' | 'field_equals'
+  expected: string | null
+  met: boolean
+}
 export type FormalQuery = {
   region: FormalRegion
   status: 'sat' | 'unsat' | 'unknown' | 'timeout'
   elapsed_ms: number
   witness: { fields: Record<string, string>; absent_fields: string[] } | null
+  witness_checks?: { side: 'left' | 'right'; matched: boolean; conditions: FormalConditionCheck[] }[]
   reason: string | null
 }
 export type FormalRuleRef = {

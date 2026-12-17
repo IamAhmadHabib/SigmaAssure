@@ -41,6 +41,8 @@ In **Conditions**, [Compare rule logic](../../Code/frontend/src/FormalCompareDia
 
 The Venn diagram maps **Left only**, **Both rules** and **Right only** to their solver statuses. The circles have a fixed layout. Blue, indigo and violet distinguish found models in the left, shared and right regions across both themes. Empty regions use the muted surface and unresolved checks use amber hatching. Text labels carry the same statuses for accessible reading. The diagram uses the recorded region queries or derives the regions when an individual rule is proven empty.
 
+The verdict includes a plain-language explanation. **Example found** means Z3 constructed a hypothetical process event for the region. The five check rows explain their individual results and show which conditions decided a rule's result for that example. Raw example fields remain available in a disclosure. An empty row states which match was ruled out within the supported domain. A timeout or unchecked row states the limitation. Rows inferred from a proven empty rule name that basis.
+
 The [Studio request](../../Code/frontend/src/api.ts) gives each solver query up to 15 seconds. Later queries receive their own time after an earlier timeout. The comparison can use up to 75 seconds of solver time across the five queries. The result records the applied budget and scope, and timeouts remain visible as unresolved evidence. See ADR-028 and KI-09 in [[Known Issues]].
 
 **Compare rule logic** displays `process-creation-strings-v2` on new evidence, including comparisons with supported regex selectors. A regex outside the subset produces a diagnostic on the affected rule. A solver timeout still appears on the affected query. See ADR-029 and [[Test Cases]].
